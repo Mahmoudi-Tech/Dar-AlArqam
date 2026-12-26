@@ -3602,13 +3602,14 @@
       refreshBtn.addEventListener("click", () => fetchUpdates(true));
 
       // Auto-check persistence (every 60s when enabled)
-      const savedAuto = localStorage.getItem(AUTO_KEY);
+      let savedAuto = null;
+      try { savedAuto = localStorage.getItem(AUTO_KEY); } catch {}
       if (savedAuto !== null) autoCheckToggle.checked = savedAuto === "1";
 
       let pollInterval = null;
       function syncPolling() {
         if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
-        localStorage.setItem(AUTO_KEY, autoCheckToggle.checked ? "1" : "0");
+        try { localStorage.setItem(AUTO_KEY, autoCheckToggle.checked ? "1" : "0"); } catch {}
         if (autoCheckToggle.checked) {
           pollInterval = setInterval(() => fetchUpdates(false), 60000);
         }
@@ -3617,13 +3618,6 @@
         syncPolling();
         showToast(autoCheckToggle.checked ? "تم تفعيل التحديث التلقائي كل دقيقة" : "تم إيقاف التحديث التلقائي");
       });
-
-      // Hydrate latest release immediately, then poll live API
-      let initialCached = null;
-      try { initialCached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch {}
-      renderReleases(pickNewestRelease(initialCached), false);
-      fetchUpdates(false);
-      syncPolling();
 
       // Scroll Progress Bar, Navbar Elevation & Active Nav Link Highlight
       const scrollProgress = document.getElementById("scrollProgress");
@@ -3775,6 +3769,13 @@
       updateVcCode("25");
 
       initScrollAnimations();
+
+      // Hydrate latest release immediately AFTER reveal observer is initialized, then poll live API
+      let initialCached = null;
+      try { initialCached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch {}
+      renderReleases(pickNewestRelease(initialCached), false);
+      fetchUpdates(false);
+      syncPolling();
     })();
   </script>
 </body>
