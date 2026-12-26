@@ -1118,6 +1118,205 @@
       margin-right: auto;
     }
 
+    /* ========== Latest Update Spotlight Card ========== */
+    .latest-spotlight {
+      margin-bottom: 1.5rem;
+      border-radius: 24px;
+      border: 1.5px solid var(--gold);
+      background:
+        radial-gradient(circle at 8% 12%, rgba(212, 175, 55, 0.16), transparent 46%),
+        radial-gradient(circle at 92% 88%, rgba(24, 165, 109, 0.18), transparent 50%),
+        linear-gradient(145deg, rgba(13, 49, 35, 0.96) 0%, rgba(6, 23, 16, 0.98) 100%);
+      padding: 1.75rem 1.85rem;
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(243, 217, 130, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .latest-spotlight::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent 0%, var(--gold-light) 35%, #22d38a 65%, transparent 100%);
+    }
+
+    .spotlight-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .spotlight-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .spotlight-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(24, 165, 109, 0.2));
+      border: 1px solid rgba(243, 217, 130, 0.6);
+      color: var(--gold-light);
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .spotlight-relative {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #6ef0b8;
+      background: rgba(34, 211, 138, 0.12);
+      border: 1px solid rgba(34, 211, 138, 0.35);
+      border-radius: 999px;
+      padding: 0.25rem 0.72rem;
+    }
+
+    .spotlight-title {
+      font-size: clamp(1.22rem, 2.2vw, 1.55rem);
+      font-weight: 900;
+      color: #fffdf8;
+      margin-bottom: 1rem;
+    }
+
+    .spotlight-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .spotlight-meta-tile {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      border-radius: 14px;
+      padding: 0.75rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .spotlight-meta-tile span {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .spotlight-meta-tile strong {
+      font-size: 0.94rem;
+      color: var(--gold-light);
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .spotlight-meta-tile.ltr strong {
+      direction: ltr;
+      text-align: right;
+    }
+
+    .spotlight-notes-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      border-radius: 16px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .spotlight-notes-box h4 {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      margin-bottom: 0.65rem;
+    }
+
+    .spotlight-notes-list {
+      list-style: none;
+      display: grid;
+      gap: 0.45rem;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      line-height: 1.7;
+    }
+
+    .spotlight-notes-list li {
+      padding-right: 1.35rem;
+      position: relative;
+    }
+
+    .spotlight-notes-list li::before {
+      content: "✦";
+      position: absolute;
+      right: 0;
+      top: 0.12rem;
+      color: var(--gold);
+      font-size: 0.82rem;
+    }
+
+    .spotlight-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .older-releases-heading {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin: 1.4rem 0 0.85rem;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .older-releases-heading::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.28));
+    }
+
+    .release-datetime-line {
+      font-size: 0.82rem;
+      color: var(--gold-light);
+      opacity: 0.92;
+      margin-bottom: 0.85rem;
+      padding: 0.45rem 0.8rem;
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.18);
+      border-radius: 10px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    @media (max-width: 900px) {
+      .spotlight-meta-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .latest-spotlight {
+        padding: 1.25rem 1.15rem;
+      }
+      .spotlight-meta-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.55rem;
+      }
+    }
+
     /* ========== Download Hub ========== */
     .download-hub {
       border-radius: 28px;
@@ -2362,6 +2561,12 @@
         </div>
       </div>
 
+      <div id="latestUpdateSpotlight"></div>
+
+      <div class="older-releases-heading" id="olderReleasesHeading" style="display: none;">
+        <span>الإصدارات السابقة (اضغط على العنوان لعرض تفاصيله بالكامل)</span>
+      </div>
+
       <div class="releases-list" id="releasesList">
         <div class="release-card">
           <p style="color: var(--text-muted); text-align: center; padding: 1.2rem;">
@@ -3070,6 +3275,61 @@
         return lines.length ? lines : ["تحسينات عامة في الأداء والاستقرار."];
       }
 
+      function formatReleaseTimestamp(isoString) {
+        if (!isoString) {
+          return {
+            dayName: "—",
+            dateStr: "—",
+            timeStr: "—",
+            relative: "",
+            shortDate: "—",
+            fullLabel: "غير متوفر"
+          };
+        }
+        const d = new Date(isoString);
+        if (isNaN(d.getTime())) {
+          const raw = String(isoString).split("T")[0];
+          return {
+            dayName: "—",
+            dateStr: raw,
+            timeStr: "—",
+            relative: "",
+            shortDate: raw,
+            fullLabel: raw
+          };
+        }
+        const dayName = new Intl.DateTimeFormat("ar", { weekday: "long" }).format(d);
+        const dateStr = new Intl.DateTimeFormat("ar", { day: "numeric", month: "long", year: "numeric" }).format(d);
+        const timeStr = new Intl.DateTimeFormat("ar", { hour: "2-digit", minute: "2-digit", hour12: true }).format(d);
+        const shortDate = String(d.getFullYear()) + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+
+        const diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
+        let relative = "";
+        if (diffSec >= 0 && diffSec < 60) relative = "منذ لحظات";
+        else if (diffSec < 3600) {
+          const mins = Math.floor(diffSec / 60);
+          relative = mins === 1 ? "منذ دقيقة" : (mins === 2 ? "منذ دقيقتين" : "منذ " + mins + " دقيقة");
+        } else if (diffSec < 86400) {
+          const hrs = Math.floor(diffSec / 3600);
+          relative = hrs === 1 ? "منذ ساعة" : (hrs === 2 ? "منذ ساعتين" : "منذ " + hrs + " ساعات");
+        } else if (diffSec < 2592000) {
+          const days = Math.floor(diffSec / 86400);
+          relative = days === 1 ? "منذ يوم" : (days === 2 ? "منذ يومين" : "منذ " + days + " أيام");
+        } else {
+          const months = Math.floor(diffSec / 2592000);
+          relative = months === 1 ? "منذ شهر" : (months === 2 ? "منذ شهرين" : "منذ " + months + " أشهر");
+        }
+
+        return {
+          dayName,
+          dateStr,
+          timeStr,
+          relative,
+          shortDate,
+          fullLabel: dayName + "، " + dateStr + " — الساعة " + timeStr
+        };
+      }
+
       function applyLatestToButtons(latest) {
         const tag = latest.tag_name || FALLBACK_VERSION;
         let apkUrl = latest.html_url || RELEASES_PAGE;
@@ -3085,9 +3345,10 @@
         heroDownloadBtn.href = apkUrl;
         hubDownloadBtn.href = apkUrl;
         heroDownloadLabel.textContent = "تحميل أحدث نسخة (" + tag + ")" + (sizeLabel ? " • " + sizeLabel : "");
-        hubDownloadLabel.textContent = "تنزيل APK المباشر (" + tag + ")";
+        hubDownloadLabel.textContent = "تنزيل APK المباشر (" + tag + ")" + (sizeLabel ? " • " + sizeLabel : "");
         if (latest.published_at) {
-          heroReleaseDate.textContent = "✓ أحدث إصدار: " + latest.published_at.split("T")[0];
+          const ts = formatReleaseTimestamp(latest.published_at);
+          heroReleaseDate.textContent = "✓ آخر تحديث: " + ts.dayName + " " + ts.dateStr + " الساعة " + ts.timeStr;
         }
       }
 
@@ -3120,44 +3381,104 @@
         });
       }
 
+      function renderLatestSpotlight(rel) {
+        const spotlightEl = document.getElementById("latestUpdateSpotlight");
+        if (!spotlightEl) return;
+
+        const tag = escapeHtml(rel.tag_name || FALLBACK_VERSION);
+        const title = escapeHtml(rel.name || ("التحديث الرسمي " + tag));
+        const pageUrl = escapeHtml(rel.html_url || RELEASES_PAGE);
+        const notes = parseNotes(rel.body);
+        const ts = formatReleaseTimestamp(rel.published_at);
+        let apkUrl = null;
+        let sizeBytes = 0;
+        if (Array.isArray(rel.assets)) {
+          const apk = rel.assets.find(a => (a.name || "").toLowerCase().endsWith(".apk")) || rel.assets[0];
+          if (apk && apk.browser_download_url) {
+            apkUrl = apk.browser_download_url;
+            sizeBytes = apk.size || 0;
+          }
+        }
+        const sizeText = formatMb(sizeBytes) || "متاح عند التحميل";
+        const dlUrl = apkUrl ? escapeHtml(apkUrl) : pageUrl;
+
+        spotlightEl.innerHTML =
+          '<article class="latest-spotlight reveal">' +
+            '<div class="spotlight-header">' +
+              '<div class="spotlight-badges">' +
+                '<span class="spotlight-live-badge"><span class="pulse-dot"></span> آخر تحديث متاح الآن</span>' +
+                '<span class="tag-pill">' + tag + '</span>' +
+                (ts.relative ? '<span class="spotlight-relative">' + escapeHtml(ts.relative) + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<h3 class="spotlight-title">' + title + '</h3>' +
+            '<div class="spotlight-meta-grid">' +
+              '<div class="spotlight-meta-tile">' +
+                '<span>اليوم والتاريخ</span>' +
+                '<strong>' + escapeHtml(ts.dayName) + '، ' + escapeHtml(ts.dateStr) + '</strong>' +
+              '</div>' +
+              '<div class="spotlight-meta-tile">' +
+                '<span>الساعة (بتوقيتك)</span>' +
+                '<strong>' + escapeHtml(ts.timeStr) + '</strong>' +
+              '</div>' +
+              '<div class="spotlight-meta-tile ltr">' +
+                '<span>حجم التطبيق</span>' +
+                '<strong>' + escapeHtml(sizeText) + '</strong>' +
+              '</div>' +
+              '<div class="spotlight-meta-tile ltr">' +
+                '<span>رقم الإصدار</span>' +
+                '<strong>' + tag + '</strong>' +
+              '</div>' +
+            '</div>' +
+            '<div class="spotlight-notes-box">' +
+              '<h4>ما الجديد في هذا التحديث:</h4>' +
+              '<ul class="spotlight-notes-list">' +
+                notes.map(n => "<li>" + escapeHtml(n) + "</li>").join("") +
+              '</ul>' +
+            '</div>' +
+            '<div class="spotlight-actions">' +
+              '<a href="' + dlUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-gold">' +
+                '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+                '<span>تحميل آخر تحديث APK' + (formatMb(sizeBytes) ? ' (' + escapeHtml(formatMb(sizeBytes)) + ')' : '') + '</span>' +
+              '</a>' +
+              '<span style="font-size:0.84rem;color:var(--text-soft);">بتوقيت: ' + escapeHtml(getDeviceCityLabel()) + '</span>' +
+            '</div>' +
+          '</article>';
+
+        observeReveals(spotlightEl.querySelectorAll(".reveal"));
+      }
+
       function renderReleases(items, isCached) {
+        const spotlightEl = document.getElementById("latestUpdateSpotlight");
+        const olderHeading = document.getElementById("olderReleasesHeading");
+
         if (!Array.isArray(items) || !items.length) {
-          releasesList.innerHTML =
-            '<article class="release-card latest">' +
-              '<button type="button" class="release-toggle" aria-expanded="false">' +
-                '<div class="release-title-group">' +
-                  '<span class="tag-pill">' + FALLBACK_VERSION + '</span>' +
-                  '<span class="latest-pill">الإصدار الحالي</span>' +
-                  '<strong>تطبيق دار الأرقم الإسلامي</strong>' +
-                '</div>' +
-                '<div class="release-right-meta">' +
-                  '<span class="release-hint">عرض التفاصيل</span>' +
-                  '<svg class="release-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6" stroke-linecap="round"/></svg>' +
-                '</div>' +
-              '</button>' +
-              '<div class="release-body"><div class="release-body-inner"><div class="release-body-content">' +
-                '<ul class="release-notes">' +
-                  '<li>ساعة الأذان التفاعلية بخلفية المسجد وكلمات الأذان المتزامنة.</li>' +
-                  '<li>تنبيه الإقامة بعد كل صلاة بـ 15 دقيقة وتنبيه الفجر «الصلاة خير من النوم» بعد 10 دقائق.</li>' +
-                  '<li>صور شخصية موثقة ومرتبطة بكل شيخ وقارئ داخل التطبيق ولوحة الإدارة.</li>' +
-                  '<li>تحكم طبيعي بمستوى الصوت عبر أزرار الهاتف مع أيقونة عائمة تظهر وقت الأذان فقط.</li>' +
-                '</ul>' +
-                '<div class="release-actions">' +
-                  '<a href="' + RELEASES_PAGE + '" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">تحميل أحدث نسخة</a>' +
-                '</div>' +
-              '</div></div></div>' +
-            '</article>';
-          attachReleaseAccordions();
+          if (olderHeading) olderHeading.style.display = "none";
+          renderLatestSpotlight({
+            tag_name: FALLBACK_VERSION,
+            name: "تطبيق دار الأرقم الإسلامي",
+            published_at: "",
+            html_url: RELEASES_PAGE,
+            assets: [],
+            body: "ساعة الأذان التفاعلية بخلفية المسجد وكلمات الأذان المتزامنة.\nتنبيه الإقامة بعد كل صلاة بـ 15 دقيقة وتنبيه الفجر «الصلاة خير من النوم» بعد 10 دقائق.\nصور شخصية موثقة ومرتبطة بكل شيخ وقارئ داخل التطبيق ولوحة الإدارة.\nتحكم طبيعي بمستوى الصوت عبر أزرار الهاتف مع أيقونة عائمة تظهر وقت الأذان فقط."
+          });
+          releasesList.innerHTML = "";
           return;
         }
 
-        applyLatestToButtons(items[0]);
-        statReleaseCount.textContent = items.length + "+";
+        const latest = items[0];
+        const older = items.slice(1);
 
-        releasesList.innerHTML = items.map((rel, idx) => {
+        applyLatestToButtons(latest);
+        statReleaseCount.textContent = items.length + "+";
+        renderLatestSpotlight(latest);
+
+        if (olderHeading) olderHeading.style.display = older.length ? "flex" : "none";
+
+        releasesList.innerHTML = older.map((rel, idx) => {
           const tag = escapeHtml(rel.tag_name || FALLBACK_VERSION);
           const title = escapeHtml(rel.name || ("الإصدار " + tag));
-          const date = escapeHtml((rel.published_at || "—").split("T")[0]);
+          const ts = formatReleaseTimestamp(rel.published_at);
           const pageUrl = escapeHtml(rel.html_url || RELEASES_PAGE);
           const notes = parseNotes(rel.body);
           let apkUrl = null;
@@ -3172,28 +3493,28 @@
           const sizeText = formatMb(sizeBytes);
 
           return (
-            '<article class="release-card reveal ' + (idx === 0 ? "latest" : "") + '" style="--reveal-delay:' + Math.min(idx * 70, 420) + 'ms">' +
+            '<article class="release-card reveal" style="--reveal-delay:' + Math.min(idx * 70, 420) + 'ms">' +
               '<button type="button" class="release-toggle" aria-expanded="false">' +
                 '<div class="release-title-group">' +
                   '<span class="tag-pill">' + tag + '</span>' +
-                  (idx === 0 ? '<span class="latest-pill">الأحدث</span>' : '') +
                   '<strong>' + title + '</strong>' +
                 '</div>' +
                 '<div class="release-right-meta">' +
-                  '<span class="release-date">' + date + '</span>' +
+                  '<span class="release-date">' + escapeHtml(ts.shortDate) + ' • ' + escapeHtml(ts.timeStr) + '</span>' +
                   '<span class="release-hint">عرض التفاصيل</span>' +
                   '<svg class="release-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6" stroke-linecap="round"/></svg>' +
                 '</div>' +
               '</button>' +
               '<div class="release-body"><div class="release-body-inner"><div class="release-body-content">' +
+                '<div class="release-datetime-line">📅 ' + escapeHtml(ts.fullLabel) + (sizeText ? ' &nbsp;•&nbsp; 📦 الحجم: <span style="direction:ltr;display:inline-block;">' + escapeHtml(sizeText) + '</span>' : '') + '</div>' +
                 '<ul class="release-notes">' +
                   notes.map(n => "<li>" + escapeHtml(n) + "</li>").join("") +
                 '</ul>' +
                 '<div class="release-actions">' +
                   (apkUrl
-                    ? '<a href="' + escapeHtml(apkUrl) + '" target="_blank" rel="noopener noreferrer" class="btn ' + (idx === 0 ? "btn-gold" : "btn-emerald") + ' btn-sm">تحميل APK</a>'
+                    ? '<a href="' + escapeHtml(apkUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-sm">تحميل APK</a>'
                     : '<a href="' + pageUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">فتح صفحة التحميل</a>') +
-                  (sizeText ? '<span class="apk-size">' + sizeText + '</span>' : '') +
+                  (sizeText ? '<span class="apk-size">' + escapeHtml(sizeText) + '</span>' : '') +
                 '</div>' +
               '</div></div></div>' +
             '</article>'
