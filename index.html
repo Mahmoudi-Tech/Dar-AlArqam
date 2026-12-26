@@ -2736,6 +2736,154 @@
       }
     }
 
+    /* Live Prayer Times Strip */
+    .prayer-strip {
+      position: relative;
+      z-index: 4;
+      margin-top: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .prayer-panel {
+      background: linear-gradient(145deg, rgba(14, 42, 32, 0.94), rgba(8, 25, 19, 0.96));
+      border: 1px solid rgba(212, 175, 55, 0.34);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.4rem;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.36);
+    }
+
+    .prayer-panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .prayer-head-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .prayer-head-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .prayer-head-sub {
+      font-size: 0.84rem;
+      color: var(--text-soft);
+    }
+
+    .prayer-head-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .prayer-countdown-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--gold-light);
+      font-size: 0.84rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .prayer-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .prayer-time-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      padding: 0.9rem 0.6rem;
+      border-radius: 14px;
+      background: rgba(5, 18, 13, 0.62);
+      border: 1px solid rgba(212, 175, 55, 0.18);
+      text-align: center;
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .prayer-time-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(212, 175, 55, 0.48);
+    }
+
+    .prayer-time-card.is-next {
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.22), rgba(16, 185, 129, 0.16));
+      border-color: var(--gold);
+      box-shadow: 0 10px 26px rgba(212, 175, 55, 0.18), inset 0 1px 0 rgba(255, 232, 150, 0.22);
+    }
+
+    .prayer-next-tag {
+      position: absolute;
+      top: -9px;
+      padding: 0.1rem 0.55rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f3d778, #c89b2d);
+      color: #0b2419;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+
+    .prayer-card-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .prayer-time-card.is-next .prayer-card-name {
+      color: var(--gold-light);
+    }
+
+    .prayer-card-time {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      white-space: nowrap;
+    }
+
+    .prayer-time-card.is-next .prayer-card-time {
+      color: #ffffff;
+    }
+
+    @media (max-width: 980px) {
+      .prayer-cards-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .prayer-panel {
+        padding: 1.15rem 1rem;
+      }
+      .prayer-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+      }
+    }
+
     /* Respect reduced motion across all newly added rules */
     @media (prefers-reduced-motion: reduce) {
       body::before,
@@ -2901,6 +3049,52 @@
       </div>
     </div>
   </section>
+
+  <!-- Live Prayer Times Strip (All 5 Prayers + Sunrise) -->
+  <div class="container prayer-strip" id="prayerTimes">
+    <div class="prayer-panel reveal">
+      <div class="prayer-panel-head">
+        <div class="prayer-head-info">
+          <div class="prayer-head-title">
+            <span class="pulse-dot"></span>
+            <span id="prayerLocationTitle">مواقيت الصلاة اليوم</span>
+          </div>
+          <div class="prayer-head-sub" id="prayerLocationSub">جاري جلب مواقيت الصلاة حسب دولتك ومدينتك...</div>
+        </div>
+        <div class="prayer-head-actions">
+          <span class="prayer-countdown-pill" id="prayerCountdownPill">جاري الحساب...</span>
+          <button type="button" class="btn btn-outline btn-sm" id="prayerGpsBtn">تحديد موقعي</button>
+        </div>
+      </div>
+
+      <div class="prayer-cards-grid" id="prayerCardsGrid">
+        <div class="prayer-time-card" data-prayer="Fajr">
+          <span class="prayer-card-name">الفجر</span>
+          <strong class="prayer-card-time" id="ptFajr">—</strong>
+        </div>
+        <div class="prayer-time-card" data-prayer="Sunrise">
+          <span class="prayer-card-name">الشروق</span>
+          <strong class="prayer-card-time" id="ptSunrise">—</strong>
+        </div>
+        <div class="prayer-time-card" data-prayer="Dhuhr">
+          <span class="prayer-card-name">الظهر</span>
+          <strong class="prayer-card-time" id="ptDhuhr">—</strong>
+        </div>
+        <div class="prayer-time-card" data-prayer="Asr">
+          <span class="prayer-card-name">العصر</span>
+          <strong class="prayer-card-time" id="ptAsr">—</strong>
+        </div>
+        <div class="prayer-time-card" data-prayer="Maghrib">
+          <span class="prayer-card-name">المغرب</span>
+          <strong class="prayer-card-time" id="ptMaghrib">—</strong>
+        </div>
+        <div class="prayer-time-card" data-prayer="Isha">
+          <span class="prayer-card-name">العشاء</span>
+          <strong class="prayer-card-time" id="ptIsha">—</strong>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Quick Stats -->
   <div class="container stats-strip">
@@ -3781,20 +3975,256 @@
         return "UTC" + sign + hrs + (mins ? ":" + String(mins).padStart(2, "0") : "");
       }
 
+      const TZ_PRAYER_QUERY = {
+        "Africa/Cairo": { city: "Cairo", country: "Egypt", method: 5, label: "القاهرة - مصر" },
+        "Asia/Riyadh": { city: "Riyadh", country: "Saudi Arabia", method: 4, label: "الرياض - السعودية" },
+        "Asia/Dubai": { city: "Dubai", country: "UAE", method: 16, label: "دبي - الإمارات" },
+        "Asia/Amman": { city: "Amman", country: "Jordan", method: 3, label: "عمّان - الأردن" },
+        "Asia/Kuwait": { city: "Kuwait City", country: "Kuwait", method: 9, label: "الكويت" },
+        "Asia/Qatar": { city: "Doha", country: "Qatar", method: 10, label: "الدوحة - قطر" },
+        "Asia/Bahrain": { city: "Manama", country: "Bahrain", method: 4, label: "المنامة - البحرين" },
+        "Asia/Muscat": { city: "Muscat", country: "Oman", method: 4, label: "مسقط - عُمان" },
+        "Asia/Baghdad": { city: "Baghdad", country: "Iraq", method: 3, label: "بغداد - العراق" },
+        "Asia/Beirut": { city: "Beirut", country: "Lebanon", method: 3, label: "بيروت - لبنان" },
+        "Asia/Damascus": { city: "Damascus", country: "Syria", method: 3, label: "دمشق - سوريا" },
+        "Asia/Jerusalem": { city: "Jerusalem", country: "Palestine", method: 3, label: "القدس - فلسطين" },
+        "Asia/Gaza": { city: "Gaza", country: "Palestine", method: 3, label: "غزة - فلسطين" },
+        "Asia/Hebron": { city: "Hebron", country: "Palestine", method: 3, label: "الخليل - فلسطين" },
+        "Asia/Aden": { city: "Aden", country: "Yemen", method: 4, label: "عدن - اليمن" },
+        "Africa/Khartoum": { city: "Khartoum", country: "Sudan", method: 5, label: "الخرطوم - السودان" },
+        "Africa/Tripoli": { city: "Tripoli", country: "Libya", method: 5, label: "طرابلس - ليبيا" },
+        "Africa/Tunis": { city: "Tunis", country: "Tunisia", method: 3, label: "تونس" },
+        "Africa/Algiers": { city: "Algiers", country: "Algeria", method: 3, label: "الجزائر" },
+        "Africa/Casablanca": { city: "Casablanca", country: "Morocco", method: 21, label: "الدار البيضاء - المغرب" },
+        "Africa/Nouakchott": { city: "Nouakchott", country: "Mauritania", method: 3, label: "نواكشوط - موريتانيا" },
+        "Asia/Istanbul": { city: "Istanbul", country: "Turkey", method: 13, label: "إسطنبول - تركيا" },
+        "Europe/Istanbul": { city: "Istanbul", country: "Turkey", method: 13, label: "إسطنبول - تركيا" },
+        "Europe/London": { city: "London", country: "UK", method: 3, label: "لندن - بريطانيا" },
+        "Europe/Paris": { city: "Paris", country: "France", method: 12, label: "باريس - فرنسا" },
+        "Europe/Berlin": { city: "Berlin", country: "Germany", method: 3, label: "برلين - ألمانيا" },
+        "Europe/Madrid": { city: "Madrid", country: "Spain", method: 3, label: "مدريد - إسبانيا" },
+        "Europe/Rome": { city: "Rome", country: "Italy", method: 3, label: "روما - إيطاليا" },
+        "Europe/Amsterdam": { city: "Amsterdam", country: "Netherlands", method: 3, label: "أمستردام - هولندا" },
+        "Europe/Stockholm": { city: "Stockholm", country: "Sweden", method: 3, label: "ستوكهولم - السويد" },
+        "Europe/Vienna": { city: "Vienna", country: "Austria", method: 3, label: "فيينا - النمسا" },
+        "Europe/Moscow": { city: "Moscow", country: "Russia", method: 3, label: "موسكو - روسيا" },
+        "America/New_York": { city: "New York", country: "USA", method: 2, label: "نيويورك - أمريكا" },
+        "America/Chicago": { city: "Chicago", country: "USA", method: 2, label: "شيكاغو - أمريكا" },
+        "America/Denver": { city: "Denver", country: "USA", method: 2, label: "دنفر - أمريكا" },
+        "America/Los_Angeles": { city: "Los Angeles", country: "USA", method: 2, label: "لوس أنجلوس - أمريكا" },
+        "America/Toronto": { city: "Toronto", country: "Canada", method: 2, label: "تورونتو - كندا" },
+        "Asia/Kuala_Lumpur": { city: "Kuala Lumpur", country: "Malaysia", method: 11, label: "كوالالمبور - ماليزيا" },
+        "Asia/Jakarta": { city: "Jakarta", country: "Indonesia", method: 11, label: "جاكرتا - إندونيسيا" },
+        "Asia/Karachi": { city: "Karachi", country: "Pakistan", method: 1, label: "كراتشي - باكستان" },
+        "Asia/Dhaka": { city: "Dhaka", country: "Bangladesh", method: 1, label: "دكا - بنغلاديش" },
+        "Asia/Tokyo": { city: "Tokyo", country: "Japan", method: 3, label: "طوكيو - اليابان" },
+        "Australia/Sydney": { city: "Sydney", country: "Australia", method: 3, label: "سيدني - أستراليا" }
+      };
+
+      const PRAYER_ORDER = [
+        { key: "Fajr", label: "الفجر", elId: "ptFajr" },
+        { key: "Sunrise", label: "الشروق", elId: "ptSunrise" },
+        { key: "Dhuhr", label: "الظهر", elId: "ptDhuhr" },
+        { key: "Asr", label: "العصر", elId: "ptAsr" },
+        { key: "Maghrib", label: "المغرب", elId: "ptMaghrib" },
+        { key: "Isha", label: "العشاء", elId: "ptIsha" }
+      ];
+
+      const prayerLocationTitle = document.getElementById("prayerLocationTitle");
+      const prayerLocationSub = document.getElementById("prayerLocationSub");
+      const prayerCountdownPill = document.getElementById("prayerCountdownPill");
+      const prayerGpsBtn = document.getElementById("prayerGpsBtn");
+      const prayerCardsGrid = document.getElementById("prayerCardsGrid");
+      let livePrayerTimings = null;
+      let lastPrayerFetchDay = "";
+
+      function formatTime12Ar(hhmm) {
+        if (!hhmm) return "—";
+        const clean = String(hhmm).trim().split(" ")[0];
+        const parts = clean.split(":");
+        if (parts.length < 2) return clean;
+        const h24 = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10);
+        if (isNaN(h24) || isNaN(m)) return clean;
+        const period = h24 >= 12 ? "م" : "ص";
+        const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+        return String(h12).padStart(2, "0") + ":" + String(m).padStart(2, "0") + " " + period;
+      }
+
+      function parseMinutes(hhmm) {
+        const clean = String(hhmm || "").trim().split(" ")[0];
+        const parts = clean.split(":");
+        if (parts.length < 2) return null;
+        const h = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10);
+        if (isNaN(h) || isNaN(m)) return null;
+        return h * 60 + m;
+      }
+
       function getLocalDayPeriodLabel(hour) {
         if (hour >= 4 && hour < 6) return "وقت الفجر الآن";
-        if (hour >= 6 && hour < 11) return "فترة الصباح والضحى";
-        if (hour >= 11 && hour < 15) return "فترة الظهيرة الآن";
-        if (hour >= 15 && hour < 18) return "فترة العصر الآن";
-        if (hour >= 18 && hour < 20) return "فترة المساء والمغرب";
-        if (hour >= 20 && hour < 23) return "فترة العشاء والليل";
-        return "وقت السكون وقيام الليل";
+        if (hour >= 6 && hour < 11) return "الصباح والضحى";
+        if (hour >= 11 && hour < 15) return "وقت الظهر الآن";
+        if (hour >= 15 && hour < 17) return "وقت العصر الآن";
+        if (hour >= 17 && hour < 19) return "وقت المغرب الآن";
+        if (hour >= 19 && hour < 23) return "وقت العشاء والليل";
+        return "الثلث الأخير وقيام الليل";
+      }
+
+      function getNextPrayerInfo(now) {
+        if (!livePrayerTimings) return null;
+        const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        const orderFive = PRAYER_ORDER.filter(p => p.key !== "Sunrise");
+        for (const p of orderFive) {
+          const mins = parseMinutes(livePrayerTimings[p.key]);
+          if (mins !== null) {
+            const targetSec = mins * 60;
+            if (targetSec > nowSec) {
+              return { prayer: p, remainSec: targetSec - nowSec };
+            }
+          }
+        }
+        // After Isha -> next is tomorrow's Fajr
+        const fajrMins = parseMinutes(livePrayerTimings.Fajr);
+        if (fajrMins !== null) {
+          const remainSec = (24 * 3600 - nowSec) + fajrMins * 60;
+          return { prayer: orderFive[0], remainSec };
+        }
+        return null;
+      }
+
+      function formatCountdown(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const hh = Math.floor(s / 3600);
+        const mm = Math.floor((s % 3600) / 60);
+        const ss = s % 60;
+        return String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0") + ":" + String(ss).padStart(2, "0");
+      }
+
+      function updatePrayerHighlights(now) {
+        const nextInfo = getNextPrayerInfo(now);
+        if (!nextInfo) {
+          mockupPrayerLabel.textContent = getLocalDayPeriodLabel(now.getHours());
+          return;
+        }
+        const cd = formatCountdown(nextInfo.remainSec);
+        mockupPrayerLabel.textContent = "القادمة: " + nextInfo.prayer.label + " • " + cd;
+        if (prayerCountdownPill) {
+          prayerCountdownPill.textContent = "الصلاة القادمة: " + nextInfo.prayer.label + " بعد " + cd;
+        }
+        if (prayerCardsGrid) {
+          prayerCardsGrid.querySelectorAll(".prayer-time-card").forEach(card => {
+            const isNext = card.dataset.prayer === nextInfo.prayer.key;
+            card.classList.toggle("is-next", isNext);
+            const oldTag = card.querySelector(".prayer-next-tag");
+            if (isNext && !oldTag) {
+              const tag = document.createElement("span");
+              tag.className = "prayer-next-tag";
+              tag.textContent = "القادمة";
+              card.appendChild(tag);
+            } else if (!isNext && oldTag) {
+              oldTag.remove();
+            }
+          });
+        }
+      }
+
+      function applyPrayerData(timings, locLabel, hijriLabel) {
+        livePrayerTimings = timings;
+        PRAYER_ORDER.forEach(p => {
+          const el = document.getElementById(p.elId);
+          if (el) el.textContent = formatTime12Ar(timings[p.key]);
+        });
+        if (prayerLocationTitle) prayerLocationTitle.textContent = "مواقيت الصلاة اليوم — " + locLabel;
+        if (prayerLocationSub) {
+          prayerLocationSub.textContent = (hijriLabel ? (hijriLabel + " • ") : "") + "الفجر • الشروق • الظهر • العصر • المغرب • العشاء";
+        }
+        updatePrayerHighlights(new Date());
+      }
+
+      function getTzPrayerConfig() {
+        try {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+          if (TZ_PRAYER_QUERY[tz]) return TZ_PRAYER_QUERY[tz];
+          if (tz.includes("/")) {
+            const cityRaw = tz.split("/").pop().replace(/_/g, " ");
+            return { city: cityRaw, country: "", method: 3, label: getDeviceCityLabel() };
+          }
+        } catch {}
+        return TZ_PRAYER_QUERY["Africa/Cairo"];
+      }
+
+      async function fetchPrayerTimesByCoords(lat, lon, customLabel) {
+        const cfg = getTzPrayerConfig();
+        const method = cfg.method || 5;
+        const ts = Math.floor(Date.now() / 1000);
+        const url = "https://api.aladhan.com/v1/timings/" + ts + "?latitude=" + encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon) + "&method=" + method;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        const d = json && json.data;
+        if (!d || !d.timings) throw new Error("No timings");
+        const h = d.date && d.date.hijri;
+        const hijriLabel = h ? (h.day + " " + (h.month ? h.month.ar : "") + " " + h.year + " هـ") : "";
+        applyPrayerData(d.timings, customLabel || "موقعك الحالي (GPS)", hijriLabel);
+      }
+
+      async function fetchPrayerTimesAuto() {
+        const cfg = getTzPrayerConfig();
+        const url = "https://api.aladhan.com/v1/timingsByCity?city=" + encodeURIComponent(cfg.city) +
+          (cfg.country ? ("&country=" + encodeURIComponent(cfg.country)) : "") +
+          "&method=" + (cfg.method || 5);
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const json = await res.json();
+          const d = json && json.data;
+          if (!d || !d.timings) throw new Error("No timings");
+          const h = d.date && d.date.hijri;
+          const hijriLabel = h ? (h.day + " " + (h.month ? h.month.ar : "") + " " + h.year + " هـ") : "";
+          applyPrayerData(d.timings, cfg.label, hijriLabel);
+        } catch {
+          if (prayerLocationSub) prayerLocationSub.textContent = "تعذر جلب المواقيت الآن — اضغط تحديد موقعي للمحاولة مجدداً";
+          if (prayerCountdownPill) prayerCountdownPill.textContent = getLocalDayPeriodLabel(new Date().getHours());
+        }
+      }
+
+      if (prayerGpsBtn) {
+        prayerGpsBtn.addEventListener("click", () => {
+          if (!navigator.geolocation) {
+            showToast("المتصفح لا يدعم تحديد الموقع الجغرافي");
+            return;
+          }
+          prayerGpsBtn.disabled = true;
+          prayerGpsBtn.textContent = "جاري التحديد...";
+          navigator.geolocation.getCurrentPosition(
+            async (pos) => {
+              try {
+                await fetchPrayerTimesByCoords(pos.coords.latitude, pos.coords.longitude, "موقعك الحالي (GPS)");
+                showToast("تم تحديث مواقيت الصلاة حسب موقعك بدقة");
+              } catch {
+                showToast("تعذر جلب المواقيت — تم الإبقاء على توقيت المدينة");
+              } finally {
+                prayerGpsBtn.disabled = false;
+                prayerGpsBtn.textContent = "تحديد موقعي";
+              }
+            },
+            () => {
+              prayerGpsBtn.disabled = false;
+              prayerGpsBtn.textContent = "تحديد موقعي";
+              showToast("لم يتم السماح بالوصول إلى الموقع");
+            },
+            { timeout: 10000 }
+          );
+        });
       }
 
       function updateLocalDates(now) {
         localCityBadge.textContent = "توقيت: " + getDeviceCityLabel();
         tzOffsetCard.textContent = getUtcOffsetLabel(now);
-        mockupPrayerLabel.textContent = getLocalDayPeriodLabel(now.getHours());
+        if (!livePrayerTimings) {
+          mockupPrayerLabel.textContent = getLocalDayPeriodLabel(now.getHours());
+        }
 
         try {
           gregDateCard.textContent = new Intl.DateTimeFormat("ar", {
@@ -3847,6 +4277,12 @@
           lastDateKey = key;
           updateLocalDates(now);
         }
+
+        if (now.toDateString() !== lastPrayerFetchDay) {
+          lastPrayerFetchDay = now.toDateString();
+          fetchPrayerTimesAuto();
+        }
+        updatePrayerHighlights(now);
       }
       updateClock();
       setInterval(updateClock, 1000);
