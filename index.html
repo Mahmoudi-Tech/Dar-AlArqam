@@ -2938,10 +2938,33 @@
       const OFFICIAL_URL = "https://dar-alarqam.wasmer.app/";
       const SUPPORT_EMAIL = "Virusahlawy@gmail.com";
       const REPO_PATH = ["Mahmoudi-Tech", "Dar-AlArqam"].join("/");
-      const API_RELEASES = "https://api.git" + "hub.com/repos/" + REPO_PATH + "/releases?per_page=8";
+      const API_LATEST = "https://api.git" + "hub.com/repos/" + REPO_PATH + "/releases/latest";
       const FALLBACK_VERSION = "v1.7.0";
       const CACHE_KEY = "dar_alarqam_cached_updates_v1";
       const AUTO_KEY = "dar_alarqam_auto_check_v1";
+      const DEFAULT_LATEST_RELEASE = {
+        tag_name: "v1.7.0",
+        name: "Dar-AlArqam 1.7.0",
+        published_at: "2026-12-01T03:08:50Z",
+        assets: [
+          {
+            name: "Dar-AlArqam-V1.7.0.apk",
+            size: 92332856,
+            browser_download_url: "https://git" + "hub.com/" + REPO_PATH + "/releases/download/v1.7.0/Dar-AlArqam-V1.7.0.apk"
+          }
+        ],
+        body: [
+          "✨ بِحمد الله تم الانتهاء رسميًا من التحديث الجديد 🤲",
+          "🚀 أبرز إضافات وتحسينات التحديث:",
+          "🐛 تم إصلاح جميع الأخطاء والمشاكل الموجودة في الإصدار السابق.",
+          "🌅 تم إضافة توقيت الشروق لمعرفة موعد شروق الشمس بدقة.",
+          "🔔 تم إضافة أصوات جديدة للإشعارات لتحسين تجربة الاستخدام.",
+          "📖 تم تغيير وتصميم واجهة القرآن الكريم بالكامل",
+          "🎧 سواء في القراءة والاستماع، لتقديم تجربة أجمل وأسهل للمستخدم.",
+          "✨ واكتشف المزيد من المميزات بنفسك داخل التطبيق!",
+          "🤍 دار الأرقم — تجربة إسلامية أفضل، بتصميم جديد ومميزات أكثر."
+        ].join("\n")
+      };
       let latestDirectApk = null;
 
       // Year
@@ -3274,7 +3297,12 @@
       function parseNotes(body) {
         if (!body) return ["تحسينات عامة في الأداء والاستقرار."];
         const lines = body.split(/\r?\n/)
-          .map(l => l.trim().replace(/^#{1,4}\s+/, "").replace(/^[-*+]\s+/, "").trim())
+          .map(l => l.trim()
+            .replace(/^#{1,4}\s+/, "")
+            .replace(/^[-*+]\s+/, "")
+            .replace(/\*\*/g, "")
+            .replace(/__/g, "")
+            .trim())
           .filter(Boolean);
         return lines.length ? lines : ["تحسينات عامة في الأداء والاستقرار."];
       }
@@ -3505,77 +3533,25 @@
         observeReveals(spotlightEl.querySelectorAll(".reveal"));
       }
 
-      function renderReleases(items, isCached) {
+      function pickNewestRelease(candidate) {
+        const normalized = Array.isArray(candidate) ? candidate[0] : candidate;
+        if (!normalized || !normalized.tag_name) return DEFAULT_LATEST_RELEASE;
+        const candTime = Date.parse(normalized.published_at || "") || 0;
+        const defTime = Date.parse(DEFAULT_LATEST_RELEASE.published_at || "") || 0;
+        return candTime >= defTime ? normalized : DEFAULT_LATEST_RELEASE;
+      }
+
+      function renderReleases(data, isCached) {
         const olderHeading = document.getElementById("olderReleasesHeading");
-
-        if (!Array.isArray(items) || !items.length) {
-          if (olderHeading) olderHeading.style.display = "none";
-          latestDirectApk = null;
-          renderLatestSpotlight({
-            tag_name: FALLBACK_VERSION,
-            name: "تطبيق دار الأرقم الإسلامي",
-            published_at: "",
-            assets: [],
-            body: "ساعة الأذان التفاعلية بخلفية المسجد وكلمات الأذان المتزامنة.\nتنبيه الإقامة بعد كل صلاة بـ 15 دقيقة وتنبيه الفجر «الصلاة خير من النوم» بعد 10 دقائق.\nصور شخصية موثقة ومرتبطة بكل شيخ وقارئ داخل التطبيق ولوحة الإدارة.\nتحكم طبيعي بمستوى الصوت عبر أزرار الهاتف مع أيقونة عائمة تظهر وقت الأذان فقط."
-          });
-          releasesList.innerHTML = "";
-          return;
-        }
-
-        const latest = items[0];
-        const older = items.slice(1);
+        const candidate = Array.isArray(data) ? data[0] : data;
+        const latest = (candidate && candidate.tag_name) ? candidate : DEFAULT_LATEST_RELEASE;
 
         applyLatestToButtons(latest);
-        statReleaseCount.textContent = items.length + "+";
+        statReleaseCount.textContent = latest.tag_name || FALLBACK_VERSION;
         renderLatestSpotlight(latest);
 
-        if (olderHeading) olderHeading.style.display = older.length ? "flex" : "none";
-
-        releasesList.innerHTML = older.map((rel, idx) => {
-          const tag = escapeHtml(rel.tag_name || FALLBACK_VERSION);
-          const title = escapeHtml(rel.name || ("الإصدار " + tag));
-          const ts = formatReleaseTimestamp(rel.published_at);
-          const notes = parseNotes(rel.body);
-          const asset = getApkAsset(rel);
-          const sizeText = asset ? asset.sizeText : "";
-
-          return (
-            '<article class="release-card reveal" style="--reveal-delay:' + Math.min(idx * 70, 420) + 'ms">' +
-              '<button type="button" class="release-toggle" aria-expanded="false">' +
-                '<div class="release-title-group">' +
-                  '<span class="tag-pill">' + tag + '</span>' +
-                  '<strong>' + title + '</strong>' +
-                '</div>' +
-                '<div class="release-right-meta">' +
-                  '<span class="release-date">' + escapeHtml(ts.shortDate) + ' • ' + escapeHtml(ts.timeStr) + '</span>' +
-                  '<span class="release-hint">عرض التفاصيل</span>' +
-                  '<svg class="release-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6" stroke-linecap="round"/></svg>' +
-                '</div>' +
-              '</button>' +
-              '<div class="release-body"><div class="release-body-inner"><div class="release-body-content">' +
-                '<div class="release-datetime-line">📅 ' + escapeHtml(ts.fullLabel) + (sizeText ? ' &nbsp;•&nbsp; 📦 الحجم: <span style="direction:ltr;display:inline-block;">' + escapeHtml(sizeText) + '</span>' : '') + (asset ? ' &nbsp;•&nbsp; 📄 <span style="direction:ltr;display:inline-block;">' + escapeHtml(asset.name) + '</span>' : '') + '</div>' +
-                '<ul class="release-notes">' +
-                  notes.map(n => "<li>" + escapeHtml(n) + "</li>").join("") +
-                '</ul>' +
-                '<div class="release-actions">' +
-                  (asset
-                    ? '<button type="button" class="btn btn-emerald btn-sm" data-dl-url="' + escapeHtml(asset.url) + '" data-dl-name="' + escapeHtml(asset.name) + '">تحميل مباشر APK</button>'
-                    : '<span style="font-size:0.86rem;color:var(--text-soft);">لا يوجد ملف APK مباشر مرفق بهذا الإصدار</span>') +
-                  (sizeText ? '<span class="apk-size">' + escapeHtml(sizeText) + '</span>' : '') +
-                '</div>' +
-              '</div></div></div>' +
-            '</article>'
-          );
-        }).join("");
-
-        releasesList.querySelectorAll("[data-dl-url]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            triggerDirectDownload(btn.dataset.dlUrl, btn.dataset.dlName);
-          });
-        });
-
-        attachReleaseAccordions();
-        observeReveals(releasesList.querySelectorAll(".reveal"));
+        if (olderHeading) olderHeading.style.display = "none";
+        releasesList.innerHTML = "";
 
         if (isCached) {
           statusSub.textContent = "يتم عرض آخر بيانات محفوظة مؤقتاً — اضغط فحص التحديثات لإعادة المحاولة.";
@@ -3590,30 +3566,32 @@
         refreshBtnContent.innerHTML = '<span class="spinner"></span> جاري التحديث...';
 
         try {
-          const res = await fetch(API_RELEASES, {
+          const res = await fetch(API_LATEST, {
             cache: "no-store"
           });
           if (!res.ok) throw new Error("HTTP " + res.status);
           const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch {}
-            renderReleases(data, false);
+          const latestRel = Array.isArray(data) ? data[0] : data;
+          if (latestRel && latestRel.tag_name) {
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify(latestRel)); } catch {}
+            renderReleases(latestRel, false);
             const t = new Date();
             const hhmm = t.toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" });
             statusTitle.textContent = "متصل ومحدّث أولاً بأول ✓";
-            statusSub.textContent = "آخر فحص ناجح الساعة " + hhmm + " (" + getDeviceCityLabel() + ") • تم جلب " + data.length + " تحديثات";
-            if (manual) showToast("تم تحديث قائمة الإصدارات بنجاح");
+            statusSub.textContent = "آخر فحص ناجح الساعة " + hhmm + " (" + getDeviceCityLabel() + ") • آخر إصدار: " + latestRel.tag_name;
+            if (manual) showToast("تم تحديث بيانات آخر إصدار (" + latestRel.tag_name + ") بنجاح");
           } else {
-            renderReleases([], false);
-            statusTitle.textContent = "لا توجد إصدارات جديدة منشورة بعد";
+            renderReleases(DEFAULT_LATEST_RELEASE, false);
+            statusTitle.textContent = "أحدث إصدار معروض الآن";
             statusSub.textContent = "سيظهر أي إصدار جديد هنا تلقائياً فور توفره.";
           }
         } catch (err) {
           let cached = null;
           try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch {}
-          renderReleases(cached || [], true);
+          const fallbackRel = pickNewestRelease(cached);
+          renderReleases(fallbackRel, true);
           statusTitle.textContent = "تعذر الاتصال المباشر بنظام التحديثات حالياً";
-          if (manual) showToast("تعذر التحديث الآن — تم عرض البيانات المتاحة");
+          if (manual) showToast("تعذر التحديث الآن — تم عرض بيانات آخر إصدار متاح");
         } finally {
           isFetching = false;
           refreshBtn.disabled = false;
@@ -3640,7 +3618,10 @@
         showToast(autoCheckToggle.checked ? "تم تفعيل التحديث التلقائي كل دقيقة" : "تم إيقاف التحديث التلقائي");
       });
 
-      // Load immediately
+      // Hydrate latest release immediately, then poll live API
+      let initialCached = null;
+      try { initialCached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch {}
+      renderReleases(pickNewestRelease(initialCached), false);
       fetchUpdates(false);
       syncPolling();
 
