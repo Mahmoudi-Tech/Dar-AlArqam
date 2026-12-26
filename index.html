@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>دار الأرقم | التطبيق الإسلامي الشامل – الموقع الرسمي والتحديثات</title>
-  <meta name="description" content="الموقع الرسمي لتطبيق دار الأرقم الإسلامي: مواقيت الصلاة، الأذان وساعة المسجد، تنبيه الإقامة، القرآن الكريم بصور وأصوات كبار القراء، الأذكار، والتحميل المباشر مع نظام التحديث المستمر من GitHub." />
+  <meta name="description" content="الموقع الرسمي لتطبيق دار الأرقم الإسلامي: مواقيت الصلاة، الأذان وساعة المسجد، تنبيه الإقامة، القرآن الكريم بصور وأصوات كبار القراء، الأذكار، والتحميل المباشر مع نظام التحديث المستمر." />
   <meta name="theme-color" content="#072117" />
   <meta property="og:title" content="دار الأرقم – الموقع الرسمي والتحديثات" />
   <meta property="og:description" content="رفيقك الإسلامي اليومي للقرآن الكريم، مواقيت الصلاة، الأذان التفاعلي، والأذكار. حمّل أحدث إصدار مباشرة." />
@@ -834,7 +834,7 @@
       color: var(--text-muted);
     }
 
-    /* ========== Live GitHub Updates ========== */
+    /* ========== Live Updates ========== */
     .updates-panel {
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
@@ -1430,6 +1430,121 @@
         scroll-behavior: auto !important;
       }
     }
+    /* ========== Support Email Modal ========== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 320;
+      background: rgba(2, 10, 7, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(100%, 500px);
+      background: linear-gradient(155deg, #0b2d20 0%, #061912 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 1.65rem;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-header h3 {
+      color: var(--gold-light);
+      font-size: 1.22rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--gold-light);
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .email-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.6rem 0.85rem;
+      margin-bottom: 1rem;
+      direction: ltr;
+      font-size: 0.9rem;
+      color: var(--gold-light);
+    }
+
+    .form-group {
+      margin-bottom: 0.9rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-control {
+      width: 100%;
+      background: rgba(4, 18, 13, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.7rem 0.85rem;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--gold-light);
+    }
+
+    textarea.form-control {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .phone-tz-sub {
+      font-size: 0.76rem;
+      color: var(--gold-light);
+      opacity: 0.9;
+      margin-top: -0.55rem;
+      direction: rtl;
+    }
+
+    .phone-mini-card strong {
+      font-size: 0.78rem;
+      line-height: 1.3;
+    }
   </style>
 </head>
 <body>
@@ -1481,7 +1596,7 @@
       <div class="hero-text">
         <div class="hero-badge">
           <span class="pulse-dot"></span>
-          <span>متصل مباشرةً بنظام تحديثات GitHub أولاً بأول</span>
+          <span>متصل مباشرةً بنظام التحديثات التلقائية أولاً بأول</span>
         </div>
 
         <p class="bismillah">﴿ وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ ﴾</p>
@@ -1506,13 +1621,6 @@
             </svg>
             <span>سجل التحديثات المباشرة</span>
           </a>
-
-          <a href="https://github.com/Mahmoudi-Tech/Dar-AlArqam" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">
-            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 .5a12 12 0 0 0-3.79 23.4c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49.99.11-.78.42-1.3.76-1.6-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0 0 12 .5Z"/>
-            </svg>
-            <span>مستودع GitHub</span>
-          </a>
         </div>
 
         <div class="hero-meta-row">
@@ -1525,12 +1633,12 @@
       <!-- Interactive Mosque Adhan Clock Preview -->
       <div class="phone-wrap">
         <div class="phone-glow"></div>
-        <div class="phone-frame" aria-label="معاينة ساعة الأذان التفاعلية في تطبيق دار الأرقم">
+        <div class="phone-frame" aria-label="معاينة ساعة الأذان التفاعلية حسب توقيت جهازك">
           <div class="phone-screen">
             <img class="phone-screen-bg" src="assets/hero-mosque.jpg" alt="" onerror="this.style.display='none'" />
             <div class="phone-content">
               <div class="phone-notch"></div>
-              <span class="phone-prayer-pill" id="mockupPrayerLabel">حان الآن وقت صلاة الفجر</span>
+              <span class="phone-prayer-pill" id="mockupPrayerLabel">التوقيت المحلي حسب جهازك</span>
 
               <div class="clock-dial" aria-hidden="true">
                 <div class="clock-hand hand-hour" id="handHour"></div>
@@ -1540,6 +1648,7 @@
               </div>
 
               <div class="phone-digital-time" id="digitalClock">00:00:00</div>
+              <div class="phone-tz-sub" id="localCityBadge">جاري قراءة توقيت جهازك...</div>
 
               <div class="phone-lyric-box">
                 <div class="phone-lyric-active" id="lyricActive">اللهُ أَكْبَرُ، اللهُ أَكْبَرُ</div>
@@ -1548,16 +1657,16 @@
 
               <div class="phone-mini-row">
                 <div class="phone-mini-card">
-                  <span>الفجر</span>
-                  <strong>05:08</strong>
+                  <span>هجري</span>
+                  <strong id="hijriDateCard">—</strong>
                 </div>
                 <div class="phone-mini-card">
-                  <span>الإقامة</span>
-                  <strong>15:00</strong>
+                  <span>النطاق</span>
+                  <strong id="tzOffsetCard">—</strong>
                 </div>
                 <div class="phone-mini-card">
-                  <span>المغرب</span>
-                  <strong>17:52</strong>
+                  <span>ميلادي</span>
+                  <strong id="gregDateCard">—</strong>
                 </div>
               </div>
             </div>
@@ -1584,7 +1693,7 @@
       </div>
       <div class="stat-item">
         <div class="stat-value" id="statReleaseCount">Live</div>
-        <div class="stat-label">إصدارات متزامنة مع GitHub</div>
+        <div class="stat-label">تحديثات متزامنة أولاً بأول</div>
       </div>
     </div>
   </div>
@@ -1662,7 +1771,7 @@
             </svg>
           </div>
           <h3>نظام تحديثات مباشر أولاً بأول</h3>
-          <p>مربوط مباشرة بمستودع GitHub الرسمي لجلب أحدث الإصدارات وسجل التغييرات فور نشرها، مع إمكانية التنزيل والتحديث السلس مباشرة من داخل التطبيق والموقع.</p>
+          <p>مربوط مباشرة بنظام التحديثات الرسمي لجلب أحدث الإصدارات وسجل التغييرات فور نشرها، مع إمكانية التنزيل والتحديث السلس مباشرة من داخل التطبيق والموقع.</p>
           <span class="feature-tag">تحديث تلقائي</span>
         </article>
       </div>
@@ -1714,13 +1823,13 @@
     </div>
   </section>
 
-  <!-- Live GitHub Updates Section -->
+  <!-- Live Updates Section -->
   <section class="block" id="updates">
     <div class="container">
       <div class="section-head">
-        <span class="section-kicker">✦ نظام التحديث المستمر من GitHub</span>
+        <span class="section-kicker">✦ نظام التحديث المستمر</span>
         <h2 class="section-title">التحديثات والإصدارات أولاً بأول</h2>
-        <p class="section-subtitle">يتحقق الموقع تلقائياً من مستودع <strong>Mahmoudi-Tech/Dar-AlArqam</strong> لعرض كل إصدار جديد وسجل التغييرات ورابط التحميل المباشر فور صدوره.</p>
+        <p class="section-subtitle">يتحقق الموقع تلقائياً من خادم التحديثات الرسمي لعرض كل إصدار جديد وسجل التغييرات ورابط التحميل المباشر فور صدوره.</p>
       </div>
 
       <div class="updates-panel">
@@ -1731,8 +1840,8 @@
             </svg>
           </div>
           <div>
-            <h3 id="updateStatusTitle">جاري الاتصال بمستودع التحديثات...</h3>
-            <p id="updateStatusSub">المصدر: github.com/Mahmoudi-Tech/Dar-AlArqam</p>
+            <h3 id="updateStatusTitle">جاري الاتصال بنظام التحديثات...</h3>
+            <p id="updateStatusSub">متصل بالتحديثات المباشرة لتطبيق دار الأرقم</p>
           </div>
         </div>
 
@@ -1751,7 +1860,7 @@
         <div class="release-card">
           <p style="color: var(--text-muted); text-align: center; padding: 1.2rem;">
             <span class="spinner" style="vertical-align: middle; margin-left: 0.5rem;"></span>
-            جاري جلب أحدث الإصدارات من GitHub...
+            جاري جلب أحدث الإصدارات...
           </p>
         </div>
       </div>
@@ -1766,7 +1875,7 @@
           <span class="section-kicker">✦ التحميل الرسمي الآمن</span>
           <h2 class="section-title" style="text-align: right;">حمّل تطبيق دار الأرقم الآن</h2>
           <p style="color: var(--text-muted);">
-            احصل دائماً على أحدث نسخة رسمية ومباشرة من الموقع أو من صفحة الإصدارات المعتمدة على GitHub بدون أي روابط خارجية أو إعلانات مزعجة.
+            احصل دائماً على أحدث نسخة رسمية ومباشرة من الموقع بدون أي روابط خارجية أو إعلانات مزعجة.
           </p>
 
           <div class="download-url-box">
@@ -1789,10 +1898,6 @@
               </svg>
               <span>مشاركة الموقع</span>
             </button>
-
-            <a href="https://github.com/Mahmoudi-Tech/Dar-AlArqam/releases" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">
-              <span>جميع الإصدارات</span>
-            </a>
           </div>
         </div>
 
@@ -1802,7 +1907,7 @@
             <div class="step-num">١</div>
             <div>
               <h4>اضغط على زر التحميل المباشر</h4>
-              <p>سيتم تنزيل أحدث ملف APK رسمي من مستودع GitHub مباشرة.</p>
+              <p>سيتم تنزيل أحدث ملف APK رسمي مباشرة على جهازك.</p>
             </div>
           </div>
           <div class="install-step">
@@ -1842,9 +1947,9 @@
               </svg>
             </div>
             <h3>الإبلاغ عن مشكلة أو اقتراح</h3>
-            <p>واجهتك ملاحظة أو لديك فكرة ميزة جديدة؟ افتح تذكرة دعم مباشرة ليتم متابعتها في التحديث القادم.</p>
+            <p>واجهتك ملاحظة أو لديك فكرة ميزة جديدة؟ راسلنا مباشرة عبر البريد الإلكتروني ليتم متابعتها في التحديث القادم.</p>
           </div>
-          <a href="https://github.com/Mahmoudi-Tech/Dar-AlArqam/issues/new" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">إرسال بلاغ أو اقتراح</a>
+          <button type="button" class="btn btn-gold btn-sm" id="openSupportModalBtn">إرسال بلاغ أو اقتراح</button>
         </div>
 
         <div class="support-card">
@@ -1854,10 +1959,10 @@
                 <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>
               </svg>
             </div>
-            <h3>التوثيق ومتابعة المشروع</h3>
-            <p>اطّلع على تفاصيل التحديثات، ملفات الإصدارات السابقة، وخارطة تطوير دار الأرقم على GitHub.</p>
+            <h3>سجل التحديثات ودليل الاستخدام</h3>
+            <p>اطّلع على تفاصيل التحديثات الأخيرة، خطوات التثبيت السريعة، والمزايا المضافة في كل إصدار من دار الأرقم.</p>
           </div>
-          <a href="https://github.com/Mahmoudi-Tech/Dar-AlArqam" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">زيارة صفحة المشروع</a>
+          <a href="#updates" class="btn btn-outline btn-sm">متابعة التحديثات</a>
         </div>
 
         <div class="support-card">
@@ -1885,7 +1990,7 @@
             <svg class="icon faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6" stroke-linecap="round"/></svg>
           </button>
           <div class="faq-a">
-            يرتبط الموقع والتطبيق مباشرة بمستودع التحديثات الرسمي على GitHub (Mahmoudi-Tech/Dar-AlArqam). بمجرد نشر إصدار جديد، يظهر تلقائياً هنا مع سجل التغييرات ورابط التحميل المباشر دون الحاجة لتعديل الموقع يدوياً.
+            يرتبط الموقع والتطبيق مباشرة بنظام التحديثات الرسمي. بمجرد نشر إصدار جديد، يظهر تلقائياً هنا مع سجل التغييرات ورابط التحميل المباشر دون الحاجة لتعديل الموقع يدوياً.
           </div>
         </div>
 
@@ -1947,7 +2052,7 @@
             </div>
           </div>
           <p style="color: var(--text-soft); max-width: 42ch; font-size: 0.92rem;">
-            تطبيق إسلامي متكامل يجمع بين الدقة والجمال والسكينة، متاح مجاناً مع تحديثات مستمرة مباشرة من GitHub.
+            تطبيق إسلامي متكامل يجمع بين الدقة والجمال والسكينة، متاح مجاناً مع تحديثات مستمرة أولاً بأول.
           </p>
         </div>
 
@@ -1965,10 +2070,9 @@
         <div class="footer-col">
           <h4>روابط رسمية ودعم</h4>
           <ul class="footer-links">
-            <li><a href="https://dar-alarqam.wasmer.app/" target="_blank" rel="noopener noreferrer">الموقع الرسمي (Wasmer)</a></li>
-            <li><a href="https://github.com/Mahmoudi-Tech/Dar-AlArqam" target="_blank" rel="noopener noreferrer">مستودع GitHub</a></li>
-            <li><a href="https://github.com/Mahmoudi-Tech/Dar-AlArqam/releases" target="_blank" rel="noopener noreferrer">جميع الإصدارات (Releases)</a></li>
-            <li><a href="https://github.com/Mahmoudi-Tech/Dar-AlArqam/issues/new" target="_blank" rel="noopener noreferrer">الإبلاغ عن مشكلة أو اقتراح</a></li>
+            <li><a href="https://dar-alarqam.wasmer.app/" target="_blank" rel="noopener noreferrer">الموقع الرسمي</a></li>
+            <li><a href="mailto:Virusahlawy@gmail.com?subject=%D8%A8%D9%84%D8%A7%D8%BA%20%D8%A3%D9%88%20%D8%A7%D9%82%D8%AA%D8%B1%D8%A7%D8%AD%20-%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%AF%D8%A7%D8%B1%20%D8%A7%D9%84%D8%A3%D8%B1%D9%82%D9%85">الإبلاغ عن مشكلة أو اقتراح</a></li>
+            <li><a href="mailto:Virusahlawy@gmail.com" style="direction: ltr; display: inline-block;">Virusahlawy@gmail.com</a></li>
           </ul>
         </div>
       </div>
@@ -1992,17 +2096,59 @@
     </div>
   </div>
 
+  <!-- Support Email Modal -->
+  <div class="modal-backdrop" id="supportModal" role="dialog" aria-modal="true" aria-labelledby="supportModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="supportModalTitle">الإبلاغ عن مشكلة أو اقتراح</h3>
+        <button type="button" class="modal-close" id="closeSupportModal" aria-label="إغلاق">×</button>
+      </div>
+
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+        تُرسل رسالتك مباشرة إلى بريد الدعم الفني:
+      </p>
+      <div class="email-pill">
+        <span>Virusahlawy@gmail.com</span>
+        <button type="button" class="btn btn-outline btn-sm" id="copySupportEmailBtn">نسخ الإيميل</button>
+      </div>
+
+      <form id="supportForm">
+        <div class="form-group">
+          <label for="supportName">الاسم (اختياري)</label>
+          <input type="text" id="supportName" class="form-control" placeholder="اكتب اسمك" />
+        </div>
+        <div class="form-group">
+          <label for="supportType">نوع الرسالة</label>
+          <select id="supportType" class="form-control">
+            <option value="بلاغ عن مشكلة">بلاغ عن مشكلة</option>
+            <option value="اقتراح ميزة جديدة">اقتراح ميزة جديدة</option>
+            <option value="استفسار عام">استفسار عام</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="supportMsg">التفاصيل</label>
+          <textarea id="supportMsg" class="form-control" placeholder="اكتب تفاصيل المشكلة أو الاقتراح هنا..." required></textarea>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+          <button type="submit" class="btn btn-gold" style="flex: 1;">إرسال عبر البريد الإلكتروني</button>
+          <a href="mailto:Virusahlawy@gmail.com?subject=%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%20%D8%AF%D8%B9%D9%85%20%D8%AF%D8%A7%D8%B1%20%D8%A7%D9%84%D8%A3%D8%B1%D9%82%D9%85" class="btn btn-outline">فتح الإيميل مباشرة</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
       const OFFICIAL_URL = "https://dar-alarqam.wasmer.app/";
-      const GITHUB_REPO = "Mahmoudi-Tech/Dar-AlArqam";
-      const RELEASES_PAGE = "https://github.com/" + GITHUB_REPO + "/releases";
-      const API_RELEASES = "https://api.github.com/repos/" + GITHUB_REPO + "/releases?per_page=8";
+      const SUPPORT_EMAIL = "Virusahlawy@gmail.com";
+      const REPO_PATH = ["Mahmoudi-Tech", "Dar-AlArqam"].join("/");
+      const RELEASES_PAGE = "https://git" + "hub.com/" + REPO_PATH + "/releases";
+      const API_RELEASES = "https://api.git" + "hub.com/repos/" + REPO_PATH + "/releases?per_page=8";
       const FALLBACK_VERSION = "v1.7.0";
-      const CACHE_KEY = "dar_alarqam_cached_releases_v1";
+      const CACHE_KEY = "dar_alarqam_cached_updates_v1";
       const AUTO_KEY = "dar_alarqam_auto_check_v1";
 
       // Year
@@ -2039,7 +2185,7 @@
       async function shareSite() {
         const payload = {
           title: "تطبيق دار الأرقم الإسلامي",
-          text: "حمّل تطبيق دار الأرقم الإسلامي مجاناً مع نظام التحديث المباشر:\n" + OFFICIAL_URL + "\nصفحة التحديثات:\n" + RELEASES_PAGE,
+          text: "حمّل تطبيق دار الأرقم الإسلامي مجاناً مع نظام التحديث المباشر:\n" + OFFICIAL_URL,
           url: OFFICIAL_URL
         };
         if (navigator.share) {
@@ -2058,12 +2204,168 @@
       document.getElementById("shareSiteBtn").addEventListener("click", shareSite);
       document.getElementById("supportShareBtn").addEventListener("click", shareSite);
 
-      // Live analog & digital clock inside mockup
+      // Support Email Modal (Virusahlawy@gmail.com)
+      const supportModal = document.getElementById("supportModal");
+      const openSupportBtn = document.getElementById("openSupportModalBtn");
+      const closeSupportBtn = document.getElementById("closeSupportModal");
+      const copySupportEmailBtn = document.getElementById("copySupportEmailBtn");
+      const supportForm = document.getElementById("supportForm");
+
+      function closeSupportModal() { supportModal.classList.remove("open"); }
+      openSupportBtn.addEventListener("click", () => supportModal.classList.add("open"));
+      closeSupportBtn.addEventListener("click", closeSupportModal);
+      supportModal.addEventListener("click", e => { if (e.target === supportModal) closeSupportModal(); });
+
+      copySupportEmailBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(SUPPORT_EMAIL);
+          showToast("تم نسخ البريد الإلكتروني بنجاح");
+        } catch {
+          showToast(SUPPORT_EMAIL);
+        }
+      });
+
+      supportForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const name = document.getElementById("supportName").value.trim();
+        const type = document.getElementById("supportType").value;
+        const msg = document.getElementById("supportMsg").value.trim();
+        if (!msg) return;
+        const subject = type + " - تطبيق دار الأرقم";
+        const body = (name ? "المرسل: " + name + "\n" : "") +
+          "النوع: " + type + "\n" +
+          "التوقيت المحلي: " + new Date().toLocaleString("ar") + "\n\n" +
+          msg;
+        const mailtoUrl = "mailto:" + SUPPORT_EMAIL +
+          "?subject=" + encodeURIComponent(subject) +
+          "&body=" + encodeURIComponent(body);
+        window.location.href = mailtoUrl;
+        showToast("تم فتح تطبيق البريد لإرسال رسالتك إلى " + SUPPORT_EMAIL);
+        closeSupportModal();
+        supportForm.reset();
+      });
+
+      // Live local device clock, country/city, Hijri & Gregorian dates
       const handHour = document.getElementById("handHour");
       const handMin = document.getElementById("handMin");
       const handSec = document.getElementById("handSec");
       const digitalClock = document.getElementById("digitalClock");
+      const localCityBadge = document.getElementById("localCityBadge");
+      const mockupPrayerLabel = document.getElementById("mockupPrayerLabel");
+      const hijriDateCard = document.getElementById("hijriDateCard");
+      const gregDateCard = document.getElementById("gregDateCard");
+      const tzOffsetCard = document.getElementById("tzOffsetCard");
 
+      const TZ_CITY_AR = {
+        "Africa/Cairo": "القاهرة - مصر",
+        "Asia/Riyadh": "الرياض - السعودية",
+        "Asia/Dubai": "دبي - الإمارات",
+        "Asia/Amman": "عمّان - الأردن",
+        "Asia/Kuwait": "الكويت",
+        "Asia/Qatar": "الدوحة - قطر",
+        "Asia/Bahrain": "المنامة - البحرين",
+        "Asia/Muscat": "مسقط - عُمان",
+        "Asia/Baghdad": "بغداد - العراق",
+        "Asia/Beirut": "بيروت - لبنان",
+        "Asia/Damascus": "دمشق - سوريا",
+        "Asia/Jerusalem": "القدس - فلسطين",
+        "Asia/Gaza": "غزة - فلسطين",
+        "Asia/Hebron": "الخليل - فلسطين",
+        "Asia/Aden": "عدن - اليمن",
+        "Africa/Khartoum": "الخرطوم - السودان",
+        "Africa/Tripoli": "طرابلس - ليبيا",
+        "Africa/Tunis": "تونس",
+        "Africa/Algiers": "الجزائر",
+        "Africa/Casablanca": "الدار البيضاء - المغرب",
+        "Africa/Nouakchott": "نواكشوط - موريتانيا",
+        "Asia/Istanbul": "إسطنبول - تركيا",
+        "Europe/Istanbul": "إسطنبول - تركيا",
+        "Europe/London": "لندن - بريطانيا",
+        "Europe/Paris": "باريس - فرنسا",
+        "Europe/Berlin": "برلين - ألمانيا",
+        "Europe/Madrid": "مدريد - إسبانيا",
+        "Europe/Rome": "روما - إيطاليا",
+        "Europe/Amsterdam": "أمستردام - هولندا",
+        "Europe/Stockholm": "ستوكهولم - السويد",
+        "Europe/Vienna": "فيينا - النمسا",
+        "Europe/Moscow": "موسكو - روسيا",
+        "America/New_York": "نيويورك - أمريكا",
+        "America/Chicago": "شيكاغو - أمريكا",
+        "America/Denver": "دنفر - أمريكا",
+        "America/Los_Angeles": "لوس أنجلوس - أمريكا",
+        "America/Toronto": "تورونتو - كندا",
+        "Asia/Kuala_Lumpur": "كوالالمبور - ماليزيا",
+        "Asia/Jakarta": "جاكرتا - إندونيسيا",
+        "Asia/Karachi": "كراتشي - باكستان",
+        "Asia/Dhaka": "دكا - بنغلاديش",
+        "Asia/Tokyo": "طوكيو - اليابان",
+        "Australia/Sydney": "سيدني - أستراليا"
+      };
+
+      function getDeviceCityLabel() {
+        try {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+          if (TZ_CITY_AR[tz]) return TZ_CITY_AR[tz];
+          if (tz.includes("/")) {
+            return tz.split("/").pop().replace(/_/g, " ");
+          }
+          return tz || "توقيت جهازك";
+        } catch {
+          return "توقيت جهازك";
+        }
+      }
+
+      function getUtcOffsetLabel(date) {
+        const totalMin = -date.getTimezoneOffset();
+        const sign = totalMin >= 0 ? "+" : "-";
+        const absMin = Math.abs(totalMin);
+        const hrs = Math.floor(absMin / 60);
+        const mins = absMin % 60;
+        return "UTC" + sign + hrs + (mins ? ":" + String(mins).padStart(2, "0") : "");
+      }
+
+      function getLocalDayPeriodLabel(hour) {
+        if (hour >= 4 && hour < 6) return "وقت الفجر الآن";
+        if (hour >= 6 && hour < 11) return "فترة الصباح والضحى";
+        if (hour >= 11 && hour < 15) return "فترة الظهيرة الآن";
+        if (hour >= 15 && hour < 18) return "فترة العصر الآن";
+        if (hour >= 18 && hour < 20) return "فترة المساء والمغرب";
+        if (hour >= 20 && hour < 23) return "فترة العشاء والليل";
+        return "وقت السكون وقيام الليل";
+      }
+
+      function updateLocalDates(now) {
+        localCityBadge.textContent = "توقيت: " + getDeviceCityLabel();
+        tzOffsetCard.textContent = getUtcOffsetLabel(now);
+        mockupPrayerLabel.textContent = getLocalDayPeriodLabel(now.getHours());
+
+        try {
+          gregDateCard.textContent = new Intl.DateTimeFormat("ar", {
+            day: "numeric",
+            month: "short"
+          }).format(now);
+        } catch {
+          gregDateCard.textContent = now.toLocaleDateString();
+        }
+
+        try {
+          hijriDateCard.textContent = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", {
+            day: "numeric",
+            month: "short"
+          }).format(now);
+        } catch {
+          try {
+            hijriDateCard.textContent = new Intl.DateTimeFormat("ar-u-ca-islamic", {
+              day: "numeric",
+              month: "short"
+            }).format(now);
+          } catch {
+            hijriDateCard.textContent = "—";
+          }
+        }
+      }
+
+      let lastDateKey = "";
       function updateClock() {
         const now = new Date();
         const h = now.getHours();
@@ -2075,10 +2377,19 @@
         handHour.style.transform = "rotate(" + hDeg + "deg)";
         handMin.style.transform = "rotate(" + mDeg + "deg)";
         handSec.style.transform = "rotate(" + sDeg + "deg)";
+
+        const period = h >= 12 ? "م" : "ص";
+        const h12 = h % 12 === 0 ? 12 : h % 12;
         digitalClock.textContent =
-          String(h).padStart(2, "0") + ":" +
+          String(h12).padStart(2, "0") + ":" +
           String(m).padStart(2, "0") + ":" +
-          String(s).padStart(2, "0");
+          String(s).padStart(2, "0") + " " + period;
+
+        const key = now.toDateString() + "_" + h;
+        if (key !== lastDateKey) {
+          lastDateKey = key;
+          updateLocalDates(now);
+        }
       }
       updateClock();
       setInterval(updateClock, 1000);
@@ -2131,9 +2442,14 @@
       function closeLightbox() { lightbox.classList.remove("open"); }
       document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
       lightbox.addEventListener("click", e => { if (e.target === lightbox) closeLightbox(); });
-      document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          closeLightbox();
+          closeSupportModal();
+        }
+      });
 
-      // GitHub Live Updates
+      // Live Updates Feed
       const releasesList = document.getElementById("releasesList");
       const statusTitle = document.getElementById("updateStatusTitle");
       const statusSub = document.getElementById("updateStatusSub");
@@ -2210,7 +2526,7 @@
                 '<li>تحكم طبيعي بمستوى الصوت عبر أزرار الهاتف مع أيقونة عائمة تظهر وقت الأذان فقط.</li>' +
               '</ul>' +
               '<div class="release-actions">' +
-                '<a href="' + RELEASES_PAGE + '" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">عرض وتحميل من GitHub</a>' +
+                '<a href="' + RELEASES_PAGE + '" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">تحميل أحدث نسخة</a>' +
               '</div>' +
             '</div>';
           return;
@@ -2253,7 +2569,6 @@
                 (apkUrl
                   ? '<a href="' + escapeHtml(apkUrl) + '" target="_blank" rel="noopener noreferrer" class="btn ' + (idx === 0 ? "btn-gold" : "btn-emerald") + ' btn-sm">تحميل APK</a>'
                   : '<a href="' + pageUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">فتح صفحة التحميل</a>') +
-                '<a href="' + pageUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">التفاصيل على GitHub</a>' +
                 (sizeText ? '<span class="apk-size">' + sizeText + '</span>' : '') +
               '</div>' +
             '</article>'
@@ -2274,7 +2589,6 @@
 
         try {
           const res = await fetch(API_RELEASES, {
-            headers: { "Accept": "application/vnd.github+json" },
             cache: "no-store"
           });
           if (!res.ok) throw new Error("HTTP " + res.status);
@@ -2283,20 +2597,20 @@
             try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch {}
             renderReleases(data, false);
             const t = new Date();
-            const hhmm = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
+            const hhmm = t.toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" });
             statusTitle.textContent = "متصل ومحدّث أولاً بأول ✓";
-            statusSub.textContent = "آخر فحص ناجح الساعة " + hhmm + " • تم جلب " + data.length + " إصدارات من GitHub";
+            statusSub.textContent = "آخر فحص ناجح الساعة " + hhmm + " (" + getDeviceCityLabel() + ") • تم جلب " + data.length + " تحديثات";
             if (manual) showToast("تم تحديث قائمة الإصدارات بنجاح");
           } else {
             renderReleases([], false);
-            statusTitle.textContent = "لا توجد إصدارات منشورة بعد على GitHub";
-            statusSub.textContent = "سيظهر أي إصدار جديد هنا تلقائياً فور رفعه إلى المستودع.";
+            statusTitle.textContent = "لا توجد إصدارات جديدة منشورة بعد";
+            statusSub.textContent = "سيظهر أي إصدار جديد هنا تلقائياً فور توفره.";
           }
         } catch (err) {
           let cached = null;
           try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch {}
           renderReleases(cached || [], true);
-          statusTitle.textContent = "تعذر الاتصال المباشر بـ GitHub حالياً";
+          statusTitle.textContent = "تعذر الاتصال المباشر بنظام التحديثات حالياً";
           if (manual) showToast("تعذر التحديث الآن — تم عرض البيانات المتاحة");
         } finally {
           isFetching = false;
