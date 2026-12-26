@@ -1803,6 +1803,225 @@
       letter-spacing: 0.25rem;
     }
 
+    /* ========== Vodafone Cash Donation Hub ========== */
+    .donate-hub {
+      border-radius: 28px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.52);
+      background:
+        radial-gradient(circle at 8% 12%, rgba(204, 18, 48, 0.22), transparent 44%),
+        radial-gradient(circle at 92% 88%, rgba(24, 165, 109, 0.22), transparent 48%),
+        linear-gradient(145deg, #1b090e 0%, #0a2018 55%, #051610 100%);
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(243, 217, 130, 0.12);
+    }
+
+    .donate-banner {
+      position: relative;
+      height: 220px;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.32);
+    }
+
+    .donate-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .donate-hub:hover .donate-banner img {
+      transform: scale(1.045);
+    }
+
+    .donate-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(4, 18, 13, 0.85) 0%, rgba(4, 18, 13, 0.45) 55%, rgba(56, 6, 18, 0.62) 100%);
+    }
+
+    .donate-banner-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      padding: 1.8rem 2.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .donate-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.2);
+      border: 1px solid rgba(243, 217, 130, 0.62);
+      color: var(--gold-light);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .donate-banner-overlay h3 {
+      font-size: clamp(1.55rem, 3vw, 2.25rem);
+      font-weight: 900;
+      color: #fffdf8;
+      line-height: 1.2;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    .donate-banner-overlay p {
+      color: #f4ece0;
+      font-size: 0.96rem;
+      max-width: 52ch;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .donate-body {
+      padding: 2rem 2.2rem 2.3rem;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.8rem;
+      align-items: center;
+    }
+
+    .donate-ayah {
+      font-family: 'Amiri', serif;
+      font-size: 1.28rem;
+      color: var(--gold-light);
+      margin-bottom: 0.65rem;
+    }
+
+    .vc-number-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      background: linear-gradient(135deg, rgba(196, 18, 48, 0.22), rgba(10, 32, 24, 0.86));
+      border: 1.5px solid rgba(235, 64, 82, 0.52);
+      border-radius: 18px;
+      padding: 1rem 1.25rem;
+      margin: 1.15rem 0;
+      box-shadow: inset 0 0 24px rgba(204, 18, 48, 0.14);
+    }
+
+    .vc-number-meta span {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.1rem;
+    }
+
+    .vc-number-value {
+      font-size: clamp(1.45rem, 2.8vw, 1.95rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #ffdfe4;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .btn-ruby {
+      background: linear-gradient(135deg, #e01b32 0%, #b10e22 100%);
+      border-color: rgba(243, 217, 130, 0.48);
+      color: #ffffff;
+      box-shadow: 0 10px 26px rgba(196, 18, 48, 0.36);
+    }
+
+    .btn-ruby:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-light);
+      box-shadow: 0 16px 32px rgba(224, 27, 50, 0.48);
+    }
+
+    .donate-helper-card {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .donate-helper-card h4 {
+      color: var(--gold-light);
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .amount-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.48rem;
+    }
+
+    .amount-chip {
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(4, 18, 13, 0.72);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .amount-chip:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .amount-chip.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.28), rgba(204, 18, 48, 0.28));
+      border-color: var(--gold-light);
+      color: #fffdf8;
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.25);
+    }
+
+    .vc-ussd-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      direction: ltr;
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--gold-light);
+      overflow-x: auto;
+    }
+
+    .donate-note {
+      font-size: 0.84rem;
+      color: var(--text-soft);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 1024px) {
+      .donate-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .donate-banner {
+        height: 195px;
+      }
+      .donate-banner-overlay,
+      .donate-body {
+        padding: 1.35rem 1.25rem;
+      }
+    }
+
     /* Respect reduced motion across all newly added rules */
     @media (prefers-reduced-motion: reduce) {
       body::before,
@@ -1854,6 +2073,7 @@
         <li><a href="#gallery">الواجهات</a></li>
         <li><a href="#updates">التحديثات</a></li>
         <li><a href="#download">التحميل</a></li>
+        <li><a href="#donate">التبرع</a></li>
         <li><a href="#support">الدعم</a></li>
       </ul>
 
@@ -2215,6 +2435,83 @@
     </div>
   </section>
 
+  <!-- Vodafone Cash Donation Section -->
+  <section class="block" id="donate">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">✦ ادعم استمرار وتطوير التطبيق</span>
+        <h2 class="section-title">التبرع عبر فودافون كاش</h2>
+        <p class="section-subtitle">مساهمتك تساعد في تحسين الأداء، تطوير المزايا الجديدة، واستمرار تطبيق دار الأرقم مجاناً وبدون إعلانات للجميع.</p>
+      </div>
+
+      <div class="donate-hub">
+        <div class="donate-banner">
+          <img src="assets/vodafone-cash.jpg" alt="دعم تطبيق دار الأرقم عبر فودافون كاش" loading="lazy" onerror="this.style.display='none'" />
+          <div class="donate-banner-overlay">
+            <span class="donate-pill">✦ صدقة جارية • فودافون كاش</span>
+            <h3>ساهم في بناء وتطوير دار الأرقم</h3>
+            <p>كل دعم مهما كان بسيطاً يُسهم في تشغيل التحديثات، تحسين الصوتيات، وإضافة خدمات إسلامية جديدة نافعة لكل مسلم.</p>
+          </div>
+        </div>
+
+        <div class="donate-body">
+          <div>
+            <p class="donate-ayah">﴿ مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ ﴾</p>
+            <p style="color: var(--text-muted); font-size: 0.96rem;">
+              يمكنك التحويل مباشرة من محفظة فودافون كاش أو أي محفظة إلكترونية داخل مصر إلى الرقم الرسمي التالي:
+            </p>
+
+            <div class="vc-number-box">
+              <div class="vc-number-meta">
+                <span>رقم تحويل فودافون كاش الرسمي</span>
+                <strong class="vc-number-value" id="vcNumberText">01010050851</strong>
+              </div>
+              <button type="button" class="btn btn-ruby btn-sm" id="copyVcNumberBtn">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span>نسخ الرقم</span>
+              </button>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 0.7rem;">
+              <a href="tel:*9*7*01010050851%23" class="btn btn-gold btn-sm" id="vcDirectDialBtn">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/>
+                </svg>
+                <span>تحويل سريع من الهاتف</span>
+              </a>
+
+              <a href="https://wa.me/201010050851?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%88%D8%AF%20%D8%AF%D8%B9%D9%85%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%AF%D8%A7%D8%B1%20%D8%A7%D9%84%D8%A3%D8%B1%D9%82%D9%85%20%D8%B9%D8%A8%D8%B1%20%D9%81%D9%88%D8%AF%D8%A7%D9%81%D9%88%D9%86%20%D9%83%D8%A7%D8%B4" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-sm">
+                <span>تواصل عبر واتساب</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="donate-helper-card">
+            <h4>اختر مبلغ التبرع السريع (اختياري)</h4>
+            <div class="amount-chips" id="vcAmountChips">
+              <button type="button" class="amount-chip" data-amount="10">10 جنيه</button>
+              <button type="button" class="amount-chip active" data-amount="25">25 جنيه</button>
+              <button type="button" class="amount-chip" data-amount="50">50 جنيه</button>
+              <button type="button" class="amount-chip" data-amount="100">100 جنيه</button>
+              <button type="button" class="amount-chip" data-amount="200">200 جنيه</button>
+            </div>
+
+            <div class="vc-ussd-box">
+              <span id="vcUssdCode">*9*7*01010050851*25#</span>
+              <button type="button" class="btn btn-outline btn-sm" id="copyVcUssdBtn">نسخ الكود</button>
+            </div>
+
+            <p class="donate-note">
+              اضغط «تحويل سريع من الهاتف» لطلب الكود مباشرة من شريحة فودافون، أو انسخ الرقم وحوّل المبلغ الذي تريده من تطبيق فودافون أو أي محفظة. جزاكم الله خيراً وتقبل منكم.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Support & FAQ -->
   <section class="block" id="support">
     <div class="container">
@@ -2350,6 +2647,7 @@
             <li><a href="#gallery">معرض الواجهات</a></li>
             <li><a href="#updates">سجل التحديثات المباشرة</a></li>
             <li><a href="#download">التحميل الرسمي</a></li>
+            <li><a href="#donate">التبرع عبر فودافون كاش</a></li>
           </ul>
         </div>
 
@@ -3038,7 +3336,7 @@
           });
         });
 
-        document.querySelectorAll(".section-head, .ornament, .updates-panel, .download-hub").forEach(el => {
+        document.querySelectorAll(".section-head, .ornament, .updates-panel, .download-hub, .donate-hub").forEach(el => {
           el.classList.add("reveal");
         });
 
@@ -3074,6 +3372,52 @@
           statValues.forEach(v => statObs.observe(v));
         }
       }
+
+      // Vodafone Cash Donation Interactive Controls
+      const VC_NUMBER = "01010050851";
+      const copyVcNumberBtn = document.getElementById("copyVcNumberBtn");
+      const copyVcUssdBtn = document.getElementById("copyVcUssdBtn");
+      const vcUssdCode = document.getElementById("vcUssdCode");
+      const vcDirectDialBtn = document.getElementById("vcDirectDialBtn");
+      const vcAmountChips = document.querySelectorAll("#vcAmountChips .amount-chip");
+
+      if (copyVcNumberBtn) {
+        copyVcNumberBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(VC_NUMBER);
+            showToast("تم نسخ رقم فودافون كاش: " + VC_NUMBER);
+          } catch {
+            showToast(VC_NUMBER);
+          }
+        });
+      }
+
+      function updateVcCode(amount) {
+        const code = "*9*7*" + VC_NUMBER + "*" + amount + "#";
+        if (vcUssdCode) vcUssdCode.textContent = code;
+        if (vcDirectDialBtn) vcDirectDialBtn.href = "tel:" + encodeURIComponent(code);
+      }
+
+      vcAmountChips.forEach(chip => {
+        chip.addEventListener("click", () => {
+          vcAmountChips.forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          updateVcCode(chip.dataset.amount);
+        });
+      });
+
+      if (copyVcUssdBtn) {
+        copyVcUssdBtn.addEventListener("click", async () => {
+          const code = vcUssdCode ? vcUssdCode.textContent.trim() : ("*9*7*" + VC_NUMBER + "#");
+          try {
+            await navigator.clipboard.writeText(code);
+            showToast("تم نسخ كود التحويل: " + code);
+          } catch {
+            showToast(code);
+          }
+        });
+      }
+      updateVcCode("25");
 
       initScrollAnimations();
     })();
