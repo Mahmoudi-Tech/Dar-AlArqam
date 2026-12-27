@@ -2916,6 +2916,647 @@
         display: none;
       }
     }
+    /* ========== Ramadan 2027 Interactive Imsakiya Hub ========== */
+    .ramadan-hub {
+      border-radius: 28px;
+      border: 1.5px solid var(--border-strong);
+      background:
+        radial-gradient(ellipse 700px 300px at 50% 0%, rgba(212, 175, 55, 0.14), transparent 70%),
+        linear-gradient(180deg, rgba(13, 62, 48, 0.94) 0%, rgba(7, 32, 24, 0.96) 55%, rgba(5, 22, 17, 0.98) 100%);
+      box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(243, 217, 130, 0.25);
+      padding: clamp(1.25rem, 3vw, 2.2rem);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ramadan-hub::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.06;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23f3d982' stroke-width='1'%3E%3Crect x='20' y='20' width='40' height='40'/%3E%3Crect x='20' y='20' width='40' height='40' transform='rotate(45 40 40)'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 80px 80px;
+    }
+
+    .ramadan-hub > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .ramadan-hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .ramadan-hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .ramadan-crescent-badge {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(243, 217, 130, 0.25), rgba(8, 39, 30, 0.9));
+      border: 1.4px solid var(--gold-light);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.28);
+    }
+
+    .ramadan-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .ramadan-title-row h3 {
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 900;
+      color: #fff;
+      margin: 0;
+    }
+
+    .ramadan-year-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      padding: 0.24rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.18);
+      border: 1px solid rgba(243, 217, 130, 0.55);
+    }
+
+    .ramadan-announcement {
+      font-size: 0.9rem;
+      color: #cfe4dc;
+      margin-top: 0.2rem;
+    }
+
+    .ramadan-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .ramadan-select {
+      background: rgba(5, 22, 17, 0.85);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 0.55rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Live Ticking Digital Countdown */
+    .ramadan-ticker-box {
+      border-radius: 20px;
+      background: rgba(4, 17, 13, 0.52);
+      border: 1px solid rgba(243, 217, 130, 0.35);
+      padding: 1rem 1.2rem;
+      text-align: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .ramadan-ticker-label {
+      color: var(--gold-light);
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .ramadan-ticker-grid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .ticker-unit {
+      min-width: 72px;
+      padding: 0.55rem 0.7rem;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(19, 86, 68, 0.55), rgba(6, 26, 20, 0.85));
+      border: 1px solid rgba(212, 175, 55, 0.48);
+    }
+
+    .ticker-unit.pulse-sec {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 18px rgba(243, 217, 130, 0.22);
+    }
+
+    .ticker-unit strong {
+      display: block;
+      font-size: 1.65rem;
+      font-weight: 900;
+      line-height: 1.15;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ticker-unit.pulse-sec strong {
+      color: var(--gold-light);
+    }
+
+    .ticker-unit span {
+      font-size: 0.74rem;
+      color: #bcd6ce;
+      font-weight: 600;
+    }
+
+    .ticker-sep {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      opacity: 0.85;
+    }
+
+    /* Occasion Countdown Cards Trio */
+    .ramadan-occasions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .occasion-card {
+      border-radius: 20px;
+      padding: 1.1rem 1rem;
+      text-align: center;
+      background: rgba(9, 36, 28, 0.82);
+      border: 1px solid rgba(212, 175, 55, 0.36);
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+
+    .occasion-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-light);
+    }
+
+    .occasion-card.primary {
+      background: linear-gradient(160deg, rgba(18, 92, 76, 0.92), rgba(9, 44, 36, 0.94));
+      border-color: rgba(243, 217, 130, 0.78);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .occasion-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+
+    .occasion-days {
+      font-size: 2.15rem;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.2;
+      margin: 0.15rem 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .occasion-sub {
+      font-size: 0.78rem;
+      color: #cbe2db;
+      font-weight: 600;
+    }
+
+    .occasion-date {
+      display: inline-block;
+      margin-top: 0.45rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+    }
+
+    /* Interactive Horizontal Day Timeline */
+    .ramadan-timeline-card {
+      border-radius: 20px;
+      background: rgba(6, 26, 20, 0.85);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .timeline-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .timeline-head strong {
+      font-size: 0.95rem;
+      color: #fff;
+    }
+
+    .timeline-head span {
+      font-size: 0.78rem;
+      color: var(--gold-light);
+      margin-right: 0.45rem;
+    }
+
+    .timeline-track {
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      padding: 0.55rem 0.25rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--gold) rgba(255, 255, 255, 0.06);
+    }
+
+    .timeline-node-wrap {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .timeline-node-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0.15rem 0.1rem;
+      width: 44px;
+      color: inherit;
+      font-family: inherit;
+    }
+
+    .timeline-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #dcebe6;
+      background: rgba(20, 62, 50, 0.85);
+      border: 1px solid rgba(212, 175, 55, 0.30);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .timeline-node-btn:hover .timeline-dot {
+      transform: scale(1.12);
+      border-color: var(--gold-light);
+    }
+
+    .timeline-dot.passed {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.78), rgba(166, 129, 28, 0.82));
+      color: #07221c;
+    }
+
+    .timeline-dot.odd {
+      border-color: var(--gold);
+    }
+
+    .timeline-dot.selected {
+      background: linear-gradient(180deg, #177767, #0c443b);
+      border: 1.6px solid var(--gold-light);
+      color: #fff;
+    }
+
+    .timeline-dot.today {
+      width: 36px;
+      height: 36px;
+      background: radial-gradient(circle, var(--gold-light), var(--gold));
+      color: #06211c;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 5px rgba(243, 217, 130, 0.25), 0 0 18px rgba(212, 175, 55, 0.65);
+      animation: goldNodePulse 1.8s infinite;
+    }
+
+    @keyframes goldNodePulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(243, 217, 130, 0.24), 0 0 14px rgba(212, 175, 55, 0.55); }
+      50% { box-shadow: 0 0 0 8px rgba(243, 217, 130, 0.08), 0 0 22px rgba(212, 175, 55, 0.82); }
+    }
+
+    .timeline-node-cap {
+      font-size: 0.64rem;
+      color: #9cb8b0;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .timeline-node-btn.is-today .timeline-node-cap {
+      color: var(--gold-light);
+      font-weight: 900;
+    }
+
+    .timeline-connector {
+      width: 12px;
+      height: 2px;
+      background: rgba(212, 175, 55, 0.22);
+      flex-shrink: 0;
+    }
+
+    .timeline-connector.filled {
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    }
+
+    /* Spotlight Detail Card */
+    .ramadan-spotlight {
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(19, 92, 78, 0.92), rgba(9, 44, 37, 0.95));
+      border: 1.5px solid var(--gold-light);
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.1rem;
+      display: none;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .ramadan-spotlight.show {
+      display: block;
+    }
+
+    .spotlight-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .spotlight-times {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .spotlight-cell {
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 0.55rem 0.45rem;
+      text-align: center;
+    }
+
+    .spotlight-cell.hl {
+      background: rgba(212, 175, 55, 0.18);
+      border-color: rgba(243, 217, 130, 0.65);
+    }
+
+    .spotlight-cell span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    .spotlight-cell strong {
+      font-size: 0.98rem;
+      color: #fff;
+      font-weight: 900;
+    }
+
+    /* Filter Pills + Admin Toggle Bar */
+    .ramadan-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .ramadan-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .ramadan-filter-btn {
+      padding: 0.42rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      background: rgba(6, 26, 20, 0.8);
+      color: var(--gold-light);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .ramadan-filter-btn.active {
+      background: var(--gold);
+      color: #06211c;
+      border-color: var(--gold-light);
+      font-weight: 900;
+    }
+
+    /* Admin Preview Drawer */
+    .ramadan-admin-drawer {
+      display: none;
+      margin-bottom: 1.1rem;
+      border-radius: 18px;
+      background: rgba(4, 18, 13, 0.92);
+      border: 1.2px dashed rgba(243, 217, 130, 0.62);
+      padding: 1rem 1.15rem;
+    }
+
+    .ramadan-admin-drawer.open {
+      display: block;
+    }
+
+    .ramadan-admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .ramadan-admin-field label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--gold-light);
+      font-weight: 700;
+      margin-bottom: 0.28rem;
+    }
+
+    .ramadan-admin-field input,
+    .ramadan-admin-field select {
+      width: 100%;
+      padding: 0.48rem 0.65rem;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: rgba(11, 39, 30, 0.95);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+
+    /* Table + Glowing Active-Day Line */
+    .ramadan-table-wrap {
+      overflow-x: auto;
+      border-radius: 18px;
+      border: 1px solid rgba(212, 175, 55, 0.36);
+      background: rgba(5, 22, 17, 0.82);
+    }
+
+    .ramadan-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      font-size: 0.84rem;
+    }
+
+    .ramadan-table thead th {
+      background: linear-gradient(90deg, #0d4e46, #0a3832, #0d4e46);
+      color: #fff;
+      font-weight: 800;
+      padding: 0.78rem 0.55rem;
+      border-bottom: 1.5px solid rgba(243, 217, 130, 0.55);
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .ramadan-table thead th.col-hl {
+      color: var(--gold-light);
+    }
+
+    .ramadan-table tbody tr.day-row {
+      border-bottom: 1px solid rgba(212, 175, 55, 0.12);
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .ramadan-table tbody tr.day-row:hover {
+      background: rgba(24, 165, 109, 0.14);
+    }
+
+    .ramadan-table tbody tr.day-row.odd-night {
+      background: rgba(212, 175, 55, 0.08);
+    }
+
+    .ramadan-table tbody tr.day-row.selected-row {
+      background: rgba(21, 105, 93, 0.38);
+      outline: 1.5px solid var(--gold);
+    }
+
+    .ramadan-table tbody tr.day-row.active-today {
+      background: linear-gradient(90deg, rgba(20, 94, 83, 0.94), rgba(13, 68, 60, 0.96), rgba(20, 94, 83, 0.94));
+      color: #fff;
+      box-shadow: inset 0 1.5px 0 var(--gold-light), inset 0 -1.5px 0 var(--gold-light);
+    }
+
+    .ramadan-table td {
+      padding: 0.62rem 0.45rem;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .ramadan-table td.day-cell {
+      text-align: right;
+      padding-right: 0.85rem;
+      font-weight: 800;
+    }
+
+    .ramadan-table td.col-hl {
+      color: var(--gold-light);
+      font-weight: 800;
+    }
+
+    .ramadan-table tr.marker-line-row td {
+      padding: 0.28rem 0.6rem;
+      background: transparent;
+      border: none;
+    }
+
+    .marker-line {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      width: 100%;
+    }
+
+    .marker-line .line-bar {
+      flex: 1;
+      height: 2.5px;
+      background: linear-gradient(90deg, rgba(243, 217, 130, 0.15), var(--gold-light), rgba(243, 217, 130, 0.15));
+      border-radius: 999px;
+      box-shadow: 0 0 10px rgba(243, 217, 130, 0.55);
+    }
+
+    .marker-line .line-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #06221d;
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.55);
+    }
+
+    .marker-line.first-day .line-pill {
+      background: #0f564c;
+      color: var(--gold-light);
+      border: 1px solid var(--gold-light);
+    }
+
+    .day-num-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 0.78rem;
+      font-weight: 900;
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-light);
+      margin-left: 0.45rem;
+    }
+
+    tr.active-today .day-num-badge {
+      background: var(--gold-light);
+      color: #06211c;
+    }
+
+    @media (max-width: 760px) {
+      .ramadan-occasions-grid {
+        grid-template-columns: 1fr;
+      }
+      .ticker-unit {
+        min-width: 60px;
+      }
+      .ticker-unit strong {
+        font-size: 1.35rem;
+      }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #ramadan2027, #ramadan2027 * { visibility: visible; }
+      #ramadan2027 { position: absolute; inset: 0; width: 100%; background: #fff !important; color: #000 !important; }
+      .ramadan-admin-drawer, .ramadan-controls-bar, .ramadan-toolbar { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -2936,6 +3577,7 @@
 
       <ul class="nav-links" id="navLinks">
         <li><a href="#home" class="active">الرئيسية</a></li>
+        <li><a href="#ramadan2027">إمساكية رمضان</a></li>
         <li><a href="#radio">الإذاعة</a></li>
         <li><a href="#features">المميزات</a></li>
         <li><a href="#gallery">الواجهات</a></li>
@@ -3117,6 +3759,204 @@
       </div>
     </div>
   </div>
+
+  <!-- Ramadan 2027 Interactive Imsakiya & Islamic Occasions Countdown Section -->
+  <section class="block" id="ramadan2027">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">✦ جديد الإصدار v1.9.0 • حساب فلكي مباشر</span>
+        <h2 class="section-title">إمساكية رمضان 2027 والأعياد الإسلامية</h2>
+        <p class="section-subtitle">إمساكية تفاعلية كاملة لشهر رمضان 1448 هـ / 2027 م مع خط ذهبي مضيء يحدد اليوم الحالي تلقائياً، وعداد تنازلي مباشر لرمضان وعيد الفطر وعيد الأضحى المبارك.</p>
+      </div>
+
+      <div class="ramadan-hub reveal">
+        <div class="ramadan-hero-top">
+          <div class="ramadan-hero-brand">
+            <div class="ramadan-crescent-badge" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" fill="url(#goldCrescent)" />
+                <path d="M17.5 4.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7.7-1.6Z" fill="#f3d982" />
+                <defs>
+                  <linearGradient id="goldCrescent" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#f3d982" />
+                    <stop offset="1" stop-color="#d4af37" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div>
+              <div class="ramadan-title-row">
+                <h3>إمساكية رمضان 2027</h3>
+                <span class="ramadan-year-pill">1448 هـ • 2027 م</span>
+              </div>
+              <p class="ramadan-announcement" id="ramWebAnnouncement">كل عام وأنتم بخير • تقبل الله منا ومنكم صالح الأعمال</p>
+            </div>
+          </div>
+
+          <div class="ramadan-toolbar">
+            <select id="ramCitySelect" class="ramadan-select" aria-label="اختر المدينة">
+              <option value="cairo">القاهرة — مصر</option>
+              <option value="alex">الإسكندرية — مصر</option>
+              <option value="makkah">مكة المكرمة</option>
+              <option value="madinah">المدينة المنورة</option>
+              <option value="riyadh">الرياض</option>
+              <option value="jeddah">جدة</option>
+              <option value="dubai">دبي</option>
+              <option value="kuwait">الكويت</option>
+              <option value="doha">الدوحة</option>
+              <option value="amman">عمّان</option>
+              <option value="jerusalem">القدس الشريف</option>
+              <option value="casablanca">الدار البيضاء</option>
+              <option value="istanbul">إسطنبول</option>
+              <option value="london">لندن</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" id="ramGpsBtn">موقعي</button>
+            <button type="button" class="btn btn-outline btn-sm" id="ramShareBtn">مشاركة</button>
+            <button type="button" class="btn btn-gold btn-sm" id="ramPrintBtn">طباعة</button>
+          </div>
+        </div>
+
+        <!-- Live Ticking Countdown -->
+        <div class="ramadan-ticker-box">
+          <div class="ramadan-ticker-label" id="ramTickerTitle">العد التنازلي لأول أيام شهر رمضان المبارك 1448 هـ</div>
+          <div class="ramadan-ticker-grid">
+            <div class="ticker-unit"><strong id="ramTickDays">00</strong><span>يوم</span></div>
+            <span class="ticker-sep">:</span>
+            <div class="ticker-unit"><strong id="ramTickHours">00</strong><span>ساعة</span></div>
+            <span class="ticker-sep">:</span>
+            <div class="ticker-unit"><strong id="ramTickMins">00</strong><span>دقيقة</span></div>
+            <span class="ticker-sep">:</span>
+            <div class="ticker-unit pulse-sec"><strong id="ramTickSecs">00</strong><span>ثانية</span></div>
+          </div>
+        </div>
+
+        <!-- Three Occasion Countdown Cards -->
+        <div class="ramadan-occasions-grid">
+          <div class="occasion-card primary">
+            <div class="occasion-name">رمضان المبارك 1448 هـ</div>
+            <div class="occasion-days" id="ramCardRamDays">—</div>
+            <div class="occasion-sub" id="ramCardRamSub">يوم متبقي</div>
+            <span class="occasion-date" id="ramCardRamDate">الإثنين 8 فبراير 2027</span>
+          </div>
+          <div class="occasion-card">
+            <div class="occasion-name">عيد الفطر المبارك</div>
+            <div class="occasion-days" id="ramCardFitrDays">—</div>
+            <div class="occasion-sub" id="ramCardFitrSub">يوم متبقي</div>
+            <span class="occasion-date" id="ramCardFitrDate">الثلاثاء 9 مارس 2027</span>
+          </div>
+          <div class="occasion-card">
+            <div class="occasion-name">عيد الأضحى (العيد الكبير)</div>
+            <div class="occasion-days" id="ramCardAdhaDays">—</div>
+            <div class="occasion-sub" id="ramCardAdhaSub">يوم متبقي • وقفة عرفة 15 مايو</div>
+            <span class="occasion-date" id="ramCardAdhaDate">الأحد 16 مايو 2027</span>
+          </div>
+        </div>
+
+        <!-- Interactive Horizontal Day Timeline -->
+        <div class="ramadan-timeline-card">
+          <div class="timeline-head">
+            <div>
+              <strong>الخط الزمني التفاعلي لأيام الشهر</strong>
+              <span id="ramTimelineSub">اضغط على أي يوم لعرض التفاصيل وساعات الصيام</span>
+            </div>
+            <button type="button" class="ramadan-filter-btn active" id="ramJumpTodayBtn">الانتقال لليوم الحالي</button>
+          </div>
+          <div class="timeline-track" id="ramTimelineTrack"></div>
+        </div>
+
+        <!-- Interactive Selected Day Spotlight -->
+        <div class="ramadan-spotlight" id="ramSpotlightCard">
+          <div class="spotlight-head">
+            <div>
+              <strong id="spotTitle" style="font-size:1.1rem;color:#fff;">1 رمضان</strong>
+              <div id="spotMeta" style="font-size:0.82rem;color:#f3d982;">مدة الصيام: —</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="spotCloseBtn">إغلاق</button>
+          </div>
+          <div class="spotlight-times" id="spotTimesGrid"></div>
+        </div>
+
+        <!-- Filter Pills + Admin Preview Toggle -->
+        <div class="ramadan-controls-bar">
+          <div class="ramadan-filters" id="ramFilterGroup">
+            <button type="button" class="ramadan-filter-btn active" data-filter="all">الكل</button>
+            <button type="button" class="ramadan-filter-btn" data-filter="last10">العشر الأواخر</button>
+            <button type="button" class="ramadan-filter-btn" data-filter="odd">الليالي الوترية ⭐</button>
+            <button type="button" class="ramadan-filter-btn" data-filter="friday">أيام الجمعة</button>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="ramAdminToggleBtn">⚙ تخصيص / معاينة الأدمن</button>
+        </div>
+
+        <!-- Collapsible Admin Customization Drawer (Local Preview) -->
+        <div class="ramadan-admin-drawer" id="ramAdminDrawer">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+            <strong style="color:#f3d982;font-size:0.92rem;">لوحة تحكم إمساكية رمضان 2027 والأعياد (تحديث فوري)</strong>
+            <div style="display:flex;gap:0.4rem;">
+              <button type="button" class="ramadan-filter-btn active" id="ramAdminSaveBtn">حفظ</button>
+              <button type="button" class="ramadan-filter-btn" id="ramAdminResetBtn">استعادة الافتراضي</button>
+            </div>
+          </div>
+          <div class="ramadan-admin-grid">
+            <div class="ramadan-admin-field">
+              <label for="admRamStart">أول يوم رمضان</label>
+              <input type="date" id="admRamStart" />
+            </div>
+            <div class="ramadan-admin-field">
+              <label for="admEidFitr">تاريخ عيد الفطر</label>
+              <input type="date" id="admEidFitr" />
+            </div>
+            <div class="ramadan-admin-field">
+              <label for="admEidAdha">تاريخ العيد الكبير (الأضحى)</label>
+              <input type="date" id="admEidAdha" />
+            </div>
+            <div class="ramadan-admin-field">
+              <label for="admRamDays">عدد أيام الشهر</label>
+              <select id="admRamDays">
+                <option value="30">30 يوم</option>
+                <option value="29">29 يوم</option>
+              </select>
+            </div>
+            <div class="ramadan-admin-field">
+              <label for="admImsakOffset">فارق الإمساك قبل الفجر (دقيقة)</label>
+              <input type="number" id="admImsakOffset" min="5" max="25" />
+            </div>
+            <div class="ramadan-admin-field">
+              <label for="admDayOffset">تعديل رؤية الهلال (± أيام)</label>
+              <input type="number" id="admDayOffset" min="-3" max="3" />
+            </div>
+            <div class="ramadan-admin-field">
+              <label for="admSimDay">معاينة خط اليوم الحالي (0 = تلقائي)</label>
+              <input type="number" id="admSimDay" min="0" max="30" />
+            </div>
+            <div class="ramadan-admin-field">
+              <label for="admAnnouncement">رسالة الترحيب</label>
+              <input type="text" id="admAnnouncement" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Full 29/30-Day Imsakiya Table -->
+        <div class="ramadan-table-wrap">
+          <table class="ramadan-table">
+            <thead>
+              <tr>
+                <th style="text-align:right;padding-right:0.9rem;">اليوم / التاريخ</th>
+                <th class="col-hl">الإمساك</th>
+                <th>الفجر</th>
+                <th>الشروق</th>
+                <th>الظهر</th>
+                <th>العصر</th>
+                <th class="col-hl">المغرب (الإفطار)</th>
+                <th>العشاء</th>
+                <th>ساعات الصيام</th>
+              </tr>
+            </thead>
+            <tbody id="ramTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Egyptian Quran Radio Live Section -->
   <section class="block" id="radio">
@@ -5128,6 +5968,477 @@
       renderReleases(pickNewestRelease(initialCached), false);
       fetchUpdates(false);
       syncPolling();
+    })();
+  </script>
+
+  <!-- Ramadan 2027 Interactive Imsakiya Engine -->
+  <script>
+    (function () {
+      const STORAGE_KEY = "dar_alarqam_ramadan_2027_cfg";
+      const DEFAULTS = {
+        ramadanStart: "2027-02-08",
+        eidFitr: "2027-03-09",
+        eidAdha: "2027-05-16",
+        daysCount: 30,
+        imsakOffset: 10,
+        dayOffset: 0,
+        simDay: 0,
+        announcement: "كل عام وأنتم بخير • تقبل الله منا ومنكم صالح الأعمال"
+      };
+      const CITIES = {
+        cairo:      { name: "القاهرة — مصر", lat: 30.0444, lng: 31.2357, tz: 2, fajr: 19.5, isha: 17.5 },
+        alex:       { name: "الإسكندرية — مصر", lat: 31.2001, lng: 29.9187, tz: 2, fajr: 19.5, isha: 17.5 },
+        makkah:     { name: "مكة المكرمة", lat: 21.4225, lng: 39.8262, tz: 3, fajr: 18.5, ishaInterval: 90 },
+        madinah:    { name: "المدينة المنورة", lat: 24.4672, lng: 39.6112, tz: 3, fajr: 18.5, ishaInterval: 90 },
+        riyadh:     { name: "الرياض", lat: 24.7136, lng: 46.6753, tz: 3, fajr: 18.5, ishaInterval: 90 },
+        jeddah:     { name: "جدة", lat: 21.4858, lng: 39.1925, tz: 3, fajr: 18.5, ishaInterval: 90 },
+        dubai:      { name: "دبي", lat: 25.2048, lng: 55.2708, tz: 4, fajr: 18.2, isha: 18.2 },
+        kuwait:     { name: "الكويت", lat: 29.3759, lng: 47.9774, tz: 3, fajr: 18.0, ishaInterval: 90 },
+        doha:       { name: "الدوحة", lat: 25.2854, lng: 51.5310, tz: 3, fajr: 18.0, ishaInterval: 90 },
+        amman:      { name: "عمّان", lat: 31.9454, lng: 35.9284, tz: 3, fajr: 18.0, isha: 17.0 },
+        jerusalem:  { name: "القدس الشريف", lat: 31.7683, lng: 35.2137, tz: 2, fajr: 18.0, isha: 17.0 },
+        casablanca: { name: "الدار البيضاء", lat: 33.5731, lng: -7.5898, tz: 1, fajr: 19.0, isha: 17.0 },
+        istanbul:   { name: "إسطنبول", lat: 41.0082, lng: 28.9784, tz: 3, fajr: 18.0, isha: 17.0 },
+        london:     { name: "لندن", lat: 51.5074, lng: -0.1278, tz: 0, fajr: 18.0, isha: 17.0 }
+      };
+
+      const el = (id) => document.getElementById(id);
+      if (!el("ramTableBody")) return;
+
+      let cfg = loadCfg();
+      let activeCity = { ...CITIES.cairo };
+      let currentFilter = "all";
+      let selectedDay = null;
+      let computedDays = [];
+
+      function loadCfg() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return { ...DEFAULTS, ...JSON.parse(raw) };
+        } catch {}
+        return { ...DEFAULTS };
+      }
+      function saveCfg(next) {
+        cfg = { ...DEFAULTS, ...next };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch {}
+      }
+
+      const dtr = (d) => (d * Math.PI) / 180;
+      const rtd = (r) => (r * 180) / Math.PI;
+      const fixAngle = (a) => { while (a < 0) a += 360; while (a >= 360) a -= 360; return a; };
+      const fixHour = (h) => { while (h < 0) h += 24; while (h >= 24) h -= 24; return h; };
+
+      function calcDayPrayers(dateObj, city, imsakOffset) {
+        let y = dateObj.getFullYear(), m = dateObj.getMonth() + 1, d = dateObj.getDate();
+        if (m <= 2) { y -= 1; m += 12; }
+        const A = Math.floor(y / 100);
+        const B = 2 - A + Math.floor(A / 4);
+        const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+        const n = jd - 2451545.0;
+        const g = fixAngle(357.529 + 0.98560028 * n);
+        const q = fixAngle(280.459 + 0.98564736 * n);
+        const l = fixAngle(q + 1.915 * Math.sin(dtr(g)) + 0.020 * Math.sin(dtr(2 * g)));
+        const e = 23.439 - 0.00000036 * n;
+        const dec = rtd(Math.asin(Math.sin(dtr(e)) * Math.sin(dtr(l))));
+        let ra = fixAngle(rtd(Math.atan2(Math.cos(dtr(e)) * Math.sin(dtr(l)), Math.cos(dtr(l)))));
+        let eqt = q - ra;
+        if (eqt > 180) eqt -= 360;
+        if (eqt < -180) eqt += 360;
+        eqt /= 15;
+        const dhuhr = fixHour(12 + city.tz - city.lng / 15 - eqt);
+        const ha = (angle, under) => {
+          const aR = dtr(under ? -angle : angle);
+          const cosH = (Math.sin(aR) - Math.sin(dtr(city.lat)) * Math.sin(dtr(dec))) / (Math.cos(dtr(city.lat)) * Math.cos(dtr(dec)));
+          if (cosH < -1 || cosH > 1) return NaN;
+          return rtd(Math.acos(cosH)) / 15;
+        };
+        const sunH = ha(0.833, true);
+        const sunrise = fixHour(dhuhr - sunH);
+        const maghrib = fixHour(dhuhr + sunH);
+        const fajr = fixHour(dhuhr - ha(city.fajr || 19.5, true));
+        const asrAng = Math.atan(1 / (1 + Math.tan(Math.abs(dtr(city.lat) - dtr(dec)))));
+        const asr = fixHour(dhuhr + ha(rtd(asrAng), false));
+        const isha = city.ishaInterval ? fixHour(maghrib + city.ishaInterval / 60) : fixHour(dhuhr + ha(city.isha || 17.5, true));
+        const imsak = fixHour(fajr - imsakOffset / 60);
+
+        const fmt = (h) => {
+          if (isNaN(h)) return "--:--";
+          const tot = Math.round(h * 60) % 1440;
+          let hh = Math.floor(tot / 60), mm = tot % 60;
+          const p = hh < 12 ? "ص" : "م";
+          let h12 = hh % 12; if (h12 === 0) h12 = 12;
+          return String(h12).padStart(2, "0") + ":" + String(mm).padStart(2, "0") + " " + p;
+        };
+        const fastMins = Math.round((maghrib - fajr) * 60);
+        const fastStr = (fastMins > 0 && isFinite(fastMins))
+          ? Math.floor(fastMins / 60) + " س " + (fastMins % 60) + " د"
+          : "--";
+        return {
+          imsak: fmt(imsak), fajr: fmt(fajr), sunrise: fmt(sunrise),
+          dhuhr: fmt(dhuhr), asr: fmt(asr), maghrib: fmt(maghrib), isha: fmt(isha),
+          fasting: fastStr
+        };
+      }
+
+      function parseIso(iso, offsetDays = 0) {
+        const parts = (iso || "").split("-").map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return new Date(2027, 1, 8);
+        const dt = new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0, 0);
+        dt.setDate(dt.getDate() + (Number(offsetDays) || 0));
+        return dt;
+      }
+
+      function daysUntilDate(targetDate) {
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.round((targetDate - today) / 86400000);
+      }
+
+      function getActiveDay() {
+        const n = Number(cfg.daysCount) === 29 ? 29 : 30;
+        const sim = Number(cfg.simDay) || 0;
+        if (sim >= 1 && sim <= n) return sim;
+        const start = parseIso(cfg.ramadanStart, cfg.dayOffset);
+        const dToStart = daysUntilDate(start);
+        const idx = 1 - dToStart;
+        return (idx >= 1 && idx <= n) ? idx : 0;
+      }
+
+      function fmtArLong(dateObj) {
+        try {
+          return dateObj.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+        } catch { return dateObj.toISOString().slice(0, 10); }
+      }
+
+      function fmtArShort(dateObj) {
+        try {
+          return dateObj.toLocaleDateString("ar-EG", { day: "numeric", month: "short" });
+        } catch { return dateObj.toISOString().slice(5, 10); }
+      }
+
+      function fmtWeekday(dateObj) {
+        try {
+          return dateObj.toLocaleDateString("ar-EG", { weekday: "long" });
+        } catch { return ""; }
+      }
+
+      function updateTickerAndCards() {
+        const start = parseIso(cfg.ramadanStart, cfg.dayOffset);
+        const fitr = parseIso(cfg.eidFitr, cfg.dayOffset);
+        const adha = parseIso(cfg.eidAdha, cfg.dayOffset);
+        const arafah = new Date(adha.getTime()); arafah.setDate(arafah.getDate() - 1);
+        const activeDay = getActiveDay();
+        const nDays = Number(cfg.daysCount) === 29 ? 29 : 30;
+
+        const rLeft = (Number(cfg.simDay) > 0) ? 0 : daysUntilDate(start);
+        const fLeft = (Number(cfg.simDay) > 0) ? Math.max(1, nDays - Number(cfg.simDay) + 1) : daysUntilDate(fitr);
+        const aLeft = daysUntilDate(adha);
+
+        el("ramCardRamDays").textContent = activeDay > 0 ? "اليوم " + activeDay : (rLeft > 0 ? rLeft : (rLeft === 0 ? "اليوم!" : "—"));
+        el("ramCardRamSub").textContent = activeDay > 0 ? ("من " + nDays + " رمضان") : (rLeft > 0 ? "يوم متبقي على رمضان" : (rLeft === 0 ? "رمضان مبارك!" : "تقبل الله طاعتكم"));
+        el("ramCardRamDate").textContent = fmtArLong(start);
+
+        el("ramCardFitrDays").textContent = fLeft > 0 ? fLeft : (fLeft === 0 ? "اليوم!" : "—");
+        el("ramCardFitrSub").textContent = fLeft > 0 ? "يوم متبقي على عيد الفطر" : (fLeft === 0 ? "عيد فطر مبارك!" : "انقضى العيد");
+        el("ramCardFitrDate").textContent = fmtArLong(fitr);
+
+        el("ramCardAdhaDays").textContent = aLeft > 0 ? aLeft : (aLeft === 0 ? "اليوم!" : "—");
+        el("ramCardAdhaSub").textContent = (aLeft > 0 ? "يوم متبقي" : (aLeft === 0 ? "عيد أضحى مبارك!" : "انقضى العيد")) + " • وقفة عرفة " + fmtArShort(arafah);
+        el("ramCardAdhaDate").textContent = fmtArLong(adha);
+
+        el("ramWebAnnouncement").textContent = cfg.announcement || DEFAULTS.announcement;
+
+        // Live second-by-second ticker target
+        const nowMs = Date.now();
+        let targetDate = start, title = "العد التنازلي لأول أيام رمضان المبارك 1448 هـ";
+        if (Number(cfg.simDay) > 0) {
+          targetDate = new Date();
+          targetDate.setHours(0, 0, 0, 0);
+          targetDate.setDate(targetDate.getDate() + Math.max(1, nDays - Number(cfg.simDay) + 1));
+          title = "معاينة الأدمن (اليوم " + cfg.simDay + ") • متبقي على عيد الفطر المبارك";
+        } else if (activeDay > 0) {
+          targetDate = fitr;
+          title = "نحن في اليوم " + activeDay + " من رمضان • متبقي على عيد الفطر المبارك";
+        } else if (start.getTime() > nowMs) {
+          targetDate = start;
+          title = "العد التنازلي لأول أيام رمضان المبارك 1448 هـ";
+        } else if (fitr.getTime() > nowMs) {
+          targetDate = fitr;
+          title = "العد التنازلي لعيد الفطر المبارك";
+        } else if (adha.getTime() > nowMs) {
+          targetDate = adha;
+          title = "العد التنازلي لعيد الأضحى المبارك (العيد الكبير)";
+        } else {
+          targetDate = adha;
+          title = "كل عام وأنتم بخير • تقبّل الله صالح الأعمال";
+        }
+
+        const diff = Math.max(0, targetDate.getTime() - nowMs);
+        const totalSec = Math.floor(diff / 1000);
+        el("ramTickerTitle").textContent = title;
+        el("ramTickDays").textContent = String(Math.floor(totalSec / 86400)).padStart(2, "0");
+        el("ramTickHours").textContent = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, "0");
+        el("ramTickMins").textContent = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+        el("ramTickSecs").textContent = String(totalSec % 60).padStart(2, "0");
+      }
+
+      function computeTable() {
+        const start = parseIso(cfg.ramadanStart, cfg.dayOffset);
+        const nDays = Number(cfg.daysCount) === 29 ? 29 : 30;
+        const offset = Math.max(5, Math.min(25, Number(cfg.imsakOffset) || 10));
+        computedDays = [];
+        for (let i = 1; i <= nDays; i++) {
+          const dt = new Date(start.getTime());
+          dt.setDate(start.getDate() + (i - 1));
+          const p = calcDayPrayers(dt, activeCity, offset);
+          computedDays.push({
+            day: i,
+            weekday: fmtWeekday(dt),
+            dateShort: fmtArShort(dt),
+            isOdd: i >= 21 && i % 2 === 1,
+            isFriday: dt.getDay() === 5,
+            ...p
+          });
+        }
+      }
+
+      function showSpotlight(dayNum) {
+        const entry = computedDays.find((x) => x.day === dayNum);
+        const box = el("ramSpotlightCard");
+        if (!entry || !box) { if (box) box.classList.remove("show"); return; }
+        selectedDay = dayNum;
+        const activeDay = getActiveDay();
+        const tag = activeDay === dayNum ? " • اليوم الحالي ⭐" : (entry.isOdd ? " • ليلة وترية ⭐" : "");
+        el("spotTitle").textContent = entry.day + " رمضان — " + entry.weekday + " (" + entry.dateShort + ")" + tag;
+        el("spotMeta").textContent = "المدينة: " + activeCity.name + " • مدة الصيام: " + entry.fasting;
+        const items = [
+          ["الإمساك", entry.imsak, true],
+          ["الفجر", entry.fajr, true],
+          ["الشروق", entry.sunrise, false],
+          ["الظهر", entry.dhuhr, false],
+          ["العصر", entry.asr, false],
+          ["المغرب (الإفطار)", entry.maghrib, true],
+          ["العشاء", entry.isha, false]
+        ];
+        el("spotTimesGrid").innerHTML = items.map(([k, v, hl]) =>
+          `<div class="spotlight-cell${hl ? " hl" : ""}"><span>${k}</span><strong>${v}</strong></div>`
+        ).join("");
+        box.classList.add("show");
+      }
+
+      function renderTimeline() {
+        const track = el("ramTimelineTrack");
+        if (!track) return;
+        const activeDay = getActiveDay();
+        const sub = el("ramTimelineSub");
+        if (activeDay > 0) {
+          sub.textContent = (Number(cfg.simDay) > 0 ? "معاينة الأدمن نشطة — " : "") +
+            "اليوم " + activeDay + " من " + computedDays.length + " • مضى " + (activeDay - 1) + " يوم";
+        } else {
+          const left = daysUntilDate(parseIso(cfg.ramadanStart, cfg.dayOffset));
+          sub.textContent = left > 0 ? ("متبقي " + left + " يوم على بداية الشهر — اضغط على أي يوم لمعاينة مواقيته") : "اضغط على أي يوم لمعاينة مواقيته وساعات صيامه";
+        }
+
+        track.innerHTML = computedDays.map((d, idx) => {
+          const isToday = d.day === activeDay;
+          const isSel = d.day === selectedDay;
+          const isPassed = activeDay > 0 && d.day < activeDay;
+          const isFirst = d.day === 1 && activeDay === 0;
+          const dotCls = ["timeline-dot"];
+          if (isToday) dotCls.push("today");
+          else if (isSel) dotCls.push("selected");
+          else if (isPassed) dotCls.push("passed");
+          if (d.isOdd) dotCls.push("odd");
+          const cap = isToday ? "اليوم" : (isFirst ? "البداية" : (d.isOdd ? ("⭐ " + d.day) : d.dateShort.split(" ")[0]));
+          const conn = idx < computedDays.length - 1
+            ? `<div class="timeline-connector${isPassed ? " filled" : ""}"></div>`
+            : "";
+          return `<div class="timeline-node-wrap">
+            <button type="button" class="timeline-node-btn${isToday ? " is-today" : ""}" data-day="${d.day}" title="${d.day} رمضان — ${d.dateShort}">
+              <span class="${dotCls.join(" ")}">${d.day}</span>
+              <span class="timeline-node-cap">${cap}</span>
+            </button>${conn}
+          </div>`;
+        }).join("");
+
+        track.querySelectorAll(".timeline-node-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const dn = Number(btn.dataset.day);
+            currentFilter = "all";
+            syncFilterButtons();
+            showSpotlight(dn);
+            renderAll(false);
+            const row = document.getElementById("ramRow_" + dn);
+            if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+        });
+      }
+
+      function renderTable() {
+        const tbody = el("ramTableBody");
+        if (!tbody) return;
+        const activeDay = getActiveDay();
+        const rLeft = daysUntilDate(parseIso(cfg.ramadanStart, cfg.dayOffset));
+        const filtered = computedDays.filter((d) => {
+          if (currentFilter === "last10") return d.day >= 21;
+          if (currentFilter === "odd") return d.isOdd;
+          if (currentFilter === "friday") return d.isFriday;
+          return true;
+        });
+
+        let html = "";
+        filtered.forEach((d) => {
+          const isToday = d.day === activeDay;
+          const isFirst = d.day === 1 && activeDay === 0 && currentFilter === "all";
+          if (isToday) {
+            html += `<tr class="marker-line-row"><td colspan="9"><div class="marker-line"><span class="line-bar"></span><span class="line-pill">✦ اليوم الحالي • ${d.day} رمضان</span><span class="line-bar"></span></div></td></tr>`;
+          } else if (isFirst && rLeft > 0) {
+            html += `<tr class="marker-line-row"><td colspan="9"><div class="marker-line first-day"><span class="line-bar"></span><span class="line-pill">☾ أول يوم رمضان • متبقي ${rLeft} يوم</span><span class="line-bar"></span></div></td></tr>`;
+          }
+          const cls = ["day-row"];
+          if (isToday) cls.push("active-today");
+          else if (d.day === selectedDay) cls.push("selected-row");
+          else if (d.isOdd) cls.push("odd-night");
+          html += `<tr class="${cls.join(" ")}" id="ramRow_${d.day}" data-day="${d.day}">
+            <td class="day-cell"><span class="day-num-badge">${d.day}</span>${d.weekday} <small style="color:#9dbcb3;font-weight:500;">(${d.dateShort})</small>${d.isOdd ? " ⭐" : ""}</td>
+            <td class="col-hl">${d.imsak}</td>
+            <td>${d.fajr}</td>
+            <td>${d.sunrise}</td>
+            <td>${d.dhuhr}</td>
+            <td>${d.asr}</td>
+            <td class="col-hl">${d.maghrib}</td>
+            <td>${d.isha}</td>
+            <td style="color:#cce4dc;font-weight:700;">${d.fasting}</td>
+          </tr>`;
+        });
+        tbody.innerHTML = html;
+        tbody.querySelectorAll("tr.day-row").forEach((tr) => {
+          tr.addEventListener("click", () => {
+            showSpotlight(Number(tr.dataset.day));
+            renderTimeline();
+            renderTable();
+          });
+        });
+      }
+
+      function syncFilterButtons() {
+        document.querySelectorAll("#ramFilterGroup .ramadan-filter-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.filter === currentFilter);
+        });
+      }
+
+      function syncAdminInputs() {
+        el("admRamStart").value = cfg.ramadanStart;
+        el("admEidFitr").value = cfg.eidFitr;
+        el("admEidAdha").value = cfg.eidAdha;
+        el("admRamDays").value = String(cfg.daysCount);
+        el("admImsakOffset").value = String(cfg.imsakOffset);
+        el("admDayOffset").value = String(cfg.dayOffset);
+        el("admSimDay").value = String(cfg.simDay);
+        el("admAnnouncement").value = cfg.announcement;
+      }
+
+      function renderAll(recalc = true) {
+        if (recalc) computeTable();
+        updateTickerAndCards();
+        renderTimeline();
+        renderTable();
+      }
+
+      // Bindings
+      el("ramCitySelect").addEventListener("change", (e) => {
+        const key = e.target.value;
+        if (CITIES[key]) { activeCity = { ...CITIES[key] }; renderAll(true); }
+      });
+
+      el("ramGpsBtn").addEventListener("click", () => {
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition((pos) => {
+          activeCity = {
+            name: "موقعك الحالي (GPS)",
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            tz: -new Date().getTimezoneOffset() / 60,
+            fajr: 19.5,
+            isha: 17.5
+          };
+          renderAll(true);
+        });
+      });
+
+      el("ramPrintBtn").addEventListener("click", () => window.print());
+
+      el("ramShareBtn").addEventListener("click", async () => {
+        const lines = [
+          "🌙 إمساكية رمضان 1448 هـ / 2027 م — " + activeCity.name,
+          "أول يوم رمضان: " + el("ramCardRamDate").textContent,
+          "عيد الفطر المبارك: " + el("ramCardFitrDate").textContent,
+          "عيد الأضحى المبارك: " + el("ramCardAdhaDate").textContent,
+          "عبر تطبيق دار الأرقم — " + location.href
+        ].join("\n");
+        if (navigator.share) {
+          try { await navigator.share({ title: "إمساكية رمضان 2027", text: lines }); return; } catch {}
+        }
+        try { await navigator.clipboard.writeText(lines); alert("تم نسخ ملخص إمساكية رمضان 2027!"); } catch {}
+      });
+
+      el("ramJumpTodayBtn").addEventListener("click", () => {
+        const target = getActiveDay() || 1;
+        currentFilter = "all";
+        syncFilterButtons();
+        showSpotlight(target);
+        renderAll(false);
+        const row = document.getElementById("ramRow_" + target);
+        if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      el("spotCloseBtn").addEventListener("click", () => {
+        selectedDay = null;
+        el("ramSpotlightCard").classList.remove("show");
+        renderTimeline();
+        renderTable();
+      });
+
+      document.querySelectorAll("#ramFilterGroup .ramadan-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentFilter = btn.dataset.filter;
+          syncFilterButtons();
+          renderTable();
+        });
+      });
+
+      el("ramAdminToggleBtn").addEventListener("click", () => {
+        syncAdminInputs();
+        el("ramAdminDrawer").classList.toggle("open");
+      });
+
+      el("ramAdminSaveBtn").addEventListener("click", () => {
+        saveCfg({
+          ramadanStart: el("admRamStart").value || DEFAULTS.ramadanStart,
+          eidFitr: el("admEidFitr").value || DEFAULTS.eidFitr,
+          eidAdha: el("admEidAdha").value || DEFAULTS.eidAdha,
+          daysCount: Number(el("admRamDays").value) === 29 ? 29 : 30,
+          imsakOffset: Math.max(5, Math.min(25, Number(el("admImsakOffset").value) || 10)),
+          dayOffset: Math.max(-3, Math.min(3, Number(el("admDayOffset").value) || 0)),
+          simDay: Math.max(0, Math.min(30, Number(el("admSimDay").value) || 0)),
+          announcement: el("admAnnouncement").value.trim() || DEFAULTS.announcement
+        });
+        renderAll(true);
+        const activeDay = getActiveDay();
+        if (activeDay > 0) showSpotlight(activeDay);
+      });
+
+      el("ramAdminResetBtn").addEventListener("click", () => {
+        saveCfg(DEFAULTS);
+        syncAdminInputs();
+        selectedDay = null;
+        el("ramSpotlightCard").classList.remove("show");
+        renderAll(true);
+      });
+
+      syncAdminInputs();
+      renderAll(true);
+      setInterval(updateTickerAndCards, 1000);
     })();
   </script>
 </body>
