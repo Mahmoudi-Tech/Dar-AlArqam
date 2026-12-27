@@ -98,44 +98,47 @@
       font-family: 'Amiri', Georgia, serif;
     }
 
-    /* ========== Navbar ========== */
+    /* ========== Navbar (Redesigned Royal Islamic Glass Header) ========== */
     .navbar {
       position: sticky;
       top: 0;
       z-index: 100;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: rgba(4, 18, 13, 0.82);
-      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: linear-gradient(180deg, rgba(4, 20, 15, 0.94) 0%, rgba(6, 26, 19, 0.86) 100%);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
     }
 
     .nav-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      height: 76px;
+      gap: 0.85rem;
+      height: 78px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.7rem;
       font-weight: 900;
-      font-size: 1.25rem;
+      font-size: 1.18rem;
       letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .brand-logo {
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      border: 1.5px solid var(--gold);
-      background: linear-gradient(135deg, #0d3a29, #061b13);
+      border: 1.6px solid var(--gold-light);
+      background: linear-gradient(135deg, #0e4432, #061b13);
       overflow: hidden;
       display: grid;
       place-items: center;
-      box-shadow: 0 0 18px rgba(212, 175, 55, 0.25);
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.30);
       flex-shrink: 0;
     }
 
@@ -155,56 +158,86 @@
     .brand-meta {
       display: flex;
       flex-direction: column;
-      line-height: 1.2;
+      line-height: 1.18;
+      white-space: nowrap;
+    }
+
+    .brand-meta strong {
+      color: #fff;
+      font-size: 1.12rem;
     }
 
     .brand-meta span {
-      font-size: 0.72rem;
-      font-weight: 500;
+      font-size: 0.7rem;
+      font-weight: 600;
       color: var(--gold-light);
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 0.25rem;
+      gap: 0.15rem;
       list-style: none;
+      padding: 0.32rem 0.42rem;
+      border-radius: 999px;
+      background: rgba(9, 36, 27, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      box-shadow: inset 0 1px 0 rgba(243, 217, 130, 0.12);
+      flex-wrap: nowrap;
+    }
+
+    .nav-links li {
+      flex-shrink: 0;
     }
 
     .nav-links a {
-      padding: 0.55rem 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      padding: 0.48rem 0.78rem;
       border-radius: 999px;
-      font-size: 0.92rem;
-      font-weight: 600;
+      font-size: 0.87rem;
+      font-weight: 700;
       color: var(--text-muted);
-      transition: all 0.25s ease;
+      white-space: nowrap;
+      transition: all 0.22s ease;
     }
 
     .nav-links a:hover,
     .nav-links a.active {
       color: var(--gold-light);
-      background: rgba(212, 175, 55, 0.12);
+      background: rgba(212, 175, 55, 0.16);
+      box-shadow: inset 0 0 0 1px rgba(243, 217, 130, 0.30);
+    }
+
+    .nav-links a.nav-ramadan-link {
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.10);
+      border: 1px solid rgba(243, 217, 130, 0.32);
+    }
+
+    .nav-links a.nav-ramadan-link:hover,
+    .nav-links a.nav-ramadan-link.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.26), rgba(18, 92, 76, 0.55));
+      border-color: var(--gold-light);
+      color: #fff;
     }
 
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.55rem;
+      flex-shrink: 0;
     }
 
-    .version-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.35rem 0.75rem;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: rgba(212, 175, 55, 0.1);
-      color: var(--gold-light);
-      font-size: 0.8rem;
-      font-weight: 700;
-      direction: ltr;
+    .nav-download-btn {
+      white-space: nowrap;
+      border-radius: 999px !important;
+      padding: 0.62rem 1.22rem !important;
+      font-size: 0.88rem !important;
+      font-weight: 800 !important;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.25);
     }
 
     .pulse-dot {
@@ -228,12 +261,13 @@
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg-soft);
+      border: 1px solid var(--border-strong);
+      background: rgba(12, 46, 35, 0.85);
       color: var(--gold-light);
       cursor: pointer;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     /* ========== Buttons ========== */
@@ -1658,16 +1692,26 @@
       }
     }
 
-    @media (max-width: 780px) {
+    @media (max-width: 1080px) {
       .nav-links {
         display: none;
         position: absolute;
-        top: 76px;
-        inset-inline: 0;
+        top: 78px;
+        inset-inline: 0.75rem;
         flex-direction: column;
+        align-items: stretch;
+        gap: 0.3rem;
+        border-radius: 20px;
         background: rgba(4, 18, 13, 0.98);
-        border-bottom: 1px solid var(--border);
-        padding: 1rem;
+        border: 1px solid rgba(212, 175, 55, 0.38);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        padding: 0.9rem;
+      }
+
+      .nav-links a {
+        justify-content: center;
+        padding: 0.7rem 1rem;
+        font-size: 0.95rem;
       }
 
       .nav-links.open {
@@ -1677,10 +1721,9 @@
       .menu-toggle {
         display: inline-flex;
       }
+    }
 
-      .version-chip {
-        display: none;
-      }
+    @media (max-width: 780px) {
 
       .features-grid,
       .support-grid,
@@ -3562,7 +3605,7 @@
 <body>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-  <!-- Navigation -->
+  <!-- Navigation (Redesigned Single-Line Royal Islamic Header) -->
   <header class="navbar">
     <div class="container nav-inner">
       <a href="#home" class="brand">
@@ -3571,28 +3614,30 @@
         </div>
         <div class="brand-meta">
           <strong>دار الأرقم</strong>
-          <span>الموقع الرسمي والتحديثات</span>
+          <span>الموقع الرسمي</span>
         </div>
       </a>
 
       <ul class="nav-links" id="navLinks">
         <li><a href="#home" class="active">الرئيسية</a></li>
-        <li><a href="#ramadan2027">إمساكية رمضان</a></li>
+        <li><a href="#ramadan2027" class="nav-ramadan-link">☾ إمساكية رمضان</a></li>
         <li><a href="#radio">الإذاعة</a></li>
         <li><a href="#features">المميزات</a></li>
         <li><a href="#gallery">الواجهات</a></li>
         <li><a href="#updates">التحديثات</a></li>
-        <li><a href="#download">التحميل</a></li>
         <li><a href="#donate">التبرع</a></li>
         <li><a href="#support">الدعم</a></li>
       </ul>
 
       <div class="nav-actions">
-        <span class="version-chip" id="navVersionChip" title="أحدث إصدار متاح">
-          <span class="pulse-dot"></span>
-          <span id="navVersionText">v1.7.0</span>
-        </span>
-        <a href="#download" class="btn btn-gold btn-sm">تحميل التطبيق</a>
+        <a href="#download" class="btn btn-gold btn-sm nav-download-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          تحميل التطبيق
+        </a>
         <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/>
@@ -5332,7 +5377,7 @@
         const sizeLabel = asset ? asset.sizeText : "";
         const hubFileMeta = document.getElementById("hubFileMeta");
 
-        navVersionText.textContent = tag;
+        if (navVersionText) navVersionText.textContent = tag;
         heroDownloadLabel.textContent = asset
           ? ("تحميل مباشر " + tag + (sizeLabel ? " • " + sizeLabel : ""))
           : ("تحميل أحدث نسخة (" + tag + ")");
