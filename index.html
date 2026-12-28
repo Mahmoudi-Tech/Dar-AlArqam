@@ -3676,6 +3676,254 @@
       width: 22px;
       height: 22px;
     }
+
+    /* ========== Live App Ratings & Reviews Section ========== */
+    .reviews-hero-grid {
+      display: grid;
+      grid-template-columns: minmax(250px, 340px) 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+      align-items: stretch;
+    }
+
+    .reviews-summary-card {
+      background: linear-gradient(155deg, rgba(16, 74, 62, 0.88), rgba(7, 30, 25, 0.94));
+      border: 1.4px solid rgba(243, 217, 130, 0.52);
+      border-radius: 24px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+    }
+
+    .reviews-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.78rem;
+      border-radius: 999px;
+      background: rgba(46, 204, 113, 0.14);
+      border: 1px solid rgba(46, 204, 113, 0.45);
+      color: #9bf0be;
+      font-size: 0.78rem;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .reviews-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2ecc71;
+      box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7);
+      animation: reviewsLivePulse 1.8s infinite;
+    }
+
+    @keyframes reviewsLivePulse {
+      0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.65); }
+      70% { box-shadow: 0 0 0 7px rgba(46, 204, 113, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+    }
+
+    .reviews-big-score {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .reviews-big-score strong {
+      font-size: 3.3rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--gold-light);
+    }
+
+    .reviews-big-score span {
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .reviews-stars-display {
+      color: var(--gold-light);
+      font-size: 1.35rem;
+      letter-spacing: 0.12em;
+    }
+
+    .reviews-dist-card {
+      background: linear-gradient(155deg, rgba(12, 50, 42, 0.78), rgba(6, 24, 20, 0.9));
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 24px;
+      padding: 1.4rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.68rem;
+    }
+
+    .dist-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 40px;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+    }
+
+    .dist-label {
+      color: var(--gold-light);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .dist-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .dist-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      transition: width 0.5s ease;
+    }
+
+    .dist-count {
+      text-align: left;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .reviews-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+
+    .review-card {
+      background: linear-gradient(155deg, rgba(13, 52, 44, 0.82), rgba(7, 26, 22, 0.92));
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 20px;
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+
+    .review-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(243, 217, 130, 0.62);
+    }
+
+    .review-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+    }
+
+    .review-author {
+      display: flex;
+      align-items: center;
+      gap: 0.68rem;
+      min-width: 0;
+    }
+
+    .review-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(243, 217, 130, 0.65);
+      background: linear-gradient(135deg, #167364, #09352d);
+      color: var(--gold-light);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .review-author-meta strong {
+      display: block;
+      color: #fff;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 160px;
+    }
+
+    .review-author-meta span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .review-stars {
+      color: var(--gold-light);
+      font-size: 0.95rem;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .review-comment {
+      color: #e6f2ee;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .review-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: #9cb8b0;
+      border-top: 1px solid rgba(212, 175, 55, 0.14);
+      padding-top: 0.55rem;
+      margin-top: auto;
+    }
+
+    .review-ver-chip {
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--gold-light);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 999px;
+      padding: 0.12rem 0.52rem;
+      font-weight: 700;
+    }
+
+    .reviews-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      border-radius: 22px;
+      background: rgba(11, 44, 37, 0.65);
+      border: 1px dashed rgba(212, 175, 55, 0.42);
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 820px) {
+      .reviews-hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3701,6 +3949,7 @@
         <li><a href="#features">المميزات</a></li>
         <li><a href="#gallery">الواجهات</a></li>
         <li><a href="#updates">التحديثات</a></li>
+        <li><a href="#reviews">التقييمات</a></li>
         <li><a href="#donate">التبرع</a></li>
         <li><a href="#support">الدعم</a></li>
       </ul>
@@ -4491,6 +4740,52 @@
     </div>
   </section>
 
+  <!-- Live App Ratings & Reviews Section (Synced directly with Firestore) -->
+  <section class="block" id="reviews">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">✦ تقييمات المستخدمين المباشرة</span>
+        <h2 class="section-title">آراء وتقييمات مستخدمي دار الأرقم</h2>
+        <p class="section-subtitle">كل تقييم يُرسل من داخل تطبيق الأندرويد يظهر هنا تلقائياً ومباشرةً دون الحاجة لإعادة تحميل الموقع.</p>
+      </div>
+
+      <div class="reviews-hero-grid">
+        <div class="reviews-summary-card">
+          <div class="reviews-live-pill">
+            <span class="reviews-live-dot" aria-hidden="true"></span>
+            <span id="reviewsSyncStatus">متزامن مباشرة مع التطبيق</span>
+          </div>
+          <div>
+            <div class="reviews-big-score">
+              <strong id="reviewsAvgScore">—</strong>
+              <span>من 5.0</span>
+            </div>
+            <div class="reviews-stars-display" id="reviewsAvgStars" aria-label="متوسط التقييم">☆☆☆☆☆</div>
+            <p id="reviewsTotalLabel" style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.35rem;">جاري جلب التقييمات المباشرة...</p>
+          </div>
+          <a href="#download" class="btn btn-gold btn-sm" style="justify-content: center;">حمّل التطبيق وشاركنا تقييمك</a>
+        </div>
+
+        <div class="reviews-dist-card" id="reviewsDistCard" aria-label="توزيع النجوم">
+          <div class="dist-row"><span class="dist-label">5 ★</span><div class="dist-track"><div class="dist-fill" id="distBar5"></div></div><span class="dist-count" id="distCnt5">0</span></div>
+          <div class="dist-row"><span class="dist-label">4 ★</span><div class="dist-track"><div class="dist-fill" id="distBar4"></div></div><span class="dist-count" id="distCnt4">0</span></div>
+          <div class="dist-row"><span class="dist-label">3 ★</span><div class="dist-track"><div class="dist-fill" id="distBar3"></div></div><span class="dist-count" id="distCnt3">0</span></div>
+          <div class="dist-row"><span class="dist-label">2 ★</span><div class="dist-track"><div class="dist-fill" id="distBar2"></div></div><span class="dist-count" id="distCnt2">0</span></div>
+          <div class="dist-row"><span class="dist-label">1 ★</span><div class="dist-track"><div class="dist-fill" id="distBar1"></div></div><span class="dist-count" id="distCnt1">0</span></div>
+        </div>
+      </div>
+
+      <div class="reviews-toolbar">
+        <span id="reviewsLastUpdated" style="font-size: 0.84rem; color: var(--text-muted);">آخر تحديث: —</span>
+        <button type="button" class="btn btn-outline btn-sm" id="refreshReviewsBtn">↻ تحديث التقييمات الآن</button>
+      </div>
+
+      <div class="reviews-grid" id="reviewsGrid">
+        <div class="reviews-empty">جاري تحميل تقييمات المستخدمين من قاعدة البيانات المباشرة...</div>
+      </div>
+    </div>
+  </section>
+
   <!-- Support & FAQ -->
   <section class="block" id="support">
     <div class="container">
@@ -4625,6 +4920,7 @@
             <li><a href="#features">مميزات التطبيق</a></li>
             <li><a href="#gallery">معرض الواجهات</a></li>
             <li><a href="#updates">سجل التحديثات المباشرة</a></li>
+            <li><a href="#reviews">تقييمات المستخدمين المباشرة</a></li>
             <li><a href="#download">التحميل الرسمي</a></li>
             <li><a href="#donate">التبرع عبر فودافون كاش</a></li>
           </ul>
@@ -6595,6 +6891,210 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
       updateBtn();
+    })();
+  </script>
+
+  <!-- Live Firestore Reviews Sync Script -->
+  <script>
+    (function () {
+      const FIRESTORE_REVIEWS_URL =
+        "https://firestore.googleapis.com/v1/projects/mahmouditech-fef52/databases/ai-studio-android-5cde37dc-0900-476a-a70a-c31b1d80c823/documents/app_reviews?pageSize=100";
+
+      const grid = document.getElementById("reviewsGrid");
+      const avgScoreEl = document.getElementById("reviewsAvgScore");
+      const avgStarsEl = document.getElementById("reviewsAvgStars");
+      const totalLabelEl = document.getElementById("reviewsTotalLabel");
+      const syncStatusEl = document.getElementById("reviewsSyncStatus");
+      const lastUpdatedEl = document.getElementById("reviewsLastUpdated");
+      const refreshBtn = document.getElementById("refreshReviewsBtn");
+      if (!grid) return;
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function readField(fields, key) {
+        const f = fields && fields[key];
+        if (!f) return null;
+        if ("stringValue" in f) return f.stringValue;
+        if ("integerValue" in f) return Number(f.integerValue);
+        if ("doubleValue" in f) return Number(f.doubleValue);
+        if ("timestampValue" in f) return f.timestampValue;
+        return null;
+      }
+
+      function starsString(count) {
+        const n = Math.max(1, Math.min(5, Math.round(count)));
+        return "★".repeat(n) + "☆".repeat(5 - n);
+      }
+
+      function formatArabicDate(isoStr) {
+        if (!isoStr) return "الآن";
+        try {
+          const d = new Date(isoStr);
+          if (isNaN(d.getTime())) return "مؤخراً";
+          return d.toLocaleDateString("ar-EG", {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+          });
+        } catch (_) {
+          return "مؤخراً";
+        }
+      }
+
+      function renderReviews(reviews) {
+        const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+        let sum = 0;
+        reviews.forEach((r) => {
+          const k = Math.max(1, Math.min(5, Math.round(r.rating)));
+          counts[k] = (counts[k] || 0) + 1;
+          sum += k;
+        });
+
+        const total = reviews.length;
+        const avg = total > 0 ? sum / total : 0;
+
+        if (avgScoreEl) avgScoreEl.textContent = total > 0 ? avg.toFixed(1) : "—";
+        if (avgStarsEl) avgStarsEl.textContent = total > 0 ? starsString(avg) : "☆☆☆☆☆";
+        if (totalLabelEl) {
+          totalLabelEl.textContent =
+            total === 0
+              ? "لا توجد تقييمات بعد — كن أول من يقيّم التطبيق!"
+              : "إجمالي التقييمات المباشرة: " + total + " تقييم";
+        }
+
+        for (let star = 1; star <= 5; star++) {
+          const bar = document.getElementById("distBar" + star);
+          const cnt = document.getElementById("distCnt" + star);
+          const pct = total > 0 ? (counts[star] / total) * 100 : 0;
+          if (bar) bar.style.width = pct.toFixed(1) + "%";
+          if (cnt) cnt.textContent = String(counts[star]);
+        }
+
+        if (total === 0) {
+          grid.innerHTML =
+            '<div class="reviews-empty">' +
+            '<div style="font-size:2rem;color:var(--gold-light);margin-bottom:0.5rem;">★ ★ ★ ★ ★</div>' +
+            '<strong style="color:#fff;font-size:1.05rem;display:block;margin-bottom:0.35rem;">كن أول من يشاركنا تقييمه!</strong>' +
+            '<span>افتح تطبيق دار الأرقم واضغط «أضف تقييمك الآن» ليظهر رأيك هنا فوراً.</span>' +
+            '</div>';
+          return;
+        }
+
+        grid.innerHTML = reviews
+          .map((r) => {
+            const safeName = escapeHtml(r.name || "مستخدم دار الأرقم");
+            const initial = escapeHtml((r.name || "د").trim().charAt(0) || "د");
+            const safeComment = escapeHtml(r.comment || "");
+            const safeVer = escapeHtml(r.appVersion || "2.0.0");
+            const safeDate = escapeHtml(formatArabicDate(r.updatedAt));
+            const safePhoto =
+              r.photoUrl && /^https:\/\//i.test(r.photoUrl) ? escapeHtml(r.photoUrl) : "";
+
+            const avatarHtml = safePhoto
+              ? '<img class="review-avatar" src="' +
+                safePhoto +
+                '" alt="' +
+                safeName +
+                '" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;review-avatar&quot;>' +
+                initial +
+                '</div>\';" />'
+              : '<div class="review-avatar">' + initial + "</div>";
+
+            const bodyHtml = safeComment
+              ? '<p class="review-comment">' + safeComment + "</p>"
+              : '<p class="review-comment" style="color:var(--text-muted);font-style:italic;">تقييم بالنجوم بدون تعليق نصي.</p>';
+
+            return (
+              '<article class="review-card">' +
+              '<div class="review-head">' +
+              '<div class="review-author">' +
+              avatarHtml +
+              '<div class="review-author-meta">' +
+              "<strong>" + safeName + "</strong>" +
+              "<span>مستخدم موثّق</span>" +
+              "</div></div>" +
+              '<div class="review-stars" title="' + r.rating + ' من 5">' +
+              starsString(r.rating) +
+              "</div></div>" +
+              bodyHtml +
+              '<div class="review-foot">' +
+              "<span>" + safeDate + "</span>" +
+              '<span class="review-ver-chip">v' + safeVer + "</span>" +
+              "</div></article>"
+            );
+          })
+          .join("");
+      }
+
+      let isFetching = false;
+      async function loadReviews(manual) {
+        if (isFetching) return;
+        isFetching = true;
+        if (manual && refreshBtn) {
+          refreshBtn.disabled = true;
+          refreshBtn.textContent = "جاري التحديث...";
+        }
+        try {
+          const res = await fetch(FIRESTORE_REVIEWS_URL + "&_ts=" + Date.now(), {
+            cache: "no-store"
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const docs = Array.isArray(data.documents) ? data.documents : [];
+          const parsed = docs
+            .map((doc) => {
+              const f = doc.fields || {};
+              const rating = Number(readField(f, "rating") || 0);
+              if (!rating || rating < 1) return null;
+              return {
+                name: readField(f, "reviewerName") || "مستخدم دار الأرقم",
+                photoUrl: readField(f, "reviewerPhotoUrl") || "",
+                rating: Math.max(1, Math.min(5, rating)),
+                comment: readField(f, "comment") || "",
+                appVersion: readField(f, "appVersion") || "2.0.0",
+                updatedAt: readField(f, "updatedAt") || doc.updateTime || ""
+              };
+            })
+            .filter(Boolean)
+            .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+
+          renderReviews(parsed);
+          if (syncStatusEl) syncStatusEl.textContent = "متزامن مباشرة مع التطبيق";
+          if (lastUpdatedEl) {
+            lastUpdatedEl.textContent =
+              "آخر تحديث: " +
+              new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          }
+        } catch (err) {
+          if (syncStatusEl) syncStatusEl.textContent = "إعادة المحاولة تلقائياً...";
+          if (!grid.querySelector(".review-card")) {
+            grid.innerHTML =
+              '<div class="reviews-empty">تعذّر الاتصال بخدمة التقييمات مؤقتاً — سيتم إعادة المحاولة تلقائياً خلال ثوانٍ.</div>';
+          }
+        } finally {
+          isFetching = false;
+          if (manual && refreshBtn) {
+            refreshBtn.disabled = false;
+            refreshBtn.textContent = "↻ تحديث التقييمات الآن";
+          }
+        }
+      }
+
+      if (refreshBtn) {
+        refreshBtn.addEventListener("click", () => loadReviews(true));
+      }
+
+      loadReviews(false);
+      setInterval(() => {
+        if (!document.hidden) loadReviews(false);
+      }, 20000);
     })();
   </script>
 </body>
