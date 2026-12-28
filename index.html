@@ -6897,8 +6897,8 @@
   <!-- Live Firestore Reviews Sync Script -->
   <script>
     (function () {
-      const FIRESTORE_REVIEWS_URL =
-        "https://firestore.googleapis.com/v1/projects/mahmouditech-fef52/databases/ai-studio-android-5cde37dc-0900-476a-a70a-c31b1d80c823/documents/app_reviews?pageSize=100";
+      const FIRESTORE_REVIEWS_QUERY_URL =
+        "https://firestore.googleapis.com/v1/projects/mahmouditech-fef52/databases/ai-studio-android-5cde37dc-0900-476a-a70a-c31b1d80c823/documents:runQuery";
 
       const grid = document.getElementById("reviewsGrid");
       const avgScoreEl = document.getElementById("reviewsAvgScore");
@@ -7042,12 +7042,22 @@
           refreshBtn.textContent = "جاري التحديث...";
         }
         try {
-          const res = await fetch(FIRESTORE_REVIEWS_URL + "&_ts=" + Date.now(), {
+          const res = await fetch(FIRESTORE_REVIEWS_QUERY_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              structuredQuery: {
+                from: [{ collectionId: "app_reviews" }],
+                limit: 100
+              }
+            }),
             cache: "no-store"
           });
           if (!res.ok) throw new Error("HTTP " + res.status);
-          const data = await res.json();
-          const docs = Array.isArray(data.documents) ? data.documents : [];
+          const rows = await res.json();
+          const docs = Array.isArray(rows)
+            ? rows.map((row) => row && row.document).filter(Boolean)
+            : [];
           const parsed = docs
             .map((doc) => {
               const f = doc.fields || {};
