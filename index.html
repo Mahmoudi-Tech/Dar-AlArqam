@@ -4274,7 +4274,7 @@
   <section class="block" id="ramadan2027">
     <div class="container">
       <div class="section-head">
-        <span class="section-kicker">✦ جديد الإصدار v2.0.0 • حساب فلكي مباشر</span>
+        <span class="section-kicker">✦ جديد الإصدار v2.0.1 • حساب فلكي مباشر</span>
         <h2 class="section-title">إمساكية رمضان 2027 والأعياد الإسلامية</h2>
         <p class="section-subtitle">إمساكية تفاعلية كاملة لشهر رمضان 1448 هـ / 2027 م تدعم جميع محافظات مصر والدول العربية والعالمية، مع خط ذهبي مضيء لليوم الحالي وعداد تنازلي مباشر لرمضان وعيد الفطر وعيد الأضحى المبارك.</p>
       </div>
@@ -7717,7 +7717,7 @@
             const safeName = escapeHtml(r.name || "مستخدم دار الأرقم");
             const initial = escapeHtml((r.name || "د").trim().charAt(0) || "د");
             const safeComment = escapeHtml(r.comment || "");
-            const safeVer = escapeHtml(r.appVersion || "2.0.0");
+            const safeVer = escapeHtml(r.appVersion || "2.0.1");
             const safeDate = escapeHtml(formatArabicDate(r.updatedAt));
             const safePhoto =
               r.photoUrl && /^https:\/\//i.test(r.photoUrl) ? escapeHtml(r.photoUrl) : "";
@@ -7803,7 +7803,7 @@
                 rating: Math.max(1, Math.min(5, rating)),
                 comment: readField(f, "comment") || "",
                 adminReply: readField(f, "adminReply") || "",
-                appVersion: readField(f, "appVersion") || "2.0.0",
+                appVersion: readField(f, "appVersion") || "2.0.1",
                 updatedAt: readField(f, "updatedAt") || doc.updateTime || ""
               };
             })
