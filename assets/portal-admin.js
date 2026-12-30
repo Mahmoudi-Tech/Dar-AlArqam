@@ -6,6 +6,7 @@ import {
   doc,
   getDocs,
   setDoc,
+  updateDoc,
   deleteDoc,
   onSnapshot,
   query,
@@ -41,6 +42,7 @@ const ICONS = {
   updates: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
   broadcasts: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
   audience: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+  reviews: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
   star: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
   globe: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
   search: `<svg class="p-ico p-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
@@ -56,7 +58,7 @@ const NAV_GROUPS = [
   {
     label: "الرئيسية",
     items: [
-      { id: "overview", label: "نظرة عامة", sub: "ملخص مباشر لحالة التطبيق والمزامنة السحابية" }
+      { id: "overview", label: "نظرة عامة", sub: "ملخص مباشر لحالة التطبيق والمزامنة الفورية" }
     ]
   },
   {
@@ -71,7 +73,8 @@ const NAV_GROUPS = [
     items: [
       { id: "updates", label: "التحديثات", sub: "نشر الإصدارات الجديدة أو سحب التحديث الحالي" },
       { id: "broadcasts", label: "الإشعارات والتقييم", sub: "إرسال التنبيهات العامة وإدارة حملة التقييم" },
-      { id: "audience", label: "الجمهور والدول", sub: "تحليلات الأجهزة النشطة والتقييمات المباشرة" }
+      { id: "reviews", label: "إدارة التقييمات", sub: "حذف أو إخفاء التقييمات والرد الرسمي عليها مباشرة" },
+      { id: "audience", label: "الجمهور والدول", sub: "تحليلات الأجهزة النشطة والتوزيع الجغرافي" }
     ]
   }
 ];
@@ -124,6 +127,11 @@ export function createAdminPortalController(container, user, setStatus, actions 
   };
   let sheikhSearch = "";
   let sheikhFilter = "all"; // all | builtin | cloud | custom | nophoto
+
+  // Reviews moderation state
+  let reviewSearch = "";
+  let reviewFilter = "all"; // all | visible | hidden | noreply | 5 | 4 | 3 | 2 | 1
+  let replyingReviewId = null;
 
   function resetSheikhDraft() {
     sheikhDraft = {
@@ -222,6 +230,8 @@ export function createAdminPortalController(container, user, setStatus, actions 
     }
     const auBadge = container.querySelector('[data-badge="audience"]');
     if (auBadge) auBadge.textContent = String(installs.length);
+    const rvBadge = container.querySelector('[data-badge="reviews"]');
+    if (rvBadge) rvBadge.textContent = String(reviews.length);
   }
 
   function switchTab(tabId) {
@@ -294,6 +304,24 @@ export function createAdminPortalController(container, user, setStatus, actions 
       )
     );
 
+    unsubs.push(
+      onSnapshot(
+        collection(db, "app_reviews"),
+        (snap) => {
+          reviews = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+          updateBadges();
+          if (typeof window.__refreshPublicReviews === "function") {
+            window.__refreshPublicReviews();
+          }
+          if (activeTab === "overview" || activeTab === "reviews" || activeTab === "audience") {
+            renderTabBody();
+          }
+        },
+        (err) => console.warn("reviews snapshot error:", err)
+      )
+    );
+
     refreshAudience();
   }
 
@@ -359,6 +387,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
                       ${ICONS[item.id] || ""}
                       <span>${esc(item.label)}</span>
                       ${item.id === "sheikhs" ? `<span class="adm-nav-badge" data-badge="sheikhs">0</span>` : ""}
+                      ${item.id === "reviews" ? `<span class="adm-nav-badge" data-badge="reviews">0</span>` : ""}
                       ${item.id === "audience" ? `<span class="adm-nav-badge" data-badge="audience">0</span>` : ""}
                     </button>
                   `).join("")}
@@ -399,7 +428,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
               </div>
             </div>
             <div class="adm-topbar-actions">
-              <span class="adm-live-pill">متصل بالسحابة</span>
+              <span class="adm-live-pill">متصل مباشرة</span>
               <button type="button" class="p-btn ghost sm icon-only" id="admTopRefreshBtn" title="تحديث البيانات" aria-label="تحديث البيانات">
                 ${ICONS.refresh}
               </button>
@@ -435,7 +464,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
     });
     container.querySelector("#admTopRefreshBtn").addEventListener("click", async () => {
       await refreshAudience();
-      setStatus("تم تحديث الإحصائيات السحابية", "ok");
+      setStatus("تم تحديث الإحصائيات المباشرة", "ok");
     });
 
     updateBadges();
@@ -452,6 +481,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
     else if (activeTab === "ramadan") renderRamadan(body);
     else if (activeTab === "updates") renderUpdates(body);
     else if (activeTab === "broadcasts") renderBroadcasts(body);
+    else if (activeTab === "reviews") renderReviews(body);
     else if (activeTab === "audience") renderAudience(body);
   }
 
@@ -488,7 +518,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
             <div class="adm-kpi-content">
               <div class="adm-kpi-label">شيوخ التطبيق</div>
               <div class="adm-kpi-val">${activeSheikhs}</div>
-              <div class="adm-kpi-sub">${cloudEditedCount} تعديل / صورة سحابية</div>
+              <div class="adm-kpi-sub">${cloudEditedCount} تعديل / صورة مرفوعة</div>
             </div>
             <div class="adm-kpi-icon">${ICONS.sheikhs}</div>
           </div>
@@ -502,7 +532,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
           </div>
           <div class="adm-kpi">
             <div class="adm-kpi-content">
-              <div class="adm-kpi-label">التحديث السحابي</div>
+              <div class="adm-kpi-label">التحديث الحالي</div>
               <div class="adm-kpi-val sm">${esc(appUpdate.versionName || "v2.0.0")}</div>
               <div class="adm-kpi-sub">${appUpdate.isUpdateActive ? "نشط ومفعّل للمستخدمين" : "متوقف حالياً"}</div>
             </div>
@@ -531,7 +561,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
                 <div class="adm-kpi-icon">${ICONS.sheikhs}</div>
                 <div>
                   <strong>رفع صور الشيوخ</strong>
-                  <span>إضافة وتعديل سحابي</span>
+                  <span>إضافة وتعديل مباشر</span>
                 </div>
               </button>
               <button type="button" class="adm-quick-tile" data-jump="ramadan">
@@ -562,7 +592,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
             <div class="adm-card-head">
               <div>
                 <h3>آخر الإشعارات المرسلة</h3>
-                <p>أحدث الرسائل السحابية الصادرة للتطبيق</p>
+                <p>أحدث الرسائل الصادرة للتطبيق</p>
               </div>
               <button type="button" class="p-btn ghost sm" data-jump="broadcasts">إدارة الكل</button>
             </div>
@@ -694,7 +724,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
           <div class="adm-chips" style="margin-bottom:16px;">
             <button type="button" class="adm-chip${sheikhFilter === "all" ? " active" : ""}" style="${sheikhFilter === "all" ? "background:var(--p-gold-soft);border-color:var(--p-gold-light);" : ""}" data-sfilter="all">الكل (${allMerged.length})</button>
             <button type="button" class="adm-chip${sheikhFilter === "builtin" ? " active" : ""}" style="${sheikhFilter === "builtin" ? "background:var(--p-gold-soft);border-color:var(--p-gold-light);" : ""}" data-sfilter="builtin">الأساسيون (${BUILT_IN_RECITERS.length})</button>
-            <button type="button" class="adm-chip${sheikhFilter === "cloud" ? " active" : ""}" style="${sheikhFilter === "cloud" ? "background:var(--p-gold-soft);border-color:var(--p-gold-light);" : ""}" data-sfilter="cloud">معدّلون سحابياً (${cloudCount})</button>
+            <button type="button" class="adm-chip${sheikhFilter === "cloud" ? " active" : ""}" style="${sheikhFilter === "cloud" ? "background:var(--p-gold-soft);border-color:var(--p-gold-light);" : ""}" data-sfilter="cloud">معدّلون (${cloudCount})</button>
             <button type="button" class="adm-chip${sheikhFilter === "nophoto" ? " active" : ""}" style="${sheikhFilter === "nophoto" ? "background:var(--p-gold-soft);border-color:var(--p-gold-light);" : ""}" data-sfilter="nophoto">بلا صورة (${noPhotoCount})</button>
             <button type="button" class="adm-chip${sheikhFilter === "custom" ? " active" : ""}" style="${sheikhFilter === "custom" ? "background:var(--p-gold-soft);border-color:var(--p-gold-light);" : ""}" data-sfilter="custom">مضافون (${customCount})</button>
           </div>
@@ -704,7 +734,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
               ${filtered.map((s) => {
                 const img = s.photoCleared ? "" : safeImgSrc(s.photoUrl, s.photoBase64);
                 const badgeClass = s.isDeleted ? "danger" : (s.isCustom ? "gold" : (s.hasCloudPhoto ? "ok" : "muted"));
-                const badgeText = s.isDeleted ? "مخفي" : (s.isCustom ? "مضاف" : (s.hasCloudPhoto ? "صورة سحابية" : `#${s.displayIndex}`));
+                const badgeText = s.isDeleted ? "مخفي" : (s.isCustom ? "مضاف" : (s.hasCloudPhoto ? "صورة مرفوعة" : `#${s.displayIndex}`));
                 return `
                   <article class="adm-sheikh-card" style="${s.isDeleted ? "opacity:0.55;" : ""}">
                     <div class="adm-sheikh-card-head">
@@ -754,7 +784,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
       if (!file) return;
       captureDraftInputs();
       try {
-        setStatus("جارٍ ضغط وتجهيز الصورة للرفع السحابي...", "warn");
+        setStatus("جارٍ ضغط وتجهيز الصورة للرفع...", "warn");
         const compressed = await compressImageFileToBase64(file);
         sheikhDraft.photoBase64 = compressed.base64;
         sheikhDraft.previewKb = compressed.kb;
@@ -822,7 +852,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
         renderSheikhs(body);
       } catch (err) {
         console.error(err);
-        setStatus("تعذّر رفع بيانات الشيخ سحابياً.", "err");
+        setStatus("تعذّر رفع بيانات الشيخ.", "err");
       } finally {
         btn.disabled = false;
       }
@@ -887,7 +917,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
           setStatus(`تم إخفاء «${target.name}» من التطبيق أوتوماتيكياً`, "ok");
         } catch (err) {
           console.error(err);
-          setStatus("تعذّر إخفاء الشيخ سحابياً.", "err");
+          setStatus("تعذّر إخفاء الشيخ.", "err");
         }
       });
     });
@@ -913,10 +943,10 @@ export function createAdminPortalController(container, user, setStatus, actions 
         if (!window.confirm("هل تريد حذف هذا الشيخ المضاف نهائياً من التطبيق؟")) return;
         try {
           await deleteDoc(doc(db, "sheikh_cloud_entries", id));
-          setStatus("تم حذف الشيخ من السحابة والتطبيق", "ok");
+          setStatus("تم حذف الشيخ من التطبيق", "ok");
         } catch (err) {
           console.error(err);
-          setStatus("تعذّر حذف الشيخ سحابياً.", "err");
+          setStatus("تعذّر حذف الشيخ.", "err");
         }
       });
     });
@@ -939,7 +969,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
         <div class="adm-card">
           <div class="adm-card-head">
             <div>
-              <h3>التحكم السحابي في الشريط والتواريخ</h3>
+              <h3>التحكم المباشر في الشريط والتواريخ</h3>
               <p>أي تعديل أو إخفاء يُطبّق فوراً على التطبيق وعلى قسم الإمساكية في الموقع</p>
             </div>
           </div>
@@ -1024,7 +1054,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
         setStatus(okMsg, "ok");
       } catch (err) {
         console.error(err);
-        setStatus("تعذّر نشر إعدادات رمضان سحابياً.", "err");
+        setStatus("تعذّر نشر إعدادات رمضان.", "err");
       }
     };
 
@@ -1052,7 +1082,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
         <div class="adm-card" style="padding:16px 20px;">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
             <div>
-              <strong style="color:#fff; font-size:0.96rem;">الإصدار المسجّل سحابياً: ${esc(appUpdate.versionName || "v2.0.0")} (كود ${esc(appUpdate.versionCode || 200)})</strong>
+              <strong style="color:#fff; font-size:0.96rem;">الإصدار المسجّل حالياً: ${esc(appUpdate.versionName || "v2.0.0")} (كود ${esc(appUpdate.versionCode || 200)})</strong>
               <div style="color:#8ea99f; font-size:0.8rem; margin-top:2px;">تاريخ الإصدار: ${esc(appUpdate.releaseDate || "—")} • الحجم: ${esc(sizeMb)} MB</div>
             </div>
             <span class="adm-pill ${appUpdate.isUpdateActive ? "ok" : "muted"}">
@@ -1064,7 +1094,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
         <div class="adm-card">
           <div class="adm-card-head">
             <div>
-              <h3>إدارة نشر التحديثات السحابية</h3>
+              <h3>إدارة نشر التحديثات المباشرة</h3>
               <p>انشر تحديثاً جديداً ليصل إشعاره تلقائياً إلى أجهزة المستخدمين</p>
             </div>
           </div>
@@ -1140,12 +1170,12 @@ export function createAdminPortalController(container, user, setStatus, actions 
         setStatus(msg, "ok");
       } catch (err) {
         console.error(err);
-        setStatus("تعذّر حفظ بيانات التحديث سحابياً.", "err");
+        setStatus("تعذّر حفظ بيانات التحديث.", "err");
       }
     };
 
     body.querySelector("#admUpdPublishBtn").addEventListener("click", () => {
-      writeUpdate(true, "تم نشر التحديث سحابياً لجميع المستخدمين");
+      writeUpdate(true, "تم نشر التحديث لجميع المستخدمين");
     });
     body.querySelector("#admUpdWithdrawBtn").addEventListener("click", () => {
       writeUpdate(false, "تم سحب وإيقاف التحديث الحالي");
@@ -1159,7 +1189,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
           <div class="adm-card">
             <div class="adm-card-head">
               <div>
-                <h3>إرسال إشعار سحابي عام</h3>
+                <h3>إرسال إشعار عام</h3>
                 <p>يصل فوراً لجميع مستخدمي تطبيق دار الأرقم</p>
               </div>
             </div>
@@ -1224,7 +1254,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
           <div class="adm-card-head">
             <div>
               <h3>سجل الإشعارات الأخيرة (${broadcasts.length})</h3>
-              <p>يمكنك حذف أي إشعار من السجل السحابي في أي وقت</p>
+              <p>يمكنك حذف أي إشعار من السجل في أي وقت</p>
             </div>
           </div>
           ${broadcasts.length ? `
@@ -1278,10 +1308,10 @@ export function createAdminPortalController(container, user, setStatus, actions 
           updatedAt: serverTimestamp()
         });
         body.querySelector("#admBrMsg").value = "";
-        setStatus("تم إرسال الإشعار السحابي لجميع الأجهزة", "ok");
+        setStatus("تم إرسال الإشعار لجميع الأجهزة", "ok");
       } catch (err) {
         console.error(err);
-        setStatus("تعذّر إرسال الإشعار السحابي.", "err");
+        setStatus("تعذّر إرسال الإشعار.", "err");
       }
     });
 
@@ -1312,7 +1342,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
         setStatus(msg, "ok");
       } catch (err) {
         console.error(err);
-        setStatus("تعذّر تحديث حملة التقييم سحابياً.", "err");
+        setStatus("تعذّر تحديث حملة التقييم.", "err");
       }
     };
     body.querySelector("#admRateLaunchBtn").addEventListener("click", () => {
@@ -1408,19 +1438,22 @@ export function createAdminPortalController(container, user, setStatus, actions 
             <div class="adm-card-head">
               <div>
                 <h3>أحدث تقييمات المستخدمين (${reviews.length})</h3>
-                <p>تظهر تلقائياً في الموقع الرسمي</p>
+                <p>تحكم كامل: حذف، إخفاء/إظهار، والرد الرسمي</p>
               </div>
+              <button type="button" class="p-btn ghost sm" id="admAudManageReviewsBtn">إدارة الكل</button>
             </div>
             ${reviews.length ? `
               <div class="adm-list">
-                ${reviews.map((r) => `
-                  <div class="adm-list-row">
+                ${reviews.slice(0, 6).map((r) => `
+                  <div class="adm-list-row" style="${r.isHidden ? "opacity:0.55;" : ""}">
                     <div class="adm-list-row-main">
                       <strong>${esc(r.reviewerName || "مستخدم")}</strong>
                       <span style="color:#f3d982; margin-right:8px; font-size:0.86rem;">${"★".repeat(Math.max(1, Math.min(5, Number(r.rating || 5))))}</span>
+                      ${r.isHidden ? `<span class="adm-pill muted" style="margin-right:6px;">مخفي</span>` : ""}
                       <p>${esc(r.comment || "بدون تعليق نصي")}</p>
                       <small>الإصدار ${esc(r.appVersion || "—")} • ${esc(fmtDateAr(r.updatedAt))}</small>
                     </div>
+                    <button type="button" class="p-btn danger sm" data-quick-del-rev="${esc(r.id)}">حذف</button>
                   </div>
                 `).join("")}
               </div>
@@ -1433,6 +1466,296 @@ export function createAdminPortalController(container, user, setStatus, actions 
     body.querySelector("#admAudRefreshBtn").addEventListener("click", async () => {
       await refreshAudience();
       setStatus("تم تحديث إحصائيات الجمهور والتقييمات", "ok");
+    });
+    const mBtn = body.querySelector("#admAudManageReviewsBtn");
+    if (mBtn) mBtn.addEventListener("click", () => switchTab("reviews"));
+    body.querySelectorAll("[data-quick-del-rev]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const revId = btn.dataset.quickDelRev;
+        const target = reviews.find((x) => x.id === revId);
+        if (!window.confirm(`هل تريد حذف تقييم «${target?.reviewerName || "المستخدم"}» نهائياً من الموقع والتطبيق؟`)) return;
+        try {
+          await deleteDoc(doc(db, "app_reviews", revId));
+          setStatus("تم حذف التقييم نهائياً من الموقع والتطبيق", "ok");
+        } catch (err) {
+          console.error(err);
+          setStatus("تعذّر حذف التقييم — تأكد من نشر قواعد Firestore.", "err");
+        }
+      });
+    });
+  }
+
+  function renderReviews(body) {
+    const total = reviews.length;
+    const hiddenCount = reviews.filter((r) => Boolean(r.isHidden)).length;
+    const visibleList = reviews.filter((r) => !r.isHidden);
+    const visibleCount = visibleList.length;
+    const avgVisible = visibleCount
+      ? (visibleList.reduce((acc, r) => acc + Math.max(1, Math.min(5, Number(r.rating || 0))), 0) / visibleCount).toFixed(1)
+      : "—";
+
+    const starCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    for (const r of reviews) {
+      const k = Math.max(1, Math.min(5, Math.round(Number(r.rating || 5))));
+      starCounts[k] = (starCounts[k] || 0) + 1;
+    }
+
+    const q = reviewSearch.trim().toLowerCase();
+    const filtered = reviews.filter((r) => {
+      if (reviewFilter === "visible" && r.isHidden) return false;
+      if (reviewFilter === "hidden" && !r.isHidden) return false;
+      if (reviewFilter === "noreply" && String(r.adminReply || "").trim()) return false;
+      if (/^[1-5]$/.test(reviewFilter) && Math.round(Number(r.rating || 0)) !== Number(reviewFilter)) return false;
+      if (!q) return true;
+      return (
+        String(r.reviewerName || "").toLowerCase().includes(q) ||
+        String(r.comment || "").toLowerCase().includes(q) ||
+        String(r.adminReply || "").toLowerCase().includes(q) ||
+        String(r.appVersion || "").toLowerCase().includes(q)
+      );
+    });
+
+    const chipStyle = (id) =>
+      reviewFilter === id ? "background:var(--p-gold-soft);border-color:var(--p-gold-light);" : "";
+
+    body.innerHTML = `
+      <div class="adm-stack">
+        <div class="adm-kpi-grid cols-4">
+          <div class="adm-kpi">
+            <div class="adm-kpi-content">
+              <div class="adm-kpi-label">إجمالي التقييمات</div>
+              <div class="adm-kpi-val">${total}</div>
+            </div>
+            <div class="adm-kpi-icon">${ICONS.star}</div>
+          </div>
+          <div class="adm-kpi">
+            <div class="adm-kpi-content">
+              <div class="adm-kpi-label">متوسط الظاهرة</div>
+              <div class="adm-kpi-val">${avgVisible}</div>
+            </div>
+            <div class="adm-kpi-icon emerald">${ICONS.star}</div>
+          </div>
+          <div class="adm-kpi">
+            <div class="adm-kpi-content">
+              <div class="adm-kpi-label">ظاهرة للجميع</div>
+              <div class="adm-kpi-val">${visibleCount}</div>
+            </div>
+            <div class="adm-kpi-icon emerald">${ICONS.overview}</div>
+          </div>
+          <div class="adm-kpi">
+            <div class="adm-kpi-content">
+              <div class="adm-kpi-label">مخفية مؤقتاً</div>
+              <div class="adm-kpi-val">${hiddenCount}</div>
+            </div>
+            <div class="adm-kpi-icon">${ICONS.broadcasts}</div>
+          </div>
+        </div>
+
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h3>توزيع النجوم (اضغط للتصفية)</h3>
+              <p>تتحدّث القائمة مباشرةً مع الموقع والتطبيق</p>
+            </div>
+          </div>
+          <div class="adm-country-list">
+            ${[5, 4, 3, 2, 1].map((s) => {
+              const cnt = starCounts[s] || 0;
+              const pct = total ? Math.round((cnt / total) * 100) : 0;
+              return `
+                <button type="button" class="adm-country-row" data-rfilter="${s}" style="background:none;border:0;width:100%;text-align:inherit;cursor:pointer;padding:4px 0;">
+                  <div class="adm-country-name" style="color:#f3d982;">${s} ★</div>
+                  <div class="adm-bar-track"><div class="adm-bar-fill" style="width:${pct}%;"></div></div>
+                  <div class="adm-country-count">${cnt}</div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h3>جميع تقييمات المستخدمين (${filtered.length})</h3>
+              <p>يمكنك حذف أي تقييم نهائياً، إخفاؤه مؤقتاً، أو إضافة رد رسمي يظهر في التطبيق والموقع</p>
+            </div>
+            <div class="adm-search-wrap">
+              ${ICONS.search}
+              <input id="admRevSearchInput" class="adm-input" placeholder="ابحث بالاسم أو التعليق..." value="${esc(reviewSearch)}" />
+            </div>
+          </div>
+
+          <div class="adm-chips" style="margin-bottom:16px;">
+            <button type="button" class="adm-chip" style="${chipStyle("all")}" data-rfilter="all">الكل (${total})</button>
+            <button type="button" class="adm-chip" style="${chipStyle("visible")}" data-rfilter="visible">الظاهرة (${visibleCount})</button>
+            <button type="button" class="adm-chip" style="${chipStyle("hidden")}" data-rfilter="hidden">المخفية (${hiddenCount})</button>
+            <button type="button" class="adm-chip" style="${chipStyle("noreply")}" data-rfilter="noreply">بلا رد (${reviews.filter((r) => !String(r.adminReply || "").trim()).length})</button>
+            <button type="button" class="adm-chip" style="${chipStyle("5")}" data-rfilter="5">5★ (${starCounts[5]})</button>
+            <button type="button" class="adm-chip" style="${chipStyle("4")}" data-rfilter="4">4★ (${starCounts[4]})</button>
+            <button type="button" class="adm-chip" style="${chipStyle("3")}" data-rfilter="3">3★ (${starCounts[3]})</button>
+            <button type="button" class="adm-chip" style="${chipStyle("2")}" data-rfilter="2">2★ (${starCounts[2]})</button>
+            <button type="button" class="adm-chip" style="${chipStyle("1")}" data-rfilter="1">1★ (${starCounts[1]})</button>
+          </div>
+
+          ${filtered.length ? `
+            <div class="adm-list">
+              ${filtered.map((r) => {
+                const stars = "★".repeat(Math.max(1, Math.min(5, Math.round(Number(r.rating || 5)))));
+                const hasReply = Boolean(String(r.adminReply || "").trim());
+                const isReplying = replyingReviewId === r.id;
+                return `
+                  <article class="adm-list-row" style="flex-direction:column;align-items:stretch;gap:10px;${r.isHidden ? "opacity:0.65;border-style:dashed;" : ""}">
+                    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;">
+                      <div class="adm-list-row-main" style="flex:1;min-width:200px;">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px;">
+                          <strong>${esc(r.reviewerName || "مستخدم دار الأرقم")}</strong>
+                          <span style="color:#f3d982;font-size:0.9rem;">${stars}</span>
+                          <span class="adm-pill ${r.isHidden ? "muted" : "ok"}">${r.isHidden ? "مخفي عن الجميع" : "ظاهر للجميع"}</span>
+                          <span class="adm-pill gold">v${esc(r.appVersion || "2.0.0")}</span>
+                        </div>
+                        <p style="white-space:pre-wrap;">${esc(r.comment || "تقييم بالنجوم بدون تعليق نصي.")}</p>
+                        <small>${esc(fmtDateAr(r.updatedAt))}</small>
+                      </div>
+                      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                        <button type="button" class="p-btn ghost sm" data-reply-rev="${esc(r.id)}">${hasReply ? "تعديل الرد" : "رد الإدارة"}</button>
+                        <button type="button" class="p-btn sm" data-toggle-rev="${esc(r.id)}" data-hidden="${r.isHidden ? "1" : "0"}">${r.isHidden ? "إظهار" : "إخفاء"}</button>
+                        <button type="button" class="p-btn danger sm" data-del-rev="${esc(r.id)}">حذف نهائي</button>
+                      </div>
+                    </div>
+
+                    ${hasReply && !isReplying ? `
+                      <div style="padding:10px 12px;border-radius:12px;background:rgba(212,175,55,0.09);border:1px solid rgba(212,175,55,0.28);font-size:0.84rem;color:#efe6c8;">
+                        <strong style="display:block;color:#f3d982;font-size:0.76rem;margin-bottom:2px;">رد إدارة دار الأرقم:</strong>
+                        <span>${esc(r.adminReply)}</span>
+                      </div>
+                    ` : ""}
+
+                    ${isReplying ? `
+                      <div style="display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:rgba(0,0,0,0.22);border:1px solid rgba(212,175,55,0.25);">
+                        <textarea class="adm-textarea" id="admReplyInput" maxlength="600" style="min-height:74px;" placeholder="اكتب رد الإدارة الرسمي الذي سيظهر أسفل هذا التقييم في التطبيق والموقع...">${esc(r.adminReply || "")}</textarea>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                          <button type="button" class="p-btn gold sm" data-save-reply="${esc(r.id)}">نشر الرد</button>
+                          ${hasReply ? `<button type="button" class="p-btn danger sm" data-clear-reply="${esc(r.id)}">مسح الرد</button>` : ""}
+                          <button type="button" class="p-btn ghost sm" id="admCancelReplyBtn">إلغاء</button>
+                        </div>
+                      </div>
+                    ` : ""}
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          ` : `<div class="adm-empty">لا توجد تقييمات مطابقة للبحث أو التصفية الحالية.</div>`}
+        </div>
+      </div>
+    `;
+
+    const searchEl = body.querySelector("#admRevSearchInput");
+    if (searchEl) {
+      searchEl.addEventListener("input", (e) => {
+        reviewSearch = e.target.value;
+        renderReviews(body);
+        const inp = body.querySelector("#admRevSearchInput");
+        if (inp) {
+          inp.focus();
+          inp.setSelectionRange(reviewSearch.length, reviewSearch.length);
+        }
+      });
+    }
+
+    body.querySelectorAll("[data-rfilter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        reviewFilter = btn.dataset.rfilter;
+        renderReviews(body);
+      });
+    });
+
+    body.querySelectorAll("[data-reply-rev]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        replyingReviewId = replyingReviewId === btn.dataset.replyRev ? null : btn.dataset.replyRev;
+        renderReviews(body);
+      });
+    });
+
+    const cancelReplyBtn = body.querySelector("#admCancelReplyBtn");
+    if (cancelReplyBtn) {
+      cancelReplyBtn.addEventListener("click", () => {
+        replyingReviewId = null;
+        renderReviews(body);
+      });
+    }
+
+    body.querySelectorAll("[data-save-reply]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const revId = btn.dataset.saveReply;
+        const val = (body.querySelector("#admReplyInput")?.value || "").trim().slice(0, 600);
+        if (!val) {
+          setStatus("اكتب نص الرد أولاً أو اضغط مسح الرد.", "warn");
+          return;
+        }
+        try {
+          await updateDoc(doc(db, "app_reviews", revId), {
+            adminReply: val,
+            adminReplyAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+          replyingReviewId = null;
+          setStatus("تم نشر رد الإدارة على التقييم فوراً", "ok");
+        } catch (err) {
+          console.error(err);
+          setStatus("تعذّر حفظ رد الإدارة.", "err");
+        }
+      });
+    });
+
+    body.querySelectorAll("[data-clear-reply]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const revId = btn.dataset.clearReply;
+        try {
+          await updateDoc(doc(db, "app_reviews", revId), {
+            adminReply: null,
+            adminReplyAt: null,
+            updatedAt: serverTimestamp()
+          });
+          replyingReviewId = null;
+          setStatus("تم مسح رد الإدارة", "ok");
+        } catch (err) {
+          console.error(err);
+          setStatus("تعذّر مسح الرد.", "err");
+        }
+      });
+    });
+
+    body.querySelectorAll("[data-toggle-rev]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const revId = btn.dataset.toggleRev;
+        const currentlyHidden = btn.dataset.hidden === "1";
+        try {
+          await updateDoc(doc(db, "app_reviews", revId), {
+            isHidden: !currentlyHidden,
+            updatedAt: serverTimestamp()
+          });
+          setStatus(currentlyHidden ? "تم إظهار التقييم للجميع" : "تم إخفاء التقييم عن الموقع والتطبيق", "ok");
+        } catch (err) {
+          console.error(err);
+          setStatus("تعذّر تغيير حالة التقييم.", "err");
+        }
+      });
+    });
+
+    body.querySelectorAll("[data-del-rev]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const revId = btn.dataset.delRev;
+        const target = reviews.find((x) => x.id === revId);
+        if (!window.confirm(`هل تريد حذف تقييم «${target?.reviewerName || "المستخدم"}» نهائياً من الموقع والتطبيق؟`)) return;
+        try {
+          await deleteDoc(doc(db, "app_reviews", revId));
+          if (replyingReviewId === revId) replyingReviewId = null;
+          setStatus("تم حذف التقييم نهائياً من الموقع والتطبيق", "ok");
+        } catch (err) {
+          console.error(err);
+          setStatus("تعذّر حذف التقييم — تأكد من صلاحية الأدمن والاتصال.", "err");
+        }
+      });
     });
   }
 
