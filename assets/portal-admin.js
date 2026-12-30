@@ -20,6 +20,7 @@ import {
   sanitizeDocId,
   compressImageFileToBase64
 } from "./portal-core.js";
+import { BUILT_IN_RECITERS } from "./reciters-catalog.js";
 
 const DEFAULT_RAMADAN = {
   bannerEnabled: true,
@@ -122,6 +123,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
     previewKb: 0
   };
   let sheikhSearch = "";
+  let sheikhFilter = "all"; // all | builtin | cloud | custom | nophoto
 
   function resetSheikhDraft() {
     sheikhDraft = {
@@ -139,9 +141,85 @@ export function createAdminPortalController(container, user, setStatus, actions 
     };
   }
 
+  function buildMergedSheikhs() {
+    const cloudByEntryId = new Map();
+    const cloudByKey = new Map();
+    const customCloud = [];
+
+    for (const docItem of sheikhs) {
+      const entryId = docItem.entryId || docItem.docId || docItem.id;
+      if (docItem.isCustom) {
+        customCloud.push(docItem);
+      } else {
+        cloudByEntryId.set(entryId, docItem);
+        if (docItem.sheikhKey && !docItem.isDeleted) {
+          cloudByKey.set(docItem.sheikhKey, docItem);
+        }
+      }
+    }
+
+    const merged = BUILT_IN_RECITERS.map((base) => {
+      const ov = cloudByEntryId.get(base.entryId) || null;
+      const keyOv = cloudByKey.get(base.sheikhKey) || null;
+      const isDeleted = Boolean(ov && ov.isDeleted);
+      const photoCleared = ov ? Boolean(ov.photoCleared) : Boolean(keyOv && keyOv.photoCleared);
+      const cloudPhotoUrl = (ov && ov.photoUrl) || (keyOv && keyOv.photoUrl) || "";
+      const cloudBase64 = (ov && ov.photoBase64) || (keyOv && keyOv.photoBase64) || "";
+      const finalPhotoUrl = photoCleared ? "" : (cloudPhotoUrl || base.photoUrl || "");
+      const finalBase64 = photoCleared ? "" : cloudBase64;
+      return {
+        id: base.entryId,
+        docId: base.docId,
+        entryId: base.entryId,
+        sheikhKey: base.sheikhKey,
+        displayIndex: base.displayIndex,
+        name: (ov && ov.name) || base.name,
+        originalName: base.name,
+        subtitle: (ov && ov.subtitle) || base.subtitle,
+        serverUrl: (ov && ov.serverUrl) || base.serverUrl,
+        photoUrl: finalPhotoUrl,
+        photoBase64: finalBase64,
+        photoCleared,
+        isCustom: false,
+        isCloudModified: Boolean(ov),
+        hasCloudPhoto: Boolean(!photoCleared && (cloudBase64 || cloudPhotoUrl)),
+        isDeleted,
+        isNew: base.isNew
+      };
+    });
+
+    let nextIdx = BUILT_IN_RECITERS.length + 1;
+    for (const c of customCloud) {
+      merged.push({
+        id: c.id,
+        docId: c.docId || c.id,
+        entryId: c.entryId || c.docId || c.id,
+        sheikhKey: c.sheikhKey || c.id,
+        displayIndex: nextIdx++,
+        name: c.name || c.id,
+        originalName: c.name || c.id,
+        subtitle: c.subtitle || "مرتل",
+        serverUrl: c.serverUrl || "",
+        photoUrl: c.photoCleared ? "" : (c.photoUrl || ""),
+        photoBase64: c.photoCleared ? "" : (c.photoBase64 || ""),
+        photoCleared: Boolean(c.photoCleared),
+        isCustom: true,
+        isCloudModified: true,
+        hasCloudPhoto: Boolean(!c.photoCleared && (c.photoBase64 || c.photoUrl)),
+        isDeleted: Boolean(c.isDeleted),
+        isNew: true
+      });
+    }
+
+    return merged;
+  }
+
   function updateBadges() {
     const shBadge = container.querySelector('[data-badge="sheikhs"]');
-    if (shBadge) shBadge.textContent = String(sheikhs.filter((s) => !s.isDeleted).length);
+    if (shBadge) {
+      const mergedVisible = buildMergedSheikhs().filter((s) => !s.isDeleted).length;
+      shBadge.textContent = String(mergedVisible);
+    }
     const auBadge = container.querySelector('[data-badge="audience"]');
     if (auBadge) auBadge.textContent = String(installs.length);
   }
@@ -378,7 +456,9 @@ export function createAdminPortalController(container, user, setStatus, actions 
   }
 
   function renderOverview(body) {
-    const activeSheikhs = sheikhs.filter((s) => !s.isDeleted).length;
+    const allMerged = buildMergedSheikhs();
+    const activeSheikhs = allMerged.filter((s) => !s.isDeleted).length;
+    const cloudEditedCount = sheikhs.length;
     const countries = new Set(installs.map((i) => i.countryCode).filter(Boolean)).size;
     const avgRating = reviews.length
       ? (reviews.reduce((acc, r) => acc + Number(r.rating || 0), 0) / reviews.length).toFixed(1)
@@ -406,9 +486,9 @@ export function createAdminPortalController(container, user, setStatus, actions 
           </div>
           <div class="adm-kpi">
             <div class="adm-kpi-content">
-              <div class="adm-kpi-label">الشيوخ السحابيون</div>
+              <div class="adm-kpi-label">شيوخ التطبيق</div>
               <div class="adm-kpi-val">${activeSheikhs}</div>
-              <div class="adm-kpi-sub">صور وبيانات متزامنة للجميع</div>
+              <div class="adm-kpi-sub">${cloudEditedCount} تعديل / صورة سحابية</div>
             </div>
             <div class="adm-kpi-icon">${ICONS.sheikhs}</div>
           </div>
@@ -514,23 +594,38 @@ export function createAdminPortalController(container, user, setStatus, actions 
       ? ""
       : safeImgSrc(sheikhDraft.photoUrl, sheikhDraft.photoBase64);
 
+    const allMerged = buildMergedSheikhs();
+    const cloudCount = allMerged.filter((s) => s.isCloudModified).length;
+    const customCount = allMerged.filter((s) => s.isCustom).length;
+    const noPhotoCount = allMerged.filter((s) => !s.isDeleted && (s.photoCleared || !safeImgSrc(s.photoUrl, s.photoBase64))).length;
+
     const q = sheikhSearch.trim().toLowerCase();
-    const filtered = sheikhs.filter((s) =>
-      !q ||
-      String(s.name || "").toLowerCase().includes(q) ||
-      String(s.subtitle || "").toLowerCase().includes(q) ||
-      String(s.docId || s.id || "").toLowerCase().includes(q)
-    );
+    const filtered = allMerged.filter((s) => {
+      if (sheikhFilter === "builtin" && s.isCustom) return false;
+      if (sheikhFilter === "cloud" && !s.isCloudModified) return false;
+      if (sheikhFilter === "custom" && !s.isCustom) return false;
+      if (sheikhFilter === "nophoto" && (!s.photoCleared && safeImgSrc(s.photoUrl, s.photoBase64))) return false;
+      if (!q) return true;
+      return (
+        String(s.name || "").toLowerCase().includes(q) ||
+        String(s.originalName || "").toLowerCase().includes(q) ||
+        String(s.subtitle || "").toLowerCase().includes(q) ||
+        String(s.sheikhKey || "").toLowerCase().includes(q) ||
+        String(s.entryId || "").toLowerCase().includes(q)
+      );
+    });
+
+    const isEditingBuiltIn = Boolean(sheikhDraft.editingDocId && !sheikhDraft.isCustom);
 
     body.innerHTML = `
       <div class="adm-sheikh-split">
         <div class="adm-card">
           <div class="adm-card-head">
             <div>
-              <h3>${sheikhDraft.editingDocId ? "تعديل شيخ سحابياً" : "إضافة شيخ / رفع صورة"}</h3>
-              <p>تُضغط الصورة تلقائياً وتظهر فوراً لدى كل مستخدمي التطبيق</p>
+              <h3>${sheikhDraft.editingDocId ? (isEditingBuiltIn ? "تعديل شيخ أساسي ورفع صورته" : "تعديل شيخ مضاف") : "إضافة شيخ جديد"}</h3>
+              <p>${isEditingBuiltIn ? "أي صورة ترفعها تظهر أوتوماتيكياً داخل التطبيق لهذا الشيخ لجميع المستخدمين" : "اختر أي شيخ من القائمة لتعديل صورته، أو أضف شيخاً جديداً"}</p>
             </div>
-            ${sheikhDraft.editingDocId ? `<span class="adm-pill gold">وضع التعديل</span>` : ""}
+            ${sheikhDraft.editingDocId ? `<span class="adm-pill gold">${isEditingBuiltIn ? "مربوط بالتطبيق" : "تعديل مضاف"}</span>` : ""}
           </div>
 
           <div class="adm-upload-zone">
@@ -540,12 +635,12 @@ export function createAdminPortalController(container, user, setStatus, actions 
             <div class="adm-upload-meta">
               <strong>صورة الشيخ / القارئ</strong>
               <p>${sheikhDraft.photoBase64
-                ? `تم تجهيز الصورة (${sheikhDraft.previewKb || Math.round((sheikhDraft.photoBase64.length * 0.75) / 1024)} KB) وجاهزة للنشر`
-                : "يدعم JPG / PNG / WebP — ضغط تلقائي للرفع السريع"}</p>
+                ? `تم تجهيز الصورة (${sheikhDraft.previewKb || Math.round((sheikhDraft.photoBase64.length * 0.75) / 1024)} KB) — اضغط نشر لتظهر في التطبيق`
+                : "يدعم JPG / PNG / WebP — ضغط تلقائي ومزامنة فورية مع التطبيق"}</p>
               <div class="adm-upload-btns">
                 <label class="p-btn sm" style="cursor:pointer;">
                   ${ICONS.upload}
-                  <span>اختيار صورة</span>
+                  <span>رفع صورة من الجهاز</span>
                   <input id="admSheikhFileInput" type="file" accept="image/*" hidden />
                 </label>
                 <button type="button" class="p-btn ghost sm" id="admSheikhClearPhotoBtn">إزالة</button>
@@ -563,67 +658,78 @@ export function createAdminPortalController(container, user, setStatus, actions 
               <input id="admSheikhSub" class="adm-input" placeholder="مرتل / مجود" value="${esc(sheikhDraft.subtitle)}" maxlength="120" />
             </div>
             <div class="adm-field">
-              <label for="admSheikhKey">معرّف الربط (اختياري)</label>
-              <input id="admSheikhKey" class="adm-input" placeholder="للربط بشيخ حالي" value="${esc(sheikhDraft.sheikhKey)}" maxlength="128" />
+              <label for="admSheikhKey">مفتاح الربط في التطبيق</label>
+              <input id="admSheikhKey" class="adm-input" dir="ltr" ${isEditingBuiltIn ? "readonly" : ""} placeholder="تلقائي للشيخ الجديد" value="${esc(sheikhDraft.sheikhKey)}" maxlength="128" />
             </div>
             <div class="adm-field full">
               <label for="admSheikhServer">رابط سيرفر الصوتيات (MP3Quran)</label>
               <input id="admSheikhServer" class="adm-input" type="url" dir="ltr" placeholder="https://server10.mp3quran.net/minsh/" value="${esc(sheikhDraft.serverUrl)}" maxlength="600" />
             </div>
             <div class="adm-field full">
-              <label for="admSheikhPhotoUrl">رابط صورة خارجي HTTPS (اختياري)</label>
+              <label for="admSheikhPhotoUrl">أو رابط صورة HTTPS مباشر (اختياري)</label>
               <input id="admSheikhPhotoUrl" class="adm-input" type="url" dir="ltr" placeholder="https://..." value="${esc(sheikhDraft.photoUrl)}" maxlength="1000" />
             </div>
           </div>
 
           <div class="adm-card-actions">
             <button type="button" class="p-btn gold" style="flex:1;" id="admSheikhSaveBtn">
-              ${sheikhDraft.editingDocId ? "حفظ ونشر التعديل" : "رفع ونشر للجميع"}
+              ${sheikhDraft.editingDocId ? "حفظ ونشر في التطبيق فوراً" : "إضافة ونشر في التطبيق"}
             </button>
-            ${sheikhDraft.editingDocId ? `<button type="button" class="p-btn ghost" id="admSheikhCancelEditBtn">إلغاء</button>` : ""}
+            ${sheikhDraft.editingDocId ? `<button type="button" class="p-btn ghost" id="admSheikhCancelEditBtn">جديد</button>` : ""}
           </div>
         </div>
 
         <div class="adm-card">
           <div class="adm-card-head">
             <div>
-              <h3>مكتبة الشيوخ السحابية (${sheikhs.length})</h3>
-              <p>متزامنة لحظياً مع تطبيق دار الأرقم</p>
+              <h3>جميع شيوخ التطبيق (${allMerged.filter((s) => !s.isDeleted).length})</h3>
+              <p>الأساسيون (${BUILT_IN_RECITERS.length}) + المضافون (${customCount}) — اضغط أي شيخ لرفع صورته مباشرة</p>
             </div>
             <div class="adm-search-wrap">
               ${ICONS.search}
-              <input id="admSheikhSearchInput" class="adm-input" placeholder="بحث بالاسم أو المعرّف..." value="${esc(sheikhSearch)}" />
+              <input id="admSheikhSearchInput" class="adm-input" placeholder="ابحث عن أي شيخ..." value="${esc(sheikhSearch)}" />
             </div>
+          </div>
+
+          <div class="adm-chips" style="margin-bottom:16px;">
+            <button type="button" class="adm-chip${sheikhFilter === "all" ? " active" : ""}" style="${sheikhFilter === "all" ? "background:var(--p-gold-soft);border-color:var(--p-gold-light);" : ""}" data-sfilter="all">الكل (${allMerged.length})</button>
+            <button type="button" class="adm-chip${sheikhFilter === "builtin" ? " active" : ""}" style="${sheikhFilter === "builtin" ? "background:var(--p-gold-soft);border-color:var(--p-gold-light);" : ""}" data-sfilter="builtin">الأساسيون (${BUILT_IN_RECITERS.length})</button>
+            <button type="button" class="adm-chip${sheikhFilter === "cloud" ? " active" : ""}" style="${sheikhFilter === "cloud" ? "background:var(--p-gold-soft);border-color:var(--p-gold-light);" : ""}" data-sfilter="cloud">معدّلون سحابياً (${cloudCount})</button>
+            <button type="button" class="adm-chip${sheikhFilter === "nophoto" ? " active" : ""}" style="${sheikhFilter === "nophoto" ? "background:var(--p-gold-soft);border-color:var(--p-gold-light);" : ""}" data-sfilter="nophoto">بلا صورة (${noPhotoCount})</button>
+            <button type="button" class="adm-chip${sheikhFilter === "custom" ? " active" : ""}" style="${sheikhFilter === "custom" ? "background:var(--p-gold-soft);border-color:var(--p-gold-light);" : ""}" data-sfilter="custom">مضافون (${customCount})</button>
           </div>
 
           ${filtered.length ? `
             <div class="adm-sheikh-grid">
               ${filtered.map((s) => {
                 const img = s.photoCleared ? "" : safeImgSrc(s.photoUrl, s.photoBase64);
-                const id = s.docId || s.id;
-                const badgeClass = s.isDeleted ? "danger" : (s.isCustom ? "gold" : "ok");
-                const badgeText = s.isDeleted ? "محذوف" : (s.isCustom ? "مضاف" : "معدّل");
+                const badgeClass = s.isDeleted ? "danger" : (s.isCustom ? "gold" : (s.hasCloudPhoto ? "ok" : "muted"));
+                const badgeText = s.isDeleted ? "مخفي" : (s.isCustom ? "مضاف" : (s.hasCloudPhoto ? "صورة سحابية" : `#${s.displayIndex}`));
                 return `
-                  <article class="adm-sheikh-card" style="${s.isDeleted ? "opacity:0.6;" : ""}">
+                  <article class="adm-sheikh-card" style="${s.isDeleted ? "opacity:0.55;" : ""}">
                     <div class="adm-sheikh-card-head">
                       ${img
                         ? `<img src="${esc(img)}" alt="${esc(s.name)}" class="adm-sheikh-avatar" loading="lazy" />`
                         : `<div class="adm-sheikh-avatar">${esc((s.name || "ش").slice(0, 1))}</div>`}
                       <div class="adm-sheikh-info">
-                        <strong title="${esc(s.name)}">${esc(s.name || id)}</strong>
+                        <strong title="${esc(s.name)}">${esc(s.name)}</strong>
                         <span>${esc(s.subtitle || "مرتل")}</span>
                       </div>
                       <span class="adm-pill ${badgeClass}">${badgeText}</span>
                     </div>
                     <div class="adm-sheikh-actions">
-                      <button type="button" class="p-btn sm" data-edit-sheikh="${esc(id)}">تعديل</button>
-                      <button type="button" class="p-btn danger sm" data-del-sheikh="${esc(id)}">حذف</button>
+                      <button type="button" class="p-btn sm" data-edit-sheikh="${esc(s.entryId)}">صورة / تعديل</button>
+                      ${s.isCustom
+                        ? `<button type="button" class="p-btn danger sm" data-del-sheikh="${esc(s.docId)}">حذف نهائي</button>`
+                        : (s.isDeleted
+                          ? `<button type="button" class="p-btn sm" data-restore-sheikh="${esc(s.entryId)}">استعادة</button>`
+                          : `<button type="button" class="p-btn danger sm" data-hide-sheikh="${esc(s.entryId)}">إخفاء</button>`)}
                     </div>
                   </article>
                 `;
               }).join("")}
             </div>
-          ` : `<div class="adm-empty">لا توجد سجلات شيوخ مطابقة حالياً — استخدم نموذج الإضافة لرفع أول صورة سحابياً.</div>`}
+          ` : `<div class="adm-empty">لا يوجد شيوخ مطابقون للبحث أو التصفية الحالية.</div>`}
         </div>
       </div>
     `;
@@ -636,17 +742,24 @@ export function createAdminPortalController(container, user, setStatus, actions 
       sheikhDraft.photoUrl = body.querySelector("#admSheikhPhotoUrl").value;
     };
 
+    body.querySelectorAll("[data-sfilter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sheikhFilter = btn.dataset.sfilter;
+        renderSheikhs(body);
+      });
+    });
+
     body.querySelector("#admSheikhFileInput").addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       captureDraftInputs();
       try {
-        setStatus("جارٍ ضغط وتجهيز الصورة...", "warn");
+        setStatus("جارٍ ضغط وتجهيز الصورة للرفع السحابي...", "warn");
         const compressed = await compressImageFileToBase64(file);
         sheikhDraft.photoBase64 = compressed.base64;
         sheikhDraft.previewKb = compressed.kb;
         sheikhDraft.photoCleared = false;
-        setStatus(`تم تجهيز الصورة (${compressed.kb} KB) — اضغط زر الرفع للنشر.`, "ok");
+        setStatus(`تم تجهيز الصورة (${compressed.kb} KB) — اضغط زر الحفظ لتظهر أوتوماتيكياً في التطبيق.`, "ok");
         renderSheikhs(body);
       } catch (err) {
         setStatus(err.message || "تعذرت معالجة الصورة", "err");
@@ -678,14 +791,17 @@ export function createAdminPortalController(container, user, setStatus, actions 
         return;
       }
 
-      const rawId = sheikhDraft.editingDocId
-        || (sheikhDraft.sheikhKey.trim() ? sheikhDraft.sheikhKey.trim() : ("custom_" + Date.now()));
-      const docId = sanitizeDocId(rawId);
-      const isCustom = sheikhDraft.editingDocId ? Boolean(sheikhDraft.isCustom) : !sheikhDraft.sheikhKey.trim();
+      const isCustom = !sheikhDraft.editingDocId ? true : Boolean(sheikhDraft.isCustom);
+      const entryId = isCustom
+        ? (sheikhDraft.entryId || ("custom_" + Date.now()))
+        : sheikhDraft.entryId;
+      const docId = sanitizeDocId(sheikhDraft.editingDocId || entryId);
+      const sheikhKey = (sheikhDraft.sheikhKey.trim() || docId).slice(0, 128);
+
       const payload = {
         docId,
-        entryId: (sheikhDraft.entryId || docId).slice(0, 128),
-        sheikhKey: (sheikhDraft.sheikhKey.trim() || docId).slice(0, 128),
+        entryId: entryId.slice(0, 128),
+        sheikhKey,
         isCustom,
         name: name.slice(0, 150),
         subtitle: (sheikhDraft.subtitle.trim() || "مرتل").slice(0, 120),
@@ -702,7 +818,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
       try {
         await setDoc(doc(db, "sheikh_cloud_entries", docId), payload);
         resetSheikhDraft();
-        setStatus("تم نشر بيانات وصورة الشيخ لجميع المستخدمين بنجاح", "ok");
+        setStatus(`تم نشر «${name}» — ستظهر الصورة والبيانات أوتوماتيكياً داخل التطبيق الآن`, "ok");
         renderSheikhs(body);
       } catch (err) {
         console.error(err);
@@ -724,13 +840,13 @@ export function createAdminPortalController(container, user, setStatus, actions 
 
     body.querySelectorAll("[data-edit-sheikh]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const id = btn.dataset.editSheikh;
-        const target = sheikhs.find((s) => (s.docId || s.id) === id);
+        const entryId = btn.dataset.editSheikh;
+        const target = allMerged.find((s) => s.entryId === entryId);
         if (!target) return;
         sheikhDraft = {
-          editingDocId: target.docId || target.id,
-          entryId: target.entryId || target.docId || target.id,
-          sheikhKey: target.sheikhKey || "",
+          editingDocId: target.docId,
+          entryId: target.entryId,
+          sheikhKey: target.sheikhKey,
           isCustom: Boolean(target.isCustom),
           name: target.name || "",
           subtitle: target.subtitle || "مرتل",
@@ -741,17 +857,63 @@ export function createAdminPortalController(container, user, setStatus, actions 
           previewKb: target.photoBase64 ? Math.round((target.photoBase64.length * 0.75) / 1024) : 0
         };
         renderSheikhs(body);
-        body.scrollTop = 0;
+        const ws = container.querySelector("#admWorkspace");
+        if (ws) ws.scrollTop = 0;
+      });
+    });
+
+    body.querySelectorAll("[data-hide-sheikh]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const entryId = btn.dataset.hideSheikh;
+        const target = allMerged.find((s) => s.entryId === entryId);
+        if (!target) return;
+        if (!window.confirm(`هل تريد إخفاء «${target.name}» من التطبيق؟`)) return;
+        const docId = sanitizeDocId(target.docId);
+        try {
+          await setDoc(doc(db, "sheikh_cloud_entries", docId), {
+            docId,
+            entryId: target.entryId.slice(0, 128),
+            sheikhKey: target.sheikhKey.slice(0, 128),
+            isCustom: false,
+            name: (target.name || "").slice(0, 150),
+            subtitle: (target.subtitle || "مرتل").slice(0, 120),
+            serverUrl: (target.serverUrl || "").slice(0, 600),
+            photoUrl: "",
+            photoBase64: "",
+            photoCleared: true,
+            isDeleted: true,
+            updatedAt: serverTimestamp()
+          });
+          setStatus(`تم إخفاء «${target.name}» من التطبيق أوتوماتيكياً`, "ok");
+        } catch (err) {
+          console.error(err);
+          setStatus("تعذّر إخفاء الشيخ سحابياً.", "err");
+        }
+      });
+    });
+
+    body.querySelectorAll("[data-restore-sheikh]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const entryId = btn.dataset.restoreSheikh;
+        const target = allMerged.find((s) => s.entryId === entryId);
+        if (!target) return;
+        try {
+          await deleteDoc(doc(db, "sheikh_cloud_entries", sanitizeDocId(target.docId)));
+          setStatus(`تمت استعادة «${target.originalName}» داخل التطبيق`, "ok");
+        } catch (err) {
+          console.error(err);
+          setStatus("تعذّرت استعادة الشيخ.", "err");
+        }
       });
     });
 
     body.querySelectorAll("[data-del-sheikh]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const id = btn.dataset.delSheikh;
-        if (!window.confirm("هل تريد حذف هذا السجل السحابي نهائياً؟")) return;
+        if (!window.confirm("هل تريد حذف هذا الشيخ المضاف نهائياً من التطبيق؟")) return;
         try {
           await deleteDoc(doc(db, "sheikh_cloud_entries", id));
-          setStatus("تم حذف سجل الشيخ من السحابة", "ok");
+          setStatus("تم حذف الشيخ من السحابة والتطبيق", "ok");
         } catch (err) {
           console.error(err);
           setStatus("تعذّر حذف الشيخ سحابياً.", "err");
@@ -784,8 +946,8 @@ export function createAdminPortalController(container, user, setStatus, actions 
 
           <div class="adm-switch-row" style="margin-bottom:20px;">
             <div>
-              <strong>إظهار شريط العد التنازلي في الرئيسية</strong>
-              <span>التبديل يحفظ وينشر التغيير سحابياً لجميع المستخدمين فوراً</span>
+              <strong>تفعيل وإظهار إمساكية رمضان 2027 (التطبيق والموقع)</strong>
+              <span>عند إيقافه تُغلق الإمساكية ويختفي شريطها في التطبيق والموقع أوتوماتيكياً فوراً</span>
             </div>
             <label class="adm-toggle" aria-label="إظهار أو إخفاء شريط رمضان">
               <input type="checkbox" id="admWebRamBanner" ${visible ? "checked" : ""} />
