@@ -7645,6 +7645,7 @@
       function readField(fields, key) {
         const f = fields && fields[key];
         if (!f) return null;
+        if ("booleanValue" in f) return Boolean(f.booleanValue);
         if ("stringValue" in f) return f.stringValue;
         if ("integerValue" in f) return Number(f.integerValue);
         if ("doubleValue" in f) return Number(f.doubleValue);
@@ -7735,6 +7736,13 @@
               ? '<p class="review-comment">' + safeComment + "</p>"
               : '<p class="review-comment" style="color:var(--text-muted);font-style:italic;">تقييم بالنجوم بدون تعليق نصي.</p>';
 
+            const safeReply = escapeHtml(r.adminReply || "");
+            const replyHtml = safeReply
+              ? '<div style="margin-top:0.7rem;padding:0.65rem 0.85rem;border-radius:12px;background:rgba(212,175,55,0.10);border:1px solid rgba(212,175,55,0.28);font-size:0.84rem;color:#efe6c8;">' +
+                '<strong style="display:block;color:var(--gold-light);font-size:0.76rem;margin-bottom:0.2rem;">رد إدارة دار الأرقم:</strong>' +
+                '<span>' + safeReply + "</span></div>"
+              : "";
+
             return (
               '<article class="review-card">' +
               '<div class="review-head">' +
@@ -7748,6 +7756,7 @@
               starsString(r.rating) +
               "</div></div>" +
               bodyHtml +
+              replyHtml +
               '<div class="review-foot">' +
               "<span>" + safeDate + "</span>" +
               '<span class="review-ver-chip">v' + safeVer + "</span>" +
@@ -7785,6 +7794,7 @@
           const parsed = docs
             .map((doc) => {
               const f = doc.fields || {};
+              if (readField(f, "isHidden") === true) return null;
               const rating = Number(readField(f, "rating") || 0);
               if (!rating || rating < 1) return null;
               return {
@@ -7792,6 +7802,7 @@
                 photoUrl: readField(f, "reviewerPhotoUrl") || "",
                 rating: Math.max(1, Math.min(5, rating)),
                 comment: readField(f, "comment") || "",
+                adminReply: readField(f, "adminReply") || "",
                 appVersion: readField(f, "appVersion") || "2.0.0",
                 updatedAt: readField(f, "updatedAt") || doc.updateTime || ""
               };
@@ -7825,6 +7836,7 @@
         refreshBtn.addEventListener("click", () => loadReviews(true));
       }
 
+      window.__refreshPublicReviews = () => loadReviews(false);
       loadReviews(false);
       setInterval(() => {
         if (!document.hidden) loadReviews(false);
