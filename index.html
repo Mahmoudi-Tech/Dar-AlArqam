@@ -4057,7 +4057,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="assets/portal.css" />
+  <link rel="stylesheet" href="assets/portal.css?v=2" />
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -4083,18 +4083,17 @@
         <li><a href="#gallery">الواجهات</a></li>
         <li><a href="#updates">التحديثات</a></li>
         <li><a href="#reviews">التقييمات</a></li>
-        <li><a href="#portal">بوابة الحساب</a></li>
         <li><a href="#donate">التبرع</a></li>
         <li><a href="#support">الدعم</a></li>
       </ul>
 
       <div class="nav-actions">
-        <button type="button" class="nav-portal-btn" id="portalNavBtn" aria-label="تسجيل الدخول وبوابة الحساب">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-            <circle cx="12" cy="7" r="4"/>
+        <button type="button" class="nav-portal-icon-btn" id="portalNavBtn" aria-label="تسجيل الدخول" title="تسجيل الدخول">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+            <polyline points="10 17 15 12 10 7"/>
+            <line x1="15" y1="12" x2="3" y2="12"/>
           </svg>
-          <span class="nav-portal-text">تسجيل الدخول</span>
         </button>
         <a href="#download" class="btn btn-gold btn-sm nav-download-btn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -4884,18 +4883,6 @@
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- Account & Admin Cloud Portal (Google Sign-In) -->
-  <section class="block" id="portal">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-kicker">✦ بوابة دار الأرقم السحابية</span>
-        <h2 class="section-title">حسابي الشخصي ولوحة تحكم الإدارة</h2>
-        <p class="section-subtitle">ادخل بحساب Google لعرض بياناتك المتزامنة من التطبيق، أو فتح لوحة التحكم الكاملة لحساب الأدمن المعتمد.</p>
-      </div>
-      <div id="portalRoot"></div>
     </div>
   </section>
 
@@ -7842,6 +7829,10 @@
       }, 20000);
     })();
   </script>
-  <script type="module" src="assets/portal.js"></script>
+  <!-- Dedicated Floating Portal Window (Login / Personal Account / Executive Admin Console) -->
+  <div id="portalOverlay" class="portal-overlay" role="dialog" aria-modal="true" aria-label="نافذة الحساب ولوحة التحكم" aria-hidden="true">
+    <div id="portalRoot" class="portal-root"></div>
+  </div>
+  <script type="module" src="assets/portal.js?v=2"></script>
 </body>
 </html>
