@@ -3051,16 +3051,148 @@
       gap: 0.55rem;
     }
 
+    .ramadan-select-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
     .ramadan-select {
-      background: rgba(5, 22, 17, 0.85);
+      background: rgba(5, 22, 17, 0.90);
       color: var(--text-main);
       border: 1px solid var(--border-strong);
       border-radius: 12px;
-      padding: 0.55rem 0.9rem;
+      padding: 0.52rem 0.85rem;
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
+      min-width: 148px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ramadan-select:hover,
+    .ramadan-select:focus {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 0 2px rgba(243, 217, 130, 0.18);
+      outline: none;
+    }
+
+    /* Active Governorate / Country Live Location Summary Bar */
+    .ramadan-location-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.95rem;
+      padding: 0.82rem 1rem;
+      border-radius: 16px;
+      background: linear-gradient(90deg, rgba(13, 78, 70, 0.72), rgba(7, 34, 27, 0.86));
+      border: 1px solid rgba(243, 217, 130, 0.42);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .ramadan-location-bar.is-updated {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 0 3px rgba(243, 217, 130, 0.20), 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .ramadan-loc-identity {
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+      min-width: 210px;
+    }
+
+    .ramadan-loc-title {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .ramadan-loc-tz {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.20);
+      border: 1px solid rgba(243, 217, 130, 0.48);
+      color: var(--gold-light);
+      font-size: 0.74rem;
+      font-weight: 800;
+      direction: ltr;
+    }
+
+    .ramadan-loc-meta {
+      font-size: 0.78rem;
+      color: #c5ded6;
+    }
+
+    .ramadan-loc-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .ramadan-loc-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 78px;
+      padding: 0.34rem 0.65rem;
+      border-radius: 11px;
+      background: rgba(4, 17, 13, 0.55);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+    }
+
+    .ramadan-loc-chip span {
+      font-size: 0.68rem;
+      color: #a9c7be;
+      font-weight: 600;
+    }
+
+    .ramadan-loc-chip strong {
+      font-size: 0.84rem;
+      color: var(--gold-light);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .ramadan-loc-status {
+      width: 100%;
+      font-size: 0.78rem;
+      color: #7ee7b3;
+      font-weight: 700;
+      display: none;
+    }
+
+    .ramadan-loc-status.show {
+      display: block;
+    }
+
+    .ramadan-loc-status.is-error {
+      color: #fca5a5;
+    }
+
+    @media (max-width: 640px) {
+      .ramadan-select-group {
+        width: 100%;
+      }
+      .ramadan-select {
+        flex: 1 1 calc(50% - 0.3rem);
+        min-width: 0;
+      }
+      .ramadan-loc-chip {
+        flex: 1 1 calc(25% - 0.4rem);
+        min-width: 68px;
+      }
     }
 
     /* Live Ticking Digital Countdown */
@@ -4134,9 +4266,9 @@
   <section class="block" id="ramadan2027">
     <div class="container">
       <div class="section-head">
-        <span class="section-kicker">✦ جديد الإصدار v1.9.0 • حساب فلكي مباشر</span>
+        <span class="section-kicker">✦ جديد الإصدار v2.0.0 • حساب فلكي مباشر</span>
         <h2 class="section-title">إمساكية رمضان 2027 والأعياد الإسلامية</h2>
-        <p class="section-subtitle">إمساكية تفاعلية كاملة لشهر رمضان 1448 هـ / 2027 م مع خط ذهبي مضيء يحدد اليوم الحالي تلقائياً، وعداد تنازلي مباشر لرمضان وعيد الفطر وعيد الأضحى المبارك.</p>
+        <p class="section-subtitle">إمساكية تفاعلية كاملة لشهر رمضان 1448 هـ / 2027 م تدعم جميع محافظات مصر والدول العربية والعالمية، مع خط ذهبي مضيء لليوم الحالي وعداد تنازلي مباشر لرمضان وعيد الفطر وعيد الأضحى المبارك.</p>
       </div>
 
       <div class="ramadan-hub reveal">
@@ -4164,22 +4296,10 @@
           </div>
 
           <div class="ramadan-toolbar">
-            <select id="ramCitySelect" class="ramadan-select" aria-label="اختر المدينة">
-              <option value="cairo">القاهرة — مصر</option>
-              <option value="alex">الإسكندرية — مصر</option>
-              <option value="makkah">مكة المكرمة</option>
-              <option value="madinah">المدينة المنورة</option>
-              <option value="riyadh">الرياض</option>
-              <option value="jeddah">جدة</option>
-              <option value="dubai">دبي</option>
-              <option value="kuwait">الكويت</option>
-              <option value="doha">الدوحة</option>
-              <option value="amman">عمّان</option>
-              <option value="jerusalem">القدس الشريف</option>
-              <option value="casablanca">الدار البيضاء</option>
-              <option value="istanbul">إسطنبول</option>
-              <option value="london">لندن</option>
-            </select>
+            <div class="ramadan-select-group">
+              <select id="ramCountrySelect" class="ramadan-select" aria-label="اختر الدولة"></select>
+              <select id="ramCitySelect" class="ramadan-select" aria-label="اختر المحافظة أو المدينة"></select>
+            </div>
             <button type="button" class="btn btn-outline btn-sm" id="ramGpsBtn">موقعي</button>
             <button type="button" class="btn btn-outline btn-sm" id="ramShareBtn">مشاركة</button>
             <button type="button" class="btn btn-gold btn-sm" id="ramPrintBtn">طباعة</button>
@@ -4303,6 +4423,24 @@
               <input type="text" id="admAnnouncement" />
             </div>
           </div>
+        </div>
+
+        <!-- Live Selected Governorate / Country & Timezone Summary -->
+        <div class="ramadan-location-bar" id="ramActiveLocationBar">
+          <div class="ramadan-loc-identity">
+            <div class="ramadan-loc-title">
+              <span id="ramLocName">🇪🇬 القاهرة — مصر</span>
+              <span class="ramadan-loc-tz" id="ramLocTz">UTC+2</span>
+            </div>
+            <div class="ramadan-loc-meta" id="ramLocMethod">طريقة الحساب: الهيئة المصرية العامة للمساحة</div>
+          </div>
+          <div class="ramadan-loc-summary" id="ramLocSummary">
+            <div class="ramadan-loc-chip"><span>الإمساك</span><strong id="ramLocImsak">--:--</strong></div>
+            <div class="ramadan-loc-chip"><span>الفجر</span><strong id="ramLocFajr">--:--</strong></div>
+            <div class="ramadan-loc-chip"><span>الإفطار</span><strong id="ramLocMaghrib">--:--</strong></div>
+            <div class="ramadan-loc-chip"><span>الصيام</span><strong id="ramLocFasting">--</strong></div>
+          </div>
+          <div class="ramadan-loc-status" id="ramLocStatus"></div>
         </div>
 
         <!-- Full 29/30-Day Imsakiya Table -->
@@ -6392,6 +6530,7 @@
   <script>
     (function () {
       const STORAGE_KEY = "dar_alarqam_ramadan_2027_cfg";
+      const LOC_STORAGE_KEY = "dar_alarqam_ramadan_2027_loc";
       const DEFAULTS = {
         ramadanStart: "2027-02-08",
         eidFitr: "2027-03-09",
@@ -6402,31 +6541,443 @@
         simDay: 0,
         announcement: "كل عام وأنتم بخير • تقبل الله منا ومنكم صالح الأعمال"
       };
-      const CITIES = {
-        cairo:      { name: "القاهرة — مصر", lat: 30.0444, lng: 31.2357, tz: 2, fajr: 19.5, isha: 17.5 },
-        alex:       { name: "الإسكندرية — مصر", lat: 31.2001, lng: 29.9187, tz: 2, fajr: 19.5, isha: 17.5 },
-        makkah:     { name: "مكة المكرمة", lat: 21.4225, lng: 39.8262, tz: 3, fajr: 18.5, ishaInterval: 90 },
-        madinah:    { name: "المدينة المنورة", lat: 24.4672, lng: 39.6112, tz: 3, fajr: 18.5, ishaInterval: 90 },
-        riyadh:     { name: "الرياض", lat: 24.7136, lng: 46.6753, tz: 3, fajr: 18.5, ishaInterval: 90 },
-        jeddah:     { name: "جدة", lat: 21.4858, lng: 39.1925, tz: 3, fajr: 18.5, ishaInterval: 90 },
-        dubai:      { name: "دبي", lat: 25.2048, lng: 55.2708, tz: 4, fajr: 18.2, isha: 18.2 },
-        kuwait:     { name: "الكويت", lat: 29.3759, lng: 47.9774, tz: 3, fajr: 18.0, ishaInterval: 90 },
-        doha:       { name: "الدوحة", lat: 25.2854, lng: 51.5310, tz: 3, fajr: 18.0, ishaInterval: 90 },
-        amman:      { name: "عمّان", lat: 31.9454, lng: 35.9284, tz: 3, fajr: 18.0, isha: 17.0 },
-        jerusalem:  { name: "القدس الشريف", lat: 31.7683, lng: 35.2137, tz: 2, fajr: 18.0, isha: 17.0 },
-        casablanca: { name: "الدار البيضاء", lat: 33.5731, lng: -7.5898, tz: 1, fajr: 19.0, isha: 17.0 },
-        istanbul:   { name: "إسطنبول", lat: 41.0082, lng: 28.9784, tz: 3, fajr: 18.0, isha: 17.0 },
-        london:     { name: "لندن", lat: 51.5074, lng: -0.1278, tz: 0, fajr: 18.0, isha: 17.0 }
+
+      // Complete directory: all 27 Egyptian governorates + major Arab, Islamic & world cities
+      // Timezones reflect standard local time during Ramadan 2027 (Feb–Mar 2027)
+      const COUNTRIES = {
+        eg: {
+          name: "مصر", flag: "🇪🇬", tz: 2, fajr: 19.5, isha: 17.5,
+          method: "الهيئة المصرية العامة للمساحة",
+          cities: {
+            cairo:      { name: "القاهرة", lat: 30.0444, lng: 31.2357 },
+            giza:       { name: "الجيزة", lat: 30.0131, lng: 31.2089 },
+            qalyubia:   { name: "القليوبية (بنها)", lat: 30.4660, lng: 31.1848 },
+            alex:       { name: "الإسكندرية", lat: 31.2001, lng: 29.9187 },
+            beheira:    { name: "البحيرة (دمنهور)", lat: 31.0409, lng: 30.4700 },
+            matrouh:    { name: "مطروح (مرسى مطروح)", lat: 31.3543, lng: 27.2373 },
+            damietta:   { name: "دمياط", lat: 31.4175, lng: 31.8144 },
+            dakahlia:   { name: "الدقهلية (المنصورة)", lat: 31.0409, lng: 31.3785 },
+            kafrsheikh: { name: "كفر الشيخ", lat: 31.1107, lng: 30.9388 },
+            gharbia:    { name: "الغربية (طنطا)", lat: 30.7865, lng: 31.0004 },
+            monufia:    { name: "المنوفية (شبين الكوم)", lat: 30.5586, lng: 31.0080 },
+            sharqia:    { name: "الشرقية (الزقازيق)", lat: 30.5877, lng: 31.5020 },
+            portsaid:   { name: "بورسعيد", lat: 31.2653, lng: 32.3019 },
+            ismailia:   { name: "الإسماعيلية", lat: 30.5965, lng: 32.2715 },
+            suez:       { name: "السويس", lat: 29.9668, lng: 32.5498 },
+            northsinai: { name: "شمال سيناء (العريش)", lat: 31.1321, lng: 33.8033 },
+            southsinai: { name: "جنوب سيناء (شرم الشيخ)", lat: 27.9158, lng: 34.3299 },
+            fayoum:     { name: "الفيوم", lat: 29.3084, lng: 30.8428 },
+            benisuef:   { name: "بني سويف", lat: 29.0661, lng: 31.0994 },
+            minya:      { name: "المنيا", lat: 28.0871, lng: 30.7618 },
+            asyut:      { name: "أسيوط", lat: 27.1809, lng: 31.1837 },
+            sohag:      { name: "سوهاج", lat: 26.5569, lng: 31.6948 },
+            qena:       { name: "قنا", lat: 26.1551, lng: 32.7160 },
+            luxor:      { name: "الأقصر", lat: 25.6872, lng: 32.6396 },
+            aswan:      { name: "أسوان", lat: 24.0889, lng: 32.8998 },
+            redsea:     { name: "البحر الأحمر (الغردقة)", lat: 27.2579, lng: 33.8116 },
+            newvalley:  { name: "الوادي الجديد (الخارجة)", lat: 25.4390, lng: 30.5586 }
+          }
+        },
+        sa: {
+          name: "السعودية", flag: "🇸🇦", tz: 3, fajr: 18.5, ishaInterval: 90,
+          method: "تقويم أم القرى",
+          cities: {
+            makkah:  { name: "مكة المكرمة", lat: 21.4225, lng: 39.8262 },
+            madinah: { name: "المدينة المنورة", lat: 24.4672, lng: 39.6112 },
+            riyadh:  { name: "الرياض", lat: 24.7136, lng: 46.6753 },
+            jeddah:  { name: "جدة", lat: 21.4858, lng: 39.1925 },
+            dammam:  { name: "الدمام", lat: 26.4207, lng: 50.0888 },
+            khobar:  { name: "الخبر", lat: 26.2172, lng: 50.1971 },
+            taif:    { name: "الطائف", lat: 21.2703, lng: 40.4158 },
+            abha:    { name: "أبها", lat: 18.2164, lng: 42.5053 },
+            tabuk:   { name: "تبوك", lat: 28.3838, lng: 36.5550 },
+            qassim:  { name: "القصيم (بريدة)", lat: 26.3260, lng: 43.9750 },
+            hail:    { name: "حائل", lat: 27.5114, lng: 41.7208 },
+            jazan:   { name: "جازان", lat: 16.8892, lng: 42.5511 },
+            najran:  { name: "نجران", lat: 17.5656, lng: 44.2289 }
+          }
+        },
+        ae: {
+          name: "الإمارات", flag: "🇦🇪", tz: 4, fajr: 18.2, isha: 18.2,
+          method: "الهيئة العامة للشؤون الإسلامية",
+          cities: {
+            dubai:    { name: "دبي", lat: 25.2048, lng: 55.2708 },
+            abudhabi: { name: "أبوظبي", lat: 24.4539, lng: 54.3773 },
+            sharjah:  { name: "الشارقة", lat: 25.3463, lng: 55.4209 },
+            ajman:    { name: "عجمان", lat: 25.4052, lng: 55.5136 },
+            rak:      { name: "رأس الخيمة", lat: 25.7895, lng: 55.9432 },
+            fujairah: { name: "الفجيرة", lat: 25.1288, lng: 56.3265 },
+            uaq:      { name: "أم القيوين", lat: 25.5647, lng: 55.5552 }
+          }
+        },
+        kw: {
+          name: "الكويت", flag: "🇰🇼", tz: 3, fajr: 18.0, ishaInterval: 90,
+          method: "تقويم أم القرى / الكويت",
+          cities: {
+            kuwait:  { name: "مدينة الكويت", lat: 29.3759, lng: 47.9774 },
+            hawalli: { name: "حولي", lat: 29.3328, lng: 48.0286 },
+            jahra:   { name: "الجهراء", lat: 29.3375, lng: 47.6581 },
+            ahmadi:  { name: "الأحمدي", lat: 29.0769, lng: 48.0839 }
+          }
+        },
+        qa: {
+          name: "قطر", flag: "🇶🇦", tz: 3, fajr: 18.0, ishaInterval: 90,
+          method: "التقويم القطري (أم القرى)",
+          cities: {
+            doha:   { name: "الدوحة", lat: 25.2854, lng: 51.5310 },
+            wakrah: { name: "الوكرة", lat: 25.1715, lng: 51.6034 },
+            khor:   { name: "الخور", lat: 25.6804, lng: 51.4969 }
+          }
+        },
+        bh: {
+          name: "البحرين", flag: "🇧🇭", tz: 3, fajr: 18.0, ishaInterval: 90,
+          method: "التقويم البحريني",
+          cities: {
+            manama:   { name: "المنامة", lat: 26.2285, lng: 50.5860 },
+            muharraq: { name: "المحرق", lat: 26.2572, lng: 50.6119 },
+            riffa:    { name: "الرفاع", lat: 26.1300, lng: 50.5550 }
+          }
+        },
+        om: {
+          name: "عُمان", flag: "🇴🇲", tz: 4, fajr: 18.0, ishaInterval: 90,
+          method: "وزارة الأوقاف العُمانية",
+          cities: {
+            muscat:  { name: "مسقط", lat: 23.5880, lng: 58.3829 },
+            salalah: { name: "صلالة", lat: 17.0151, lng: 54.0924 },
+            sohar:   { name: "صحار", lat: 24.3643, lng: 56.7468 },
+            nizwa:   { name: "نزوى", lat: 22.9333, lng: 57.5333 }
+          }
+        },
+        jo: {
+          name: "الأردن", flag: "🇯🇴", tz: 3, fajr: 18.0, isha: 18.0,
+          method: "وزارة الأوقاف الأردنية",
+          cities: {
+            amman: { name: "عمّان", lat: 31.9454, lng: 35.9284 },
+            irbid: { name: "إربد", lat: 32.5568, lng: 35.8469 },
+            zarqa: { name: "الزرقاء", lat: 32.0728, lng: 36.0880 },
+            aqaba: { name: "العقبة", lat: 29.5321, lng: 35.0063 }
+          }
+        },
+        ps: {
+          name: "فلسطين", flag: "🇵🇸", tz: 2, fajr: 18.0, isha: 17.0,
+          method: "التقويم الفلسطيني (رابطة العالم الإسلامي)",
+          cities: {
+            jerusalem: { name: "القدس الشريف", lat: 31.7683, lng: 35.2137 },
+            gaza:      { name: "غزة", lat: 31.5017, lng: 34.4668 },
+            ramallah:  { name: "رام الله", lat: 31.9038, lng: 35.2034 },
+            hebron:    { name: "الخليل", lat: 31.5326, lng: 35.0998 },
+            nablus:    { name: "نابلس", lat: 32.2211, lng: 35.2544 }
+          }
+        },
+        lb: {
+          name: "لبنان", flag: "🇱🇧", tz: 2, fajr: 18.0, isha: 17.0,
+          method: "رابطة العالم الإسلامي",
+          cities: {
+            beirut:  { name: "بيروت", lat: 33.8938, lng: 35.5018 },
+            tripoli: { name: "طرابلس", lat: 34.4367, lng: 35.8497 },
+            sidon:   { name: "صيدا", lat: 33.5606, lng: 35.3758 }
+          }
+        },
+        sy: {
+          name: "سوريا", flag: "🇸🇾", tz: 3, fajr: 18.0, isha: 17.0,
+          method: "رابطة العالم الإسلامي",
+          cities: {
+            damascus: { name: "دمشق", lat: 33.5138, lng: 36.2765 },
+            aleppo:   { name: "حلب", lat: 36.2021, lng: 37.1343 },
+            homs:     { name: "حمص", lat: 34.7324, lng: 36.7137 },
+            latakia:  { name: "اللاذقية", lat: 35.5317, lng: 35.7918 }
+          }
+        },
+        iq: {
+          name: "العراق", flag: "🇮🇶", tz: 3, fajr: 18.0, isha: 17.0,
+          method: "الوقف السني / رابطة العالم الإسلامي",
+          cities: {
+            baghdad: { name: "بغداد", lat: 33.3152, lng: 44.3661 },
+            basra:   { name: "البصرة", lat: 30.5085, lng: 47.7804 },
+            mosul:   { name: "الموصل", lat: 36.3489, lng: 43.1577 },
+            erbil:   { name: "أربيل", lat: 36.1911, lng: 44.0092 },
+            najaf:   { name: "النجف", lat: 32.0000, lng: 44.3333 },
+            karbala: { name: "كربلاء", lat: 32.6160, lng: 44.0249 }
+          }
+        },
+        ye: {
+          name: "اليمن", flag: "🇾🇪", tz: 3, fajr: 18.5, ishaInterval: 90,
+          method: "التقويم اليمني (أم القرى)",
+          cities: {
+            sanaa:   { name: "صنعاء", lat: 15.3694, lng: 44.1910 },
+            aden:    { name: "عدن", lat: 12.7855, lng: 45.0187 },
+            taiz:    { name: "تعز", lat: 13.5789, lng: 44.0219 },
+            mukalla: { name: "المكلا (حضرموت)", lat: 14.5425, lng: 49.1242 }
+          }
+        },
+        ly: {
+          name: "ليبيا", flag: "🇱🇾", tz: 2, fajr: 18.0, isha: 17.0,
+          method: "الهيئة المصرية / رابطة العالم الإسلامي",
+          cities: {
+            tripoli:  { name: "طرابلس", lat: 32.8872, lng: 13.1913 },
+            benghazi: { name: "بنغازي", lat: 32.1194, lng: 20.0868 },
+            misrata:  { name: "مصراتة", lat: 32.3754, lng: 15.0925 }
+          }
+        },
+        tn: {
+          name: "تونس", flag: "🇹🇳", tz: 1, fajr: 18.0, isha: 18.0,
+          method: "وزارة الشؤون الدينية التونسية",
+          cities: {
+            tunis:  { name: "تونس العاصمة", lat: 36.8065, lng: 10.1815 },
+            sfax:   { name: "صفاقس", lat: 34.7406, lng: 10.7603 },
+            sousse: { name: "سوسة", lat: 35.8256, lng: 10.6370 }
+          }
+        },
+        dz: {
+          name: "الجزائر", flag: "🇩🇿", tz: 1, fajr: 18.0, isha: 17.0,
+          method: "وزارة الشؤون الدينية الجزائرية",
+          cities: {
+            algiers:     { name: "الجزائر العاصمة", lat: 36.7538, lng: 3.0588 },
+            oran:        { name: "وهران", lat: 35.6971, lng: -0.6308 },
+            constantine: { name: "قسنطينة", lat: 36.3650, lng: 6.6147 },
+            annaba:      { name: "عنابة", lat: 36.9000, lng: 7.7667 }
+          }
+        },
+        ma: {
+          name: "المغرب", flag: "🇲🇦", tz: 1, fajr: 19.0, isha: 17.0,
+          method: "وزارة الأوقاف المغربية",
+          cities: {
+            casablanca: { name: "الدار البيضاء", lat: 33.5731, lng: -7.5898 },
+            rabat:      { name: "الرباط", lat: 34.0209, lng: -6.8416 },
+            marrakech:  { name: "مراكش", lat: 31.6295, lng: -7.9811 },
+            fez:        { name: "فاس", lat: 34.0181, lng: -5.0078 },
+            tangier:    { name: "طنجة", lat: 35.7595, lng: -5.8340 },
+            agadir:     { name: "أكادير", lat: 30.4278, lng: -9.5981 }
+          }
+        },
+        sd: {
+          name: "السودان", flag: "🇸🇩", tz: 2, fajr: 18.0, isha: 17.0,
+          method: "رابطة العالم الإسلامي",
+          cities: {
+            khartoum:   { name: "الخرطوم", lat: 15.5007, lng: 32.5599 },
+            omdurman:   { name: "أم درمان", lat: 15.6445, lng: 32.4777 },
+            portsudan:  { name: "بورتسودان", lat: 19.6158, lng: 37.2164 },
+            wadmadani:  { name: "ود مدني", lat: 14.3989, lng: 33.5199 }
+          }
+        },
+        mr: {
+          name: "موريتانيا", flag: "🇲🇷", tz: 0, fajr: 18.0, isha: 17.0,
+          method: "رابطة العالم الإسلامي",
+          cities: {
+            nouakchott: { name: "نواكشوط", lat: 18.0735, lng: -15.9582 },
+            nouadhibou: { name: "نواذيبو", lat: 20.9310, lng: -17.0347 }
+          }
+        },
+        tr: {
+          name: "تركيا", flag: "🇹🇷", tz: 3, fajr: 18.0, isha: 17.0,
+          method: "رئاسة الشؤون الدينية التركية (ديانت)",
+          cities: {
+            istanbul: { name: "إسطنبول", lat: 41.0082, lng: 28.9784 },
+            ankara:   { name: "أنقرة", lat: 39.9334, lng: 32.8597 },
+            izmir:    { name: "إزمير", lat: 38.4237, lng: 27.1428 },
+            bursa:    { name: "بورصة", lat: 40.1885, lng: 29.0610 }
+          }
+        },
+        gb: {
+          name: "المملكة المتحدة", flag: "🇬🇧", tz: 0, fajr: 18.0, isha: 17.0,
+          method: "رابطة العالم الإسلامي",
+          cities: {
+            london:     { name: "لندن", lat: 51.5074, lng: -0.1278 },
+            birmingham: { name: "برمنغهام", lat: 52.4862, lng: -1.8904 },
+            manchester: { name: "مانشستر", lat: 53.4808, lng: -2.2426 }
+          }
+        },
+        fr: {
+          name: "فرنسا", flag: "🇫🇷", tz: 1, fajr: 18.0, isha: 17.0,
+          method: "رابطة العالم الإسلامي",
+          cities: {
+            paris:     { name: "باريس", lat: 48.8566, lng: 2.3522 },
+            lyon:      { name: "ليون", lat: 45.7640, lng: 4.8357 },
+            marseille: { name: "مارسيليا", lat: 43.2965, lng: 5.3698 }
+          }
+        },
+        de: {
+          name: "ألمانيا", flag: "🇩🇪", tz: 1, fajr: 18.0, isha: 17.0,
+          method: "رابطة العالم الإسلامي",
+          cities: {
+            berlin:    { name: "برلين", lat: 52.5200, lng: 13.4050 },
+            munich:    { name: "ميونخ", lat: 48.1351, lng: 11.5820 },
+            frankfurt: { name: "فرانكفورت", lat: 50.1109, lng: 8.6821 },
+            hamburg:   { name: "هامبورغ", lat: 53.5511, lng: 9.9937 }
+          }
+        },
+        nl: {
+          name: "هولندا", flag: "🇳🇱", tz: 1, fajr: 18.0, isha: 17.0,
+          method: "رابطة العالم الإسلامي",
+          cities: {
+            amsterdam: { name: "أمستردام", lat: 52.3676, lng: 4.9041 },
+            rotterdam: { name: "روتردام", lat: 51.9244, lng: 4.4777 }
+          }
+        },
+        es: {
+          name: "إسبانيا", flag: "🇪🇸", tz: 1, fajr: 18.0, isha: 17.0,
+          method: "رابطة العالم الإسلامي",
+          cities: {
+            madrid:    { name: "مدريد", lat: 40.4168, lng: -3.7038 },
+            barcelona: { name: "برشلونة", lat: 41.3874, lng: 2.1686 },
+            granada:   { name: "غرناطة", lat: 37.1773, lng: -3.5986 }
+          }
+        },
+        us: {
+          name: "الولايات المتحدة", flag: "🇺🇸", tz: -5, fajr: 15.0, isha: 15.0,
+          method: "الجمعية الإسلامية لأمريكا الشمالية (ISNA)",
+          cities: {
+            newyork:    { name: "نيويورك", lat: 40.7128, lng: -74.0060, tz: -5 },
+            chicago:    { name: "شيكاغو", lat: 41.8781, lng: -87.6298, tz: -6 },
+            houston:    { name: "هيوستن", lat: 29.7604, lng: -95.3698, tz: -6 },
+            losangeles: { name: "لوس أنجلوس", lat: 34.0522, lng: -118.2437, tz: -8 }
+          }
+        },
+        ca: {
+          name: "كندا", flag: "🇨🇦", tz: -5, fajr: 15.0, isha: 15.0,
+          method: "الجمعية الإسلامية لأمريكا الشمالية (ISNA)",
+          cities: {
+            toronto:  { name: "تورونتو", lat: 43.6532, lng: -79.3832 },
+            montreal: { name: "مونتريال", lat: 45.5017, lng: -73.5673 },
+            ottawa:   { name: "أوتاوا", lat: 45.4215, lng: -75.6972 }
+          }
+        },
+        my: {
+          name: "ماليزيا", flag: "🇲🇾", tz: 8, fajr: 20.0, isha: 18.0,
+          method: "إدارة التنمية الإسلامية (JAKIM)",
+          cities: {
+            kl:     { name: "كوالالمبور", lat: 3.1390, lng: 101.6869 },
+            penang: { name: "بينانغ", lat: 5.4164, lng: 100.3327 }
+          }
+        },
+        id: {
+          name: "إندونيسيا", flag: "🇮🇩", tz: 7, fajr: 20.0, isha: 18.0,
+          method: "وزارة الشؤون الدينية الإندونيسية",
+          cities: {
+            jakarta:  { name: "جاكرتا", lat: -6.2088, lng: 106.8456 },
+            surabaya: { name: "سورابايا", lat: -7.2575, lng: 112.7521 }
+          }
+        }
       };
 
       const el = (id) => document.getElementById(id);
       if (!el("ramTableBody")) return;
 
       let cfg = loadCfg();
-      let activeCity = { ...CITIES.cairo };
+      let activeCountryKey = "eg";
+      let activeCityKey = "cairo";
+      let activeCity = buildCityObj("eg", "cairo");
       let currentFilter = "all";
       let selectedDay = null;
       let computedDays = [];
+      let locStatusTimer = null;
+
+      function buildCityObj(countryKey, cityKey) {
+        const c = COUNTRIES[countryKey] || COUNTRIES.eg;
+        const cityEntry = (c.cities && c.cities[cityKey]) || Object.values(c.cities)[0];
+        return {
+          name: `${cityEntry.name} — ${c.name}`,
+          shortName: cityEntry.name,
+          countryName: c.name,
+          flag: c.flag,
+          lat: cityEntry.lat,
+          lng: cityEntry.lng,
+          tz: typeof cityEntry.tz === "number" ? cityEntry.tz : c.tz,
+          fajr: cityEntry.fajr || c.fajr,
+          isha: cityEntry.isha || c.isha,
+          ishaInterval: cityEntry.ishaInterval || c.ishaInterval,
+          method: c.method
+        };
+      }
+
+      function saveLoc(countryKey, cityKey) {
+        try { localStorage.setItem(LOC_STORAGE_KEY, JSON.stringify({ countryKey, cityKey })); } catch {}
+      }
+
+      function loadLoc() {
+        try {
+          const raw = localStorage.getItem(LOC_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && COUNTRIES[parsed.countryKey] && COUNTRIES[parsed.countryKey].cities[parsed.cityKey]) {
+              return parsed;
+            }
+          }
+        } catch {}
+        return { countryKey: "eg", cityKey: "cairo" };
+      }
+
+      function populateCountrySelect() {
+        const sel = el("ramCountrySelect");
+        if (!sel) return;
+        sel.innerHTML = Object.entries(COUNTRIES).map(([code, c]) =>
+          `<option value="${code}">${c.flag} ${c.name}</option>`
+        ).join("");
+        sel.value = activeCountryKey;
+      }
+
+      function populateCitySelect(countryKey, chosenCityKey) {
+        const sel = el("ramCitySelect");
+        if (!sel) return;
+        const c = COUNTRIES[countryKey] || COUNTRIES.eg;
+        const entries = Object.entries(c.cities);
+        sel.innerHTML = entries.map(([key, city]) =>
+          `<option value="${key}">${city.name}</option>`
+        ).join("");
+        const validKey = (chosenCityKey && c.cities[chosenCityKey]) ? chosenCityKey : entries[0][0];
+        sel.value = validKey;
+        return validKey;
+      }
+
+      function formatTz(tz) {
+        const n = Number(tz) || 0;
+        const sign = n >= 0 ? "+" : "-";
+        const abs = Math.abs(n);
+        const h = Math.floor(abs);
+        const m = Math.round((abs - h) * 60);
+        return m > 0 ? `UTC${sign}${h}:${String(m).padStart(2, "0")}` : `UTC${sign}${h}`;
+      }
+
+      function showLocStatus(message, isError = false) {
+        const st = el("ramLocStatus");
+        if (!st) return;
+        st.textContent = message;
+        st.classList.toggle("is-error", !!isError);
+        st.classList.add("show");
+        if (locStatusTimer) clearTimeout(locStatusTimer);
+        locStatusTimer = setTimeout(() => {
+          st.classList.remove("show");
+        }, isError ? 5000 : 3200);
+      }
+
+      function pulseLocationBar() {
+        const bar = el("ramActiveLocationBar");
+        if (!bar) return;
+        bar.classList.remove("is-updated");
+        void bar.offsetWidth;
+        bar.classList.add("is-updated");
+        setTimeout(() => bar.classList.remove("is-updated"), 1100);
+      }
+
+      function updateLocationBar() {
+        const locNameEl = el("ramLocName");
+        const locTzEl = el("ramLocTz");
+        const locMethodEl = el("ramLocMethod");
+        if (!locNameEl) return;
+
+        locNameEl.textContent = `${activeCity.flag || "📍"} ${activeCity.name}`;
+        locTzEl.textContent = formatTz(activeCity.tz);
+        locMethodEl.textContent = `طريقة الحساب: ${activeCity.method || "الحساب الفلكي المحلي"} • خط العرض ${activeCity.lat.toFixed(2)}°`;
+
+        const refDayNum = selectedDay || getActiveDay() || 1;
+        const refEntry = computedDays.find((x) => x.day === refDayNum) || computedDays[0];
+        if (refEntry) {
+          el("ramLocImsak").textContent = refEntry.imsak;
+          el("ramLocFajr").textContent = refEntry.fajr;
+          el("ramLocMaghrib").textContent = refEntry.maghrib;
+          el("ramLocFasting").textContent = refEntry.fasting;
+        }
+      }
 
       function loadCfg() {
         try {
@@ -6486,7 +7037,8 @@
           let h12 = hh % 12; if (h12 === 0) h12 = 12;
           return String(h12).padStart(2, "0") + ":" + String(mm).padStart(2, "0") + " " + p;
         };
-        const fastMins = Math.round((maghrib - fajr) * 60);
+        let fastMins = Math.round((maghrib - fajr) * 60);
+        if (fastMins < 0) fastMins += 1440;
         const fastStr = (fastMins > 0 && isFinite(fastMins))
           ? Math.floor(fastMins / 60) + " س " + (fastMins % 60) + " د"
           : "--";
@@ -6758,43 +7310,135 @@
       function renderAll(recalc = true) {
         if (recalc) computeTable();
         updateTickerAndCards();
+        updateLocationBar();
+        if (selectedDay !== null) {
+          showSpotlight(selectedDay);
+        }
         renderTimeline();
         renderTable();
       }
 
+      function applyLocation(countryKey, cityKey, notifyText) {
+        activeCountryKey = countryKey;
+        activeCityKey = populateCitySelect(countryKey, cityKey);
+        el("ramCountrySelect").value = countryKey;
+        activeCity = buildCityObj(countryKey, activeCityKey);
+        saveLoc(countryKey, activeCityKey);
+        renderAll(true);
+        pulseLocationBar();
+        if (notifyText) {
+          showLocStatus(notifyText);
+        }
+      }
+
+      function findNearestCity(lat, lng) {
+        let best = null;
+        let bestDist = Infinity;
+        for (const [cCode, c] of Object.entries(COUNTRIES)) {
+          for (const [cityCode, city] of Object.entries(c.cities)) {
+            const dLat = (city.lat - lat);
+            const dLng = (city.lng - lng);
+            const d = dLat * dLat + dLng * dLng;
+            if (d < bestDist) {
+              bestDist = d;
+              best = { countryKey: cCode, cityKey: cityCode, distSq: d };
+            }
+          }
+        }
+        return best;
+      }
+
       // Bindings
+      el("ramCountrySelect").addEventListener("change", (e) => {
+        const cKey = e.target.value;
+        if (!COUNTRIES[cKey]) return;
+        const firstCity = Object.keys(COUNTRIES[cKey].cities)[0];
+        applyLocation(cKey, firstCity, `✓ تم تحديث الإمساكية حسب توقيت ${COUNTRIES[cKey].name} (${COUNTRIES[cKey].cities[firstCity].name})`);
+      });
+
       el("ramCitySelect").addEventListener("change", (e) => {
-        const key = e.target.value;
-        if (CITIES[key]) { activeCity = { ...CITIES[key] }; renderAll(true); }
+        const cityKey = e.target.value;
+        if (cityKey === "__gps__") return;
+        const c = COUNTRIES[activeCountryKey];
+        if (c && c.cities[cityKey]) {
+          applyLocation(activeCountryKey, cityKey, `✓ تم تحديث مواقيت الإمساكية حسب توقيت ${c.cities[cityKey].name} — ${c.name}`);
+        }
       });
 
       el("ramGpsBtn").addEventListener("click", () => {
-        if (!navigator.geolocation) return;
-        navigator.geolocation.getCurrentPosition((pos) => {
-          activeCity = {
-            name: "موقعك الحالي (GPS)",
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            tz: -new Date().getTimezoneOffset() / 60,
-            fajr: 19.5,
-            isha: 17.5
-          };
-          renderAll(true);
-        });
+        if (!navigator.geolocation) {
+          showLocStatus("متصفحك لا يدعم تحديد الموقع التلقائي — اختر الدولة والمحافظة يدوياً.", true);
+          return;
+        }
+        const btn = el("ramGpsBtn");
+        const oldLabel = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "جاري التحديد...";
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            btn.disabled = false;
+            btn.textContent = oldLabel;
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            const nearest = findNearestCity(lat, lng);
+            // If within ~1.2 degrees (~130km) of a known governorate/city, snap to it for accurate local method
+            if (nearest && nearest.distSq <= 1.44) {
+              const c = COUNTRIES[nearest.countryKey];
+              applyLocation(
+                nearest.countryKey,
+                nearest.cityKey,
+                `✓ تم تحديد موقعك تلقائياً: ${c.cities[nearest.cityKey].name} — ${c.name}`
+              );
+            } else {
+              activeCity = {
+                name: "موقعك الحالي (GPS)",
+                shortName: "موقعك الحالي",
+                countryName: "GPS",
+                flag: "📍",
+                lat,
+                lng,
+                tz: -new Date().getTimezoneOffset() / 60,
+                fajr: 18.0,
+                isha: 17.0,
+                method: "حساب فلكي مباشر لإحداثياتك"
+              };
+              const citySel = el("ramCitySelect");
+              let gpsOpt = citySel.querySelector('option[value="__gps__"]');
+              if (!gpsOpt) {
+                gpsOpt = document.createElement("option");
+                gpsOpt.value = "__gps__";
+                citySel.prepend(gpsOpt);
+              }
+              gpsOpt.textContent = "📍 موقعك الحالي (GPS)";
+              citySel.value = "__gps__";
+              renderAll(true);
+              pulseLocationBar();
+              showLocStatus("✓ تم تحديث الإمساكية حسب إحداثيات موقعك الحالي.");
+            }
+          },
+          () => {
+            btn.disabled = false;
+            btn.textContent = oldLabel;
+            showLocStatus("تعذّر الوصول لموقعك — يرجى السماح بالإذن أو اختيار الدولة والمحافظة يدوياً.", true);
+          },
+          { timeout: 8000 }
+        );
       });
 
       el("ramPrintBtn").addEventListener("click", () => window.print());
 
       el("ramShareBtn").addEventListener("click", async () => {
+        const refEntry = computedDays.find((x) => x.day === (selectedDay || getActiveDay() || 1)) || computedDays[0];
         const lines = [
-          "🌙 إمساكية رمضان 1448 هـ / 2027 م — " + activeCity.name,
+          "🌙 إمساكية رمضان 1448 هـ / 2027 م — " + activeCity.name + " (" + formatTz(activeCity.tz) + ")",
           "أول يوم رمضان: " + el("ramCardRamDate").textContent,
+          refEntry ? (`اليوم ${refEntry.day}: الإمساك ${refEntry.imsak} • الفجر ${refEntry.fajr} • الإفطار ${refEntry.maghrib}`) : "",
           "عيد الفطر المبارك: " + el("ramCardFitrDate").textContent,
           "عيد الأضحى المبارك: " + el("ramCardAdhaDate").textContent,
           "عبر تطبيق دار الأرقم — " + location.href
-        ].join("\n");
+        ].filter(Boolean).join("\n");
         if (navigator.share) {
-          try { await navigator.share({ title: "إمساكية رمضان 2027", text: lines }); return; } catch {}
+          try { await navigator.share({ title: "إمساكية رمضان 2027 — " + activeCity.name, text: lines }); return; } catch {}
         }
         try { await navigator.clipboard.writeText(lines); alert("تم نسخ ملخص إمساكية رمضان 2027!"); } catch {}
       });
@@ -6853,8 +7497,58 @@
         renderAll(true);
       });
 
+      const CLOUD_RAMADAN_DOC_URL =
+        "https://firestore.googleapis.com/v1/projects/mahmouditech-fef52/databases/ai-studio-android-5cde37dc-0900-476a-a70a-c31b1d80c823/documents/app_config/ramadan_2027";
+
+      function applyBannerVisibility() {
+        const tickerBox = document.querySelector("#ramadan2027 .ramadan-ticker-box");
+        if (tickerBox) {
+          tickerBox.style.display = cfg.bannerEnabled === false ? "none" : "";
+        }
+      }
+
+      async function fetchCloudRamadanConfig() {
+        try {
+          const resp = await fetch(CLOUD_RAMADAN_DOC_URL, { method: "GET", cache: "no-store" });
+          if (!resp.ok) return;
+          const doc = await resp.json();
+          const f = doc && doc.fields;
+          if (!f) return;
+
+          const nextCfg = {
+            bannerEnabled: f.bannerEnabled && typeof f.bannerEnabled.booleanValue === "boolean"
+              ? f.bannerEnabled.booleanValue : true,
+            ramadanStart: (f.ramadanStartDate && f.ramadanStartDate.stringValue) || DEFAULTS.ramadanStart,
+            eidFitr: (f.eidAlFitrDate && f.eidAlFitrDate.stringValue) || DEFAULTS.eidFitr,
+            eidAdha: (f.eidAlAdhaDate && f.eidAlAdhaDate.stringValue) || DEFAULTS.eidAdha,
+            daysCount: Number(f.ramadanDaysCount && f.ramadanDaysCount.integerValue) === 29 ? 29 : 30,
+            imsakOffset: Math.max(5, Math.min(25, Number(f.imsakMinutesBeforeFajr && f.imsakMinutesBeforeFajr.integerValue) || 10)),
+            dayOffset: Math.max(-3, Math.min(3, Number(f.dayOffset && f.dayOffset.integerValue) || 0)),
+            simDay: Math.max(0, Math.min(30, Number(f.simulatedRamadanDay && f.simulatedRamadanDay.integerValue) || 0)),
+            announcement: (f.announcementText && typeof f.announcementText.stringValue === "string")
+              ? f.announcementText.stringValue : DEFAULTS.announcement
+          };
+
+          saveCfg(nextCfg);
+          syncAdminInputs();
+          applyBannerVisibility();
+          renderAll(true);
+        } catch (_err) {
+          // Offline or unreachable — keep cached/default config silently.
+        }
+      }
+
+      const savedLoc = loadLoc();
+      activeCountryKey = savedLoc.countryKey;
+      activeCityKey = savedLoc.cityKey;
+      populateCountrySelect();
+      activeCityKey = populateCitySelect(activeCountryKey, activeCityKey);
+      activeCity = buildCityObj(activeCountryKey, activeCityKey);
+
       syncAdminInputs();
+      applyBannerVisibility();
       renderAll(true);
+      fetchCloudRamadanConfig();
       setInterval(updateTickerAndCards, 1000);
     })();
   </script>
