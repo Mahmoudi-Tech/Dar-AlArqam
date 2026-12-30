@@ -57,8 +57,8 @@ export async function renderUserDataView(container, user, setStatus) {
         <div class="adm-card" style="text-align:center; padding: 38px 24px;">
           <h3 style="font-size:1.2rem; color:#fff; margin-bottom:10px;">مرحباً ${esc(user.displayName || "بك في دار الأرقم")}</h3>
           <p style="color:#a9beb6; font-size:0.92rem; max-width:520px; margin:0 auto 22px; line-height:1.7;">
-            لا توجد نسخة احتياطية سحابية لحسابك (${esc(user.email)}) حتى الآن.
-            سجّل دخولك داخل التطبيق بنفس حساب Google من شاشة المزامنة السحابية واضغط «حفظ نسخة احتياطية»، ثم حدّث هذه النافذة.
+            لا توجد نسخة احتياطية لحسابك (${esc(user.email)}) حتى الآن.
+            سجّل دخولك داخل التطبيق بنفس حساب Google من شاشة النسخ الاحتياطي واضغط «حفظ نسخة احتياطية»، ثم حدّث هذه النافذة.
           </p>
           <button type="button" class="p-btn gold" id="portalReloadUserDataBtn">
             ${REFRESH_SVG}
@@ -98,7 +98,7 @@ export async function renderUserDataView(container, user, setStatus) {
       <div class="adm-card" style="padding:16px 20px;">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
           <div>
-            <strong style="color:#fff; font-size:0.96rem;">نسختك السحابية الخاصة من التطبيق</strong>
+            <strong style="color:#fff; font-size:0.96rem;">نسختك الاحتياطية الخاصة من التطبيق</strong>
             <div style="color:#8ea99f; font-size:0.8rem; margin-top:2px;">
               ${esc(d.backupSummary || "بياناتك الشخصية فقط")} • آخر مزامنة: ${esc(lastSync)}
             </div>
@@ -131,7 +131,7 @@ export async function renderUserDataView(container, user, setStatus) {
           <div class="adm-kpi-content">
             <div class="adm-kpi-label">عداد التسبيح</div>
             <div class="adm-kpi-val">${esc(d.tasbihCount ?? 0)}</div>
-            <div class="adm-kpi-sub">محفوظ سحابياً</div>
+            <div class="adm-kpi-sub">محفوظ بحسابك</div>
           </div>
           <div class="adm-kpi-icon">${SPARK_SVG}</div>
         </div>
@@ -200,7 +200,7 @@ export async function renderUserDataView(container, user, setStatus) {
     if (reloadBtn) {
       reloadBtn.addEventListener("click", () => {
         renderUserDataView(container, user, setStatus);
-        if (setStatus) setStatus("تم تحديث بياناتك من السحابة", "ok");
+        if (setStatus) setStatus("تم تحديث بياناتك بنجاح", "ok");
       });
     }
   } catch (err) {
