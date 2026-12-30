@@ -7509,10 +7509,12 @@
         "https://firestore.googleapis.com/v1/projects/mahmouditech-fef52/databases/ai-studio-android-5cde37dc-0900-476a-a70a-c31b1d80c823/documents/app_config/ramadan_2027";
 
       function applyBannerVisibility() {
-        const tickerBox = document.querySelector("#ramadan2027 .ramadan-ticker-box");
-        if (tickerBox) {
-          tickerBox.style.display = cfg.bannerEnabled === false ? "none" : "";
-        }
+        const enabled = cfg.bannerEnabled !== false;
+        const sec = document.getElementById("ramadan2027");
+        const navLink = document.querySelector(".nav-ramadan-link");
+        const navLi = navLink ? navLink.closest("li") : null;
+        if (sec) sec.style.display = enabled ? "" : "none";
+        if (navLi) navLi.style.display = enabled ? "" : "none";
       }
 
       async function fetchCloudRamadanConfig() {
