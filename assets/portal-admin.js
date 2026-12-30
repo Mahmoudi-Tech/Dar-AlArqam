@@ -1,10 +1,9 @@
-// Executive Web Admin Portal — strictly for verified virusahlawy@gmail.com
-// Mirrors all 6 Android Admin Dashboard tabs with live named-DB Firestore sync.
+// Executive Web Admin Console (v2) — strictly for verified virusahlawy@gmail.com
+// Full-screen RTL SaaS window with sidebar navigation, live Firestore sync & SVG iconography.
 import {
   db,
   collection,
   doc,
-  getDoc,
   getDocs,
   setDoc,
   deleteDoc,
@@ -34,16 +33,51 @@ const DEFAULT_RAMADAN = {
   announcementText: "كل عام وأنتم بخير • تقبل الله منا ومنكم صالح الأعمال"
 };
 
-const TABS = [
-  { id: "overview", label: "نظرة عامة" },
-  { id: "sheikhs", label: "الشيوخ والصور" },
-  { id: "ramadan", label: "رمضان 2027" },
-  { id: "updates", label: "التحديثات" },
-  { id: "broadcasts", label: "الإشعارات والتقييم" },
-  { id: "audience", label: "الجمهور والدول" }
+const ICONS = {
+  overview: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`,
+  sheikhs: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  ramadan: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+  updates: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
+  broadcasts: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+  audience: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+  star: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  globe: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+  search: `<svg class="p-ico p-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  refresh: `<svg class="p-ico p-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>`,
+  close: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  menu: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
+  upload: `<svg class="p-ico p-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
+  user: `<svg class="p-ico p-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  logout: `<svg class="p-ico p-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`
+};
+
+const NAV_GROUPS = [
+  {
+    label: "الرئيسية",
+    items: [
+      { id: "overview", label: "نظرة عامة", sub: "ملخص مباشر لحالة التطبيق والمزامنة السحابية" }
+    ]
+  },
+  {
+    label: "إدارة المحتوى",
+    items: [
+      { id: "sheikhs", label: "الشيوخ والصور", sub: "رفع صور القراء وتعديل بياناتهم لجميع المستخدمين" },
+      { id: "ramadan", label: "رمضان 2027", sub: "التحكم في إظهار شريط الإمساكية والتواريخ الفلكية" }
+    ]
+  },
+  {
+    label: "الإصدارات والتواصل",
+    items: [
+      { id: "updates", label: "التحديثات", sub: "نشر الإصدارات الجديدة أو سحب التحديث الحالي" },
+      { id: "broadcasts", label: "الإشعارات والتقييم", sub: "إرسال التنبيهات العامة وإدارة حملة التقييم" },
+      { id: "audience", label: "الجمهور والدول", sub: "تحليلات الأجهزة النشطة والتقييمات المباشرة" }
+    ]
+  }
 ];
 
-export function createAdminPortalController(container, user, setStatus) {
+const ALL_TABS = NAV_GROUPS.flatMap((g) => g.items);
+
+export function createAdminPortalController(container, user, setStatus, actions = {}) {
   let activeTab = "overview";
   let unsubs = [];
   let destroyed = false;
@@ -73,7 +107,7 @@ export function createAdminPortalController(container, user, setStatus) {
   let installs = [];
   let reviews = [];
 
-  // Sheikh editor form state
+  // Sheikh editor state
   let sheikhDraft = {
     editingDocId: null,
     entryId: "",
@@ -105,6 +139,33 @@ export function createAdminPortalController(container, user, setStatus) {
     };
   }
 
+  function updateBadges() {
+    const shBadge = container.querySelector('[data-badge="sheikhs"]');
+    if (shBadge) shBadge.textContent = String(sheikhs.filter((s) => !s.isDeleted).length);
+    const auBadge = container.querySelector('[data-badge="audience"]');
+    if (auBadge) auBadge.textContent = String(installs.length);
+  }
+
+  function switchTab(tabId) {
+    activeTab = tabId;
+    const win = container.querySelector(".adm-window");
+    if (win) win.classList.remove("sidebar-open");
+
+    const meta = ALL_TABS.find((t) => t.id === activeTab) || ALL_TABS[0];
+    const titleEl = container.querySelector("#admTopTitle");
+    const subEl = container.querySelector("#admTopSub");
+    if (titleEl) titleEl.textContent = meta.label;
+    if (subEl) subEl.textContent = meta.sub;
+
+    container.querySelectorAll(".adm-nav-item").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === activeTab);
+    });
+
+    const ws = container.querySelector("#admWorkspace");
+    if (ws) ws.scrollTop = 0;
+    renderTabBody();
+  }
+
   function startListeners() {
     stopListeners();
     if (!isVerifiedAdmin(user)) return;
@@ -113,6 +174,7 @@ export function createAdminPortalController(container, user, setStatus) {
       onSnapshot(collection(db, "sheikh_cloud_entries"), (snap) => {
         sheikhs = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
           .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ar"));
+        updateBadges();
         if (activeTab === "overview" || activeTab === "sheikhs") renderTabBody();
       }, (err) => console.warn("sheikhs snapshot error:", err))
     );
@@ -131,18 +193,14 @@ export function createAdminPortalController(container, user, setStatus) {
 
     unsubs.push(
       onSnapshot(doc(db, "app_config", "app_update"), (snap) => {
-        if (snap.exists()) {
-          appUpdate = { ...appUpdate, ...snap.data() };
-        }
+        if (snap.exists()) appUpdate = { ...appUpdate, ...snap.data() };
         if (activeTab === "overview" || activeTab === "updates") renderTabBody();
       }, (err) => console.warn("app_update snapshot error:", err))
     );
 
     unsubs.push(
       onSnapshot(doc(db, "app_config", "rating_prompt"), (snap) => {
-        if (snap.exists()) {
-          ratingPrompt = { ...ratingPrompt, ...snap.data() };
-        }
+        if (snap.exists()) ratingPrompt = { ...ratingPrompt, ...snap.data() };
         if (activeTab === "overview" || activeTab === "broadcasts") renderTabBody();
       }, (err) => console.warn("rating_prompt snapshot error:", err))
     );
@@ -152,7 +210,7 @@ export function createAdminPortalController(container, user, setStatus) {
         query(collection(db, "cloud_broadcasts"), orderBy("timestamp", "desc"), limit(15)),
         (snap) => {
           broadcasts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          if (activeTab === "broadcasts") renderTabBody();
+          if (activeTab === "overview" || activeTab === "broadcasts") renderTabBody();
         },
         (err) => console.warn("broadcasts snapshot error:", err)
       )
@@ -171,6 +229,7 @@ export function createAdminPortalController(container, user, setStatus) {
       installs = instSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
       reviews = revSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
         .sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+      updateBadges();
       if (activeTab === "overview" || activeTab === "audience") renderTabBody();
     } catch (err) {
       console.warn("audience fetch error:", err);
@@ -186,37 +245,128 @@ export function createAdminPortalController(container, user, setStatus) {
 
   function renderShell() {
     if (!isVerifiedAdmin(user)) {
-      container.innerHTML = `<div class="portal-empty">هذه اللوحة مخصّصة لحساب الأدمن المعتمد فقط.</div>`;
+      container.innerHTML = `<div class="adm-empty">هذه اللوحة مخصّصة لحساب المشرف المعتمد فقط.</div>`;
       return;
     }
 
+    const meta = ALL_TABS.find((t) => t.id === activeTab) || ALL_TABS[0];
+    const hasPhoto = user.photoURL && /^https:\/\//.test(user.photoURL);
+    const initial = esc((user.displayName || user.email || "A").slice(0, 1).toUpperCase());
+    const avatarHtml = hasPhoto
+      ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer" />`
+      : `<div class="adm-profile-fallback">${initial}</div>`;
+
     container.innerHTML = `
-      <div class="portal-tabs" role="tablist" aria-label="تبويبات لوحة تحكم الأدمن">
-        ${TABS.map((t) => `
-          <button type="button" class="portal-tab-btn${t.id === activeTab ? " active" : ""}" data-tab="${t.id}" role="tab">
-            ${esc(t.label)}
-          </button>
-        `).join("")}
+      <div class="adm-window" role="document">
+        <div class="adm-sidebar-backdrop" id="admSidebarBackdrop"></div>
+
+        <aside class="adm-sidebar" aria-label="قائمة لوحة التحكم">
+          <div class="adm-brand">
+            <div class="adm-brand-logo">
+              <img src="assets/logo.png" alt="دار الأرقم" onerror="this.remove();" />
+            </div>
+            <div class="adm-brand-text">
+              <strong>لوحة الإدارة</strong>
+              <span>مزامنة فورية</span>
+            </div>
+          </div>
+
+          <div class="adm-nav-scroll">
+            ${NAV_GROUPS.map((g) => `
+              <div>
+                <div class="adm-nav-group-label">${esc(g.label)}</div>
+                <div class="adm-nav-list">
+                  ${g.items.map((item) => `
+                    <button type="button" class="adm-nav-item${item.id === activeTab ? " active" : ""}" data-tab="${item.id}">
+                      ${ICONS[item.id] || ""}
+                      <span>${esc(item.label)}</span>
+                      ${item.id === "sheikhs" ? `<span class="adm-nav-badge" data-badge="sheikhs">0</span>` : ""}
+                      ${item.id === "audience" ? `<span class="adm-nav-badge" data-badge="audience">0</span>` : ""}
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="adm-sidebar-footer">
+            <div class="adm-profile-chip">
+              ${avatarHtml}
+              <div class="adm-profile-meta">
+                <strong>${esc(user.displayName || "المشرف")}</strong>
+                <span>${esc(user.email || "")}</span>
+              </div>
+            </div>
+            <div class="adm-footer-actions">
+              <button type="button" class="p-btn ghost sm" id="admSwitchPersonalBtn">
+                ${ICONS.user}
+                <span>بياناتي</span>
+              </button>
+              <button type="button" class="p-btn danger sm icon-only" id="admSignOutBtn" title="تسجيل الخروج" aria-label="تسجيل الخروج">
+                ${ICONS.logout}
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <div class="adm-main">
+          <header class="adm-topbar">
+            <div class="adm-topbar-title-wrap">
+              <button type="button" class="adm-mobile-menu-btn" id="admMobileMenuBtn" aria-label="فتح القائمة">
+                ${ICONS.menu}
+              </button>
+              <div class="adm-topbar-title">
+                <h2 id="admTopTitle">${esc(meta.label)}</h2>
+                <p id="admTopSub">${esc(meta.sub)}</p>
+              </div>
+            </div>
+            <div class="adm-topbar-actions">
+              <span class="adm-live-pill">متصل بالسحابة</span>
+              <button type="button" class="p-btn ghost sm icon-only" id="admTopRefreshBtn" title="تحديث البيانات" aria-label="تحديث البيانات">
+                ${ICONS.refresh}
+              </button>
+              <button type="button" class="portal-close-btn" id="admCloseWinBtn" title="إغلاق والعودة للموقع" aria-label="إغلاق">
+                ${ICONS.close}
+              </button>
+            </div>
+          </header>
+
+          <main class="adm-workspace" id="admWorkspace"></main>
+        </div>
       </div>
-      <div id="portalAdminTabBody"></div>
     `;
 
-    container.querySelectorAll(".portal-tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeTab = btn.dataset.tab;
-        container.querySelectorAll(".portal-tab-btn").forEach((b) => {
-          b.classList.toggle("active", b.dataset.tab === activeTab);
-        });
-        renderTabBody();
-      });
+    const win = container.querySelector(".adm-window");
+    container.querySelectorAll(".adm-nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    container.querySelector("#admMobileMenuBtn").addEventListener("click", () => {
+      win.classList.toggle("sidebar-open");
+    });
+    container.querySelector("#admSidebarBackdrop").addEventListener("click", () => {
+      win.classList.remove("sidebar-open");
+    });
+    container.querySelector("#admCloseWinBtn").addEventListener("click", () => {
+      if (actions.onClose) actions.onClose();
+    });
+    container.querySelector("#admSignOutBtn").addEventListener("click", () => {
+      if (actions.onSignOut) actions.onSignOut();
+    });
+    container.querySelector("#admSwitchPersonalBtn").addEventListener("click", () => {
+      if (actions.onSwitchToPersonal) actions.onSwitchToPersonal();
+    });
+    container.querySelector("#admTopRefreshBtn").addEventListener("click", async () => {
+      await refreshAudience();
+      setStatus("تم تحديث الإحصائيات السحابية", "ok");
     });
 
+    updateBadges();
     renderTabBody();
   }
 
   function renderTabBody() {
     if (destroyed) return;
-    const body = container.querySelector("#portalAdminTabBody");
+    const body = container.querySelector("#admWorkspace");
     if (!body) return;
 
     if (activeTab === "overview") renderOverview(body);
@@ -233,67 +383,129 @@ export function createAdminPortalController(container, user, setStatus) {
     const avgRating = reviews.length
       ? (reviews.reduce((acc, r) => acc + Number(r.rating || 0), 0) / reviews.length).toFixed(1)
       : "—";
+    const recentBroadcasts = broadcasts.slice(0, 4);
 
     body.innerHTML = `
-      <div class="portal-kpi-grid">
-        <div class="portal-kpi">
-          <div class="portal-kpi-label">إجمالي الأجهزة النشطة</div>
-          <div class="portal-kpi-val">${installs.length}</div>
-          <div class="portal-kpi-sub">في ${countries} دولة</div>
+      <div class="adm-stack">
+        <div class="adm-kpi-grid">
+          <div class="adm-kpi">
+            <div class="adm-kpi-content">
+              <div class="adm-kpi-label">إجمالي الأجهزة النشطة</div>
+              <div class="adm-kpi-val">${installs.length}</div>
+              <div class="adm-kpi-sub">موزعة على ${countries} دولة</div>
+            </div>
+            <div class="adm-kpi-icon emerald">${ICONS.globe}</div>
+          </div>
+          <div class="adm-kpi">
+            <div class="adm-kpi-content">
+              <div class="adm-kpi-label">التقييمات المباشرة</div>
+              <div class="adm-kpi-val">${reviews.length}</div>
+              <div class="adm-kpi-sub">المتوسط: ${avgRating} من 5</div>
+            </div>
+            <div class="adm-kpi-icon">${ICONS.star}</div>
+          </div>
+          <div class="adm-kpi">
+            <div class="adm-kpi-content">
+              <div class="adm-kpi-label">الشيوخ السحابيون</div>
+              <div class="adm-kpi-val">${activeSheikhs}</div>
+              <div class="adm-kpi-sub">صور وبيانات متزامنة للجميع</div>
+            </div>
+            <div class="adm-kpi-icon">${ICONS.sheikhs}</div>
+          </div>
+          <div class="adm-kpi">
+            <div class="adm-kpi-content">
+              <div class="adm-kpi-label">شريط رمضان 2027</div>
+              <div class="adm-kpi-val sm">${ramadanCfg.bannerEnabled !== false ? "ظاهر للجميع" : "مخفي حالياً"}</div>
+              <div class="adm-kpi-sub">أول يوم: ${esc(ramadanCfg.ramadanStartDate)}</div>
+            </div>
+            <div class="adm-kpi-icon emerald">${ICONS.ramadan}</div>
+          </div>
+          <div class="adm-kpi">
+            <div class="adm-kpi-content">
+              <div class="adm-kpi-label">التحديث السحابي</div>
+              <div class="adm-kpi-val sm">${esc(appUpdate.versionName || "v2.0.0")}</div>
+              <div class="adm-kpi-sub">${appUpdate.isUpdateActive ? "نشط ومفعّل للمستخدمين" : "متوقف حالياً"}</div>
+            </div>
+            <div class="adm-kpi-icon">${ICONS.updates}</div>
+          </div>
+          <div class="adm-kpi">
+            <div class="adm-kpi-content">
+              <div class="adm-kpi-label">حملة طلب التقييم</div>
+              <div class="adm-kpi-val sm">${ratingPrompt.enabled ? "مُفعّلة للجميع" : "متوقفة"}</div>
+              <div class="adm-kpi-sub">مربوطة مباشرة بالموقع</div>
+            </div>
+            <div class="adm-kpi-icon emerald">${ICONS.broadcasts}</div>
+          </div>
         </div>
-        <div class="portal-kpi">
-          <div class="portal-kpi-label">التقييمات المباشرة</div>
-          <div class="portal-kpi-val">${reviews.length}</div>
-          <div class="portal-kpi-sub">المتوسط: ${avgRating} ★</div>
-        </div>
-        <div class="portal-kpi">
-          <div class="portal-kpi-label">الشيوخ السحابيون</div>
-          <div class="portal-kpi-val">${activeSheikhs}</div>
-          <div class="portal-kpi-sub">صور وأسماء متزامنة للجميع</div>
-        </div>
-        <div class="portal-kpi">
-          <div class="portal-kpi-label">شريط رمضان 2027</div>
-          <div class="portal-kpi-val" style="font-size:1.15rem;">${ramadanCfg.bannerEnabled ? "ظاهر للجميع ✓" : "مخفي عن الجميع"}</div>
-          <div class="portal-kpi-sub">أول يوم: ${esc(ramadanCfg.ramadanStartDate)}</div>
-        </div>
-        <div class="portal-kpi">
-          <div class="portal-kpi-label">التحديث السحابي</div>
-          <div class="portal-kpi-val" style="font-size:1.15rem;">${esc(appUpdate.versionName || "v2.0.0")}</div>
-          <div class="portal-kpi-sub">${appUpdate.isUpdateActive ? "نشط ومفعل" : "متوقف حالياً"}</div>
-        </div>
-        <div class="portal-kpi">
-          <div class="portal-kpi-label">حملة التقييم</div>
-          <div class="portal-kpi-val" style="font-size:1.15rem;">${ratingPrompt.enabled ? "مُفعّلة للجميع" : "متوقفة"}</div>
-          <div class="portal-kpi-sub">متحكم بها سحابياً</div>
-        </div>
-      </div>
 
-      <div class="portal-card">
-        <h4>وصول سريع لإدارة التطبيق من الموقع</h4>
-        <p class="portal-card-sub">كل تعديل يُحفظ مباشرة على السحابة ويُطبّق لحظياً على هواتف جميع المستخدمين.</p>
-        <div class="portal-actions-row">
-          <button type="button" class="portal-btn gold" data-jump="sheikhs">رفع صور الشيوخ</button>
-          <button type="button" class="portal-btn" data-jump="ramadan">إعدادات رمضان 2027</button>
-          <button type="button" class="portal-btn" data-jump="updates">نشر تحديث جديد</button>
-          <button type="button" class="portal-btn" data-jump="broadcasts">إرسال إشعار عام</button>
-          <button type="button" class="portal-btn ghost" id="admRefreshAllBtn">↻ تحديث الإحصائيات</button>
+        <div class="adm-two-col">
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <div>
+                <h3>إجراءات سريعة</h3>
+                <p>كل تعديل يُنشر لحظياً على هواتف جميع المستخدمين</p>
+              </div>
+            </div>
+            <div class="adm-quick-grid">
+              <button type="button" class="adm-quick-tile" data-jump="sheikhs">
+                <div class="adm-kpi-icon">${ICONS.sheikhs}</div>
+                <div>
+                  <strong>رفع صور الشيوخ</strong>
+                  <span>إضافة وتعديل سحابي</span>
+                </div>
+              </button>
+              <button type="button" class="adm-quick-tile" data-jump="ramadan">
+                <div class="adm-kpi-icon emerald">${ICONS.ramadan}</div>
+                <div>
+                  <strong>إمساكية رمضان 2027</strong>
+                  <span>إظهار / إخفاء وتواريخ</span>
+                </div>
+              </button>
+              <button type="button" class="adm-quick-tile" data-jump="updates">
+                <div class="adm-kpi-icon">${ICONS.updates}</div>
+                <div>
+                  <strong>إصدار تحديث جديد</strong>
+                  <span>نشر أو سحب النسخة</span>
+                </div>
+              </button>
+              <button type="button" class="adm-quick-tile" data-jump="broadcasts">
+                <div class="adm-kpi-icon emerald">${ICONS.broadcasts}</div>
+                <div>
+                  <strong>إرسال إشعار عام</strong>
+                  <span>وإدارة حملة التقييم</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <div>
+                <h3>آخر الإشعارات المرسلة</h3>
+                <p>أحدث الرسائل السحابية الصادرة للتطبيق</p>
+              </div>
+              <button type="button" class="p-btn ghost sm" data-jump="broadcasts">إدارة الكل</button>
+            </div>
+            ${recentBroadcasts.length ? `
+              <div class="adm-list">
+                ${recentBroadcasts.map((b) => `
+                  <div class="adm-list-row">
+                    <div class="adm-list-row-main">
+                      <strong>${esc(b.title)}</strong>
+                      <p>${esc(b.message)}</p>
+                      <small>${esc(fmtDateAr(b.timestamp))}</small>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `<div class="adm-empty">لا توجد إشعارات مرسلة مؤخراً.</div>`}
+          </div>
         </div>
       </div>
     `;
 
     body.querySelectorAll("[data-jump]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeTab = btn.dataset.jump;
-        container.querySelectorAll(".portal-tab-btn").forEach((b) => {
-          b.classList.toggle("active", b.dataset.tab === activeTab);
-        });
-        renderTabBody();
-      });
-    });
-    const refBtn = body.querySelector("#admRefreshAllBtn");
-    if (refBtn) refBtn.addEventListener("click", async () => {
-      await refreshAudience();
-      setStatus("تم تحديث الإحصائيات السحابية المباشرة ✅", "ok");
+      btn.addEventListener("click", () => switchTab(btn.dataset.jump));
     });
   }
 
@@ -311,93 +523,107 @@ export function createAdminPortalController(container, user, setStatus) {
     );
 
     body.innerHTML = `
-      <div class="portal-card">
-        <h4>${sheikhDraft.editingDocId ? "تعديل بيانات وصورة الشيخ سحابياً" : "إضافة شيخ جديد / رفع صورة سحابياً"}</h4>
-        <p class="portal-card-sub">أي صورة ترفعها من الموقع تُضغط تلقائياً وتظهر فوراً لدى جميع مستخدمي التطبيق دون أي تحديث للبرنامج.</p>
+      <div class="adm-sheikh-split">
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h3>${sheikhDraft.editingDocId ? "تعديل شيخ سحابياً" : "إضافة شيخ / رفع صورة"}</h3>
+              <p>تُضغط الصورة تلقائياً وتظهر فوراً لدى كل مستخدمي التطبيق</p>
+            </div>
+            ${sheikhDraft.editingDocId ? `<span class="adm-pill gold">وضع التعديل</span>` : ""}
+          </div>
 
-        <div class="portal-form-grid">
-          <div class="portal-field">
-            <label for="admSheikhName">اسم الشيخ / القارئ *</label>
-            <input id="admSheikhName" class="portal-input" placeholder="مثال: الشيخ محمد صديق المنشاوي" value="${esc(sheikhDraft.name)}" maxlength="150" />
-          </div>
-          <div class="portal-field">
-            <label for="admSheikhSub">الوصف / الرواية</label>
-            <input id="admSheikhSub" class="portal-input" placeholder="مرتل / مجود / حفص عن عاصم" value="${esc(sheikhDraft.subtitle)}" maxlength="120" />
-          </div>
-          <div class="portal-field">
-            <label for="admSheikhKey">معرّف الشيخ (اختياري لربط شيخ حالي)</label>
-            <input id="admSheikhKey" class="portal-input" placeholder="اتركه فارغاً لإضافة شيخ جديد" value="${esc(sheikhDraft.sheikhKey)}" maxlength="128" />
-          </div>
-          <div class="portal-field">
-            <label for="admSheikhServer">رابط سيرفر الصوتيات (MP3Quran)</label>
-            <input id="admSheikhServer" class="portal-input" type="url" placeholder="https://server10.mp3quran.net/minsh/" value="${esc(sheikhDraft.serverUrl)}" maxlength="600" />
-          </div>
-          <div class="portal-field full">
-            <label for="admSheikhPhotoUrl">أو رابط صورة مباشر (HTTPS — اختياري إذا رفعت ملف صورة)</label>
-            <input id="admSheikhPhotoUrl" class="portal-input" type="url" placeholder="https://..." value="${esc(sheikhDraft.photoUrl)}" maxlength="1000" />
-          </div>
-        </div>
-
-        <div class="sheikh-upload-row">
-          ${previewSrc
-            ? `<img src="${esc(previewSrc)}" alt="معاينة صورة الشيخ" class="sheikh-preview-circle" />`
-            : `<div class="sheikh-preview-circle">${esc((sheikhDraft.name || "ش").slice(0, 1))}</div>`}
-          <div style="flex:1; min-width:200px;">
-            <strong style="display:block; color:#fffbf0; font-size:0.9rem;">رفع صورة الشيخ من الجهاز</strong>
-            <span style="display:block; color:#9ec2b8; font-size:0.8rem; margin:0.2rem 0 0.55rem;">
-              ${sheikhDraft.photoBase64
-                ? `تم تجهيز الصورة السحابية بنجاح (${sheikhDraft.previewKb || Math.round((sheikhDraft.photoBase64.length * 0.75) / 1024)} KB) ✓`
-                : "يدعم JPG / PNG / WebP — يتم الضغط تلقائياً للرفع السريع للسحابة."}
-            </span>
-            <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
-              <label class="portal-btn" style="cursor:pointer;">
-                اختيار صورة من الجهاز
-                <input id="admSheikhFileInput" type="file" accept="image/*" hidden />
-              </label>
-              <button type="button" class="portal-btn ghost" id="admSheikhClearPhotoBtn">إزالة الصورة</button>
+          <div class="adm-upload-zone">
+            ${previewSrc
+              ? `<img src="${esc(previewSrc)}" alt="معاينة صورة الشيخ" class="adm-sheikh-preview" />`
+              : `<div class="adm-sheikh-preview">${esc((sheikhDraft.name || "ش").slice(0, 1))}</div>`}
+            <div class="adm-upload-meta">
+              <strong>صورة الشيخ / القارئ</strong>
+              <p>${sheikhDraft.photoBase64
+                ? `تم تجهيز الصورة (${sheikhDraft.previewKb || Math.round((sheikhDraft.photoBase64.length * 0.75) / 1024)} KB) وجاهزة للنشر`
+                : "يدعم JPG / PNG / WebP — ضغط تلقائي للرفع السريع"}</p>
+              <div class="adm-upload-btns">
+                <label class="p-btn sm" style="cursor:pointer;">
+                  ${ICONS.upload}
+                  <span>اختيار صورة</span>
+                  <input id="admSheikhFileInput" type="file" accept="image/*" hidden />
+                </label>
+                <button type="button" class="p-btn ghost sm" id="admSheikhClearPhotoBtn">إزالة</button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="portal-actions-row">
-          <button type="button" class="portal-btn gold" id="admSheikhSaveBtn">
-            ${sheikhDraft.editingDocId ? "حفظ التعديل ونشره للجميع ☁️" : "رفع ونشر الشيخ لجميع المستخدمين ☁️"}
-          </button>
-          ${sheikhDraft.editingDocId ? `<button type="button" class="portal-btn ghost" id="admSheikhCancelEditBtn">إلغاء التعديل</button>` : ""}
-        </div>
-      </div>
-
-      <div class="portal-card">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; margin-bottom:0.9rem;">
-          <div>
-            <h4 style="margin:0;">الشيوخ والصور المرفوعة سحابياً (${sheikhs.length})</h4>
-            <p class="portal-card-sub" style="margin:0.2rem 0 0;">هذه القائمة متزامنة لحظياً مع تطبيق دار الأرقم.</p>
+          <div class="adm-form-grid">
+            <div class="adm-field full">
+              <label for="admSheikhName">اسم الشيخ / القارئ *</label>
+              <input id="admSheikhName" class="adm-input" placeholder="مثال: الشيخ محمد صديق المنشاوي" value="${esc(sheikhDraft.name)}" maxlength="150" />
+            </div>
+            <div class="adm-field">
+              <label for="admSheikhSub">الوصف / الرواية</label>
+              <input id="admSheikhSub" class="adm-input" placeholder="مرتل / مجود" value="${esc(sheikhDraft.subtitle)}" maxlength="120" />
+            </div>
+            <div class="adm-field">
+              <label for="admSheikhKey">معرّف الربط (اختياري)</label>
+              <input id="admSheikhKey" class="adm-input" placeholder="للربط بشيخ حالي" value="${esc(sheikhDraft.sheikhKey)}" maxlength="128" />
+            </div>
+            <div class="adm-field full">
+              <label for="admSheikhServer">رابط سيرفر الصوتيات (MP3Quran)</label>
+              <input id="admSheikhServer" class="adm-input" type="url" dir="ltr" placeholder="https://server10.mp3quran.net/minsh/" value="${esc(sheikhDraft.serverUrl)}" maxlength="600" />
+            </div>
+            <div class="adm-field full">
+              <label for="admSheikhPhotoUrl">رابط صورة خارجي HTTPS (اختياري)</label>
+              <input id="admSheikhPhotoUrl" class="adm-input" type="url" dir="ltr" placeholder="https://..." value="${esc(sheikhDraft.photoUrl)}" maxlength="1000" />
+            </div>
           </div>
-          <input id="admSheikhSearchInput" class="portal-input" style="max-width:260px;" placeholder="بحث بالاسم أو المعرّف..." value="${esc(sheikhSearch)}" />
+
+          <div class="adm-card-actions">
+            <button type="button" class="p-btn gold" style="flex:1;" id="admSheikhSaveBtn">
+              ${sheikhDraft.editingDocId ? "حفظ ونشر التعديل" : "رفع ونشر للجميع"}
+            </button>
+            ${sheikhDraft.editingDocId ? `<button type="button" class="p-btn ghost" id="admSheikhCancelEditBtn">إلغاء</button>` : ""}
+          </div>
         </div>
 
-        <div class="sheikh-grid">
-          ${filtered.length ? filtered.map((s) => {
-            const img = s.photoCleared ? "" : safeImgSrc(s.photoUrl, s.photoBase64);
-            const id = s.docId || s.id;
-            return `
-              <div class="sheikh-item-card" style="${s.isDeleted ? "opacity:0.62;" : ""}">
-                <div class="sheikh-item-head">
-                  ${img
-                    ? `<img src="${esc(img)}" alt="${esc(s.name)}" loading="lazy" />`
-                    : `<div class="sheikh-fallback">${esc((s.name || "ش").slice(0, 1))}</div>`}
-                  <div class="sheikh-item-meta">
-                    <strong title="${esc(s.name)}">${esc(s.name || id)}</strong>
-                    <span>${esc(s.subtitle || "مرتل")} ${s.isDeleted ? "• محذوف" : (s.isCustom ? "• مضاف" : "• تعديل")}</span>
-                  </div>
-                </div>
-                <div class="sheikh-item-actions">
-                  <button type="button" class="portal-btn" data-edit-sheikh="${esc(id)}">تعديل</button>
-                  <button type="button" class="portal-btn danger" data-del-sheikh="${esc(id)}">حذف نهائي</button>
-                </div>
-              </div>
-            `;
-          }).join("") : `<div class="portal-empty" style="grid-column:1/-1;">لا توجد تعديلات شيوخ سحابية مطابقة حالياً. استخدم النموذج أعلاه لإضافة أو رفع صورة أول شيخ.</div>`}
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h3>مكتبة الشيوخ السحابية (${sheikhs.length})</h3>
+              <p>متزامنة لحظياً مع تطبيق دار الأرقم</p>
+            </div>
+            <div class="adm-search-wrap">
+              ${ICONS.search}
+              <input id="admSheikhSearchInput" class="adm-input" placeholder="بحث بالاسم أو المعرّف..." value="${esc(sheikhSearch)}" />
+            </div>
+          </div>
+
+          ${filtered.length ? `
+            <div class="adm-sheikh-grid">
+              ${filtered.map((s) => {
+                const img = s.photoCleared ? "" : safeImgSrc(s.photoUrl, s.photoBase64);
+                const id = s.docId || s.id;
+                const badgeClass = s.isDeleted ? "danger" : (s.isCustom ? "gold" : "ok");
+                const badgeText = s.isDeleted ? "محذوف" : (s.isCustom ? "مضاف" : "معدّل");
+                return `
+                  <article class="adm-sheikh-card" style="${s.isDeleted ? "opacity:0.6;" : ""}">
+                    <div class="adm-sheikh-card-head">
+                      ${img
+                        ? `<img src="${esc(img)}" alt="${esc(s.name)}" class="adm-sheikh-avatar" loading="lazy" />`
+                        : `<div class="adm-sheikh-avatar">${esc((s.name || "ش").slice(0, 1))}</div>`}
+                      <div class="adm-sheikh-info">
+                        <strong title="${esc(s.name)}">${esc(s.name || id)}</strong>
+                        <span>${esc(s.subtitle || "مرتل")}</span>
+                      </div>
+                      <span class="adm-pill ${badgeClass}">${badgeText}</span>
+                    </div>
+                    <div class="adm-sheikh-actions">
+                      <button type="button" class="p-btn sm" data-edit-sheikh="${esc(id)}">تعديل</button>
+                      <button type="button" class="p-btn danger sm" data-del-sheikh="${esc(id)}">حذف</button>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          ` : `<div class="adm-empty">لا توجد سجلات شيوخ مطابقة حالياً — استخدم نموذج الإضافة لرفع أول صورة سحابياً.</div>`}
         </div>
       </div>
     `;
@@ -410,18 +636,17 @@ export function createAdminPortalController(container, user, setStatus) {
       sheikhDraft.photoUrl = body.querySelector("#admSheikhPhotoUrl").value;
     };
 
-    const fileInput = body.querySelector("#admSheikhFileInput");
-    fileInput.addEventListener("change", async (e) => {
+    body.querySelector("#admSheikhFileInput").addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       captureDraftInputs();
       try {
-        setStatus("جارٍ ضغط وتجهيز الصورة للرفع السحابي...", "warn");
+        setStatus("جارٍ ضغط وتجهيز الصورة...", "warn");
         const compressed = await compressImageFileToBase64(file);
         sheikhDraft.photoBase64 = compressed.base64;
         sheikhDraft.previewKb = compressed.kb;
         sheikhDraft.photoCleared = false;
-        setStatus(`تم تجهيز الصورة (${compressed.kb} KB) — اضغط زر الرفع للنشر لجميع المستخدمين.`, "ok");
+        setStatus(`تم تجهيز الصورة (${compressed.kb} KB) — اضغط زر الرفع للنشر.`, "ok");
         renderSheikhs(body);
       } catch (err) {
         setStatus(err.message || "تعذرت معالجة الصورة", "err");
@@ -477,11 +702,11 @@ export function createAdminPortalController(container, user, setStatus) {
       try {
         await setDoc(doc(db, "sheikh_cloud_entries", docId), payload);
         resetSheikhDraft();
-        setStatus("تم نشر بيانات وصورة الشيخ سحابياً بنجاح — ستظهر فوراً لجميع مستخدمي التطبيق ✅", "ok");
+        setStatus("تم نشر بيانات وصورة الشيخ لجميع المستخدمين بنجاح", "ok");
         renderSheikhs(body);
       } catch (err) {
         console.error(err);
-        setStatus("تعذّر رفع بيانات الشيخ سحابياً — تأكد من الاتصال وصلاحية حساب الأدمن.", "err");
+        setStatus("تعذّر رفع بيانات الشيخ سحابياً.", "err");
       } finally {
         btn.disabled = false;
       }
@@ -516,7 +741,7 @@ export function createAdminPortalController(container, user, setStatus) {
           previewKb: target.photoBase64 ? Math.round((target.photoBase64.length * 0.75) / 1024) : 0
         };
         renderSheikhs(body);
-        body.scrollIntoView({ behavior: "smooth", block: "start" });
+        body.scrollTop = 0;
       });
     });
 
@@ -526,7 +751,7 @@ export function createAdminPortalController(container, user, setStatus) {
         if (!window.confirm("هل تريد حذف هذا السجل السحابي نهائياً؟")) return;
         try {
           await deleteDoc(doc(db, "sheikh_cloud_entries", id));
-          setStatus("تم حذف سجل الشيخ من السحابة بنجاح ✅", "ok");
+          setStatus("تم حذف سجل الشيخ من السحابة", "ok");
         } catch (err) {
           console.error(err);
           setStatus("تعذّر حذف الشيخ سحابياً.", "err");
@@ -536,63 +761,80 @@ export function createAdminPortalController(container, user, setStatus) {
   }
 
   function renderRamadan(body) {
+    const visible = ramadanCfg.bannerEnabled !== false;
     body.innerHTML = `
-      <div class="portal-card">
-        <h4>التحكم السحابي في إمساكية رمضان 2027 والأعياد 🌙</h4>
-        <p class="portal-card-sub">أي إخفاء أو تعديل يُطبّق فوراً على أجهزة جميع المستخدمين وعلى قسم الإمساكية في الموقع.</p>
-
-        <div class="portal-switch-row">
+      <div class="adm-stack">
+        <div class="adm-ramadan-preview">
           <div>
-            <strong>إظهار شريط العد التنازلي في الرئيسية (التطبيق والموقع)</strong>
-            <span>التبديل ينشر التغيير سحابياً فوراً لكل المستخدمين</span>
+            <strong>معاينة حالة إمساكية رمضان 2027 الحالية</strong>
+            <p>${esc(ramadanCfg.announcementText || DEFAULT_RAMADAN.announcementText)}</p>
           </div>
-          <label class="portal-toggle" aria-label="إظهار أو إخفاء شريط رمضان">
-            <input type="checkbox" id="admWebRamBanner" ${ramadanCfg.bannerEnabled !== false ? "checked" : ""} />
-            <span class="portal-toggle-slider"></span>
-          </label>
+          <span class="adm-pill ${visible ? "ok" : "muted"}">
+            ${visible ? "ظاهرة للتطبيق والموقع" : "مخفية عن الجميع"}
+          </span>
         </div>
 
-        <div class="portal-form-grid">
-          <div class="portal-field">
-            <label for="admWebRamStart">أول يوم رمضان 2027</label>
-            <input id="admWebRamStart" type="date" class="portal-input" value="${esc(ramadanCfg.ramadanStartDate)}" />
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h3>التحكم السحابي في الشريط والتواريخ</h3>
+              <p>أي تعديل أو إخفاء يُطبّق فوراً على التطبيق وعلى قسم الإمساكية في الموقع</p>
+            </div>
           </div>
-          <div class="portal-field">
-            <label for="admWebEidFitr">تاريخ عيد الفطر 2027</label>
-            <input id="admWebEidFitr" type="date" class="portal-input" value="${esc(ramadanCfg.eidAlFitrDate)}" />
-          </div>
-          <div class="portal-field">
-            <label for="admWebEidAdha">تاريخ عيد الأضحى 2027</label>
-            <input id="admWebEidAdha" type="date" class="portal-input" value="${esc(ramadanCfg.eidAlAdhaDate)}" />
-          </div>
-          <div class="portal-field">
-            <label for="admWebRamDays">عدد أيام الشهر</label>
-            <select id="admWebRamDays" class="portal-select">
-              <option value="30" ${Number(ramadanCfg.ramadanDaysCount) === 30 ? "selected" : ""}>30 يوماً</option>
-              <option value="29" ${Number(ramadanCfg.ramadanDaysCount) === 29 ? "selected" : ""}>29 يوماً</option>
-            </select>
-          </div>
-          <div class="portal-field">
-            <label for="admWebImsak">فارق الإمساك قبل الفجر (5–25 د)</label>
-            <input id="admWebImsak" type="number" min="5" max="25" class="portal-input" value="${esc(ramadanCfg.imsakMinutesBeforeFajr)}" />
-          </div>
-          <div class="portal-field">
-            <label for="admWebDayOffset">تعديل رؤية الهلال (-3 إلى +3)</label>
-            <input id="admWebDayOffset" type="number" min="-3" max="3" class="portal-input" value="${esc(ramadanCfg.dayOffset)}" />
-          </div>
-          <div class="portal-field">
-            <label for="admWebSimDay">تثبيت/معاينة يوم محدد (0 = تلقائي)</label>
-            <input id="admWebSimDay" type="number" min="0" max="30" class="portal-input" value="${esc(ramadanCfg.simulatedRamadanDay)}" />
-          </div>
-          <div class="portal-field full">
-            <label for="admWebRamMsg">رسالة الترحيب / إعلان الأدمن (حتى 300 حرف)</label>
-            <textarea id="admWebRamMsg" class="portal-textarea" maxlength="300">${esc(ramadanCfg.announcementText)}</textarea>
-          </div>
-        </div>
 
-        <div class="portal-actions-row">
-          <button type="button" class="portal-btn gold" id="admWebRamSaveBtn">حفظ ونشر لجميع المستخدمين ☁️</button>
-          <button type="button" class="portal-btn ghost" id="admWebRamResetBtn">استعادة التواريخ الافتراضية</button>
+          <div class="adm-switch-row" style="margin-bottom:20px;">
+            <div>
+              <strong>إظهار شريط العد التنازلي في الرئيسية</strong>
+              <span>التبديل يحفظ وينشر التغيير سحابياً لجميع المستخدمين فوراً</span>
+            </div>
+            <label class="adm-toggle" aria-label="إظهار أو إخفاء شريط رمضان">
+              <input type="checkbox" id="admWebRamBanner" ${visible ? "checked" : ""} />
+              <span class="adm-toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="adm-form-grid cols-3">
+            <div class="adm-field">
+              <label for="admWebRamStart">أول يوم رمضان 2027</label>
+              <input id="admWebRamStart" type="date" class="adm-input" value="${esc(ramadanCfg.ramadanStartDate)}" />
+            </div>
+            <div class="adm-field">
+              <label for="admWebEidFitr">تاريخ عيد الفطر 2027</label>
+              <input id="admWebEidFitr" type="date" class="adm-input" value="${esc(ramadanCfg.eidAlFitrDate)}" />
+            </div>
+            <div class="adm-field">
+              <label for="admWebEidAdha">تاريخ عيد الأضحى 2027</label>
+              <input id="admWebEidAdha" type="date" class="adm-input" value="${esc(ramadanCfg.eidAlAdhaDate)}" />
+            </div>
+            <div class="adm-field">
+              <label for="admWebRamDays">عدد أيام الشهر</label>
+              <select id="admWebRamDays" class="adm-select">
+                <option value="30" ${Number(ramadanCfg.ramadanDaysCount) === 30 ? "selected" : ""}>30 يوماً</option>
+                <option value="29" ${Number(ramadanCfg.ramadanDaysCount) === 29 ? "selected" : ""}>29 يوماً</option>
+              </select>
+            </div>
+            <div class="adm-field">
+              <label for="admWebImsak">فارق الإمساك قبل الفجر (5–25 د)</label>
+              <input id="admWebImsak" type="number" min="5" max="25" class="adm-input" value="${esc(ramadanCfg.imsakMinutesBeforeFajr)}" />
+            </div>
+            <div class="adm-field">
+              <label for="admWebDayOffset">تعديل رؤية الهلال (-3 إلى +3)</label>
+              <input id="admWebDayOffset" type="number" min="-3" max="3" class="adm-input" value="${esc(ramadanCfg.dayOffset)}" />
+            </div>
+            <div class="adm-field">
+              <label for="admWebSimDay">معاينة يوم محدد (0 = تلقائي)</label>
+              <input id="admWebSimDay" type="number" min="0" max="30" class="adm-input" value="${esc(ramadanCfg.simulatedRamadanDay)}" />
+            </div>
+            <div class="adm-field full">
+              <label for="admWebRamMsg">رسالة الترحيب / إعلان الأدمن (حتى 300 حرف)</label>
+              <textarea id="admWebRamMsg" class="adm-textarea" maxlength="300">${esc(ramadanCfg.announcementText)}</textarea>
+            </div>
+          </div>
+
+          <div class="adm-card-actions">
+            <button type="button" class="p-btn gold" id="admWebRamSaveBtn">حفظ ونشر لجميع المستخدمين</button>
+            <button type="button" class="p-btn ghost" id="admWebRamResetBtn">استعادة التواريخ الافتراضية</button>
+          </div>
         </div>
       </div>
     `;
@@ -620,7 +862,7 @@ export function createAdminPortalController(container, user, setStatus) {
         setStatus(okMsg, "ok");
       } catch (err) {
         console.error(err);
-        setStatus("تعذّر نشر إعدادات رمضان سحابياً — تأكد من الاتصال وصحة التواريخ.", "err");
+        setStatus("تعذّر نشر إعدادات رمضان سحابياً.", "err");
       }
     };
 
@@ -628,18 +870,14 @@ export function createAdminPortalController(container, user, setStatus) {
       const enabled = Boolean(e.target.checked);
       saveRam(
         buildPayload(),
-        enabled
-          ? "تم إظهار شريط رمضان 2027 لجميع المستخدمين والموقع ✅"
-          : "تم إخفاء شريط رمضان 2027 عن جميع المستخدمين والموقع ✅"
+        enabled ? "تم إظهار شريط رمضان 2027 للجميع" : "تم إخفاء شريط رمضان 2027 عن الجميع"
       );
     });
-
     body.querySelector("#admWebRamSaveBtn").addEventListener("click", () => {
-      saveRam(buildPayload(), "تم حفظ ونشر إعدادات إمساكية رمضان 2027 للجميع بنجاح ☁️✅");
+      saveRam(buildPayload(), "تم حفظ ونشر إعدادات رمضان 2027 بنجاح");
     });
-
     body.querySelector("#admWebRamResetBtn").addEventListener("click", () => {
-      saveRam({ ...DEFAULT_RAMADAN, updatedAt: serverTimestamp() }, "تم استعادة التواريخ الفلكية الافتراضية ونشرها للجميع ✅");
+      saveRam({ ...DEFAULT_RAMADAN, updatedAt: serverTimestamp() }, "تم استعادة التواريخ الفلكية الافتراضية");
     });
   }
 
@@ -648,55 +886,73 @@ export function createAdminPortalController(container, user, setStatus) {
     const changelogStr = Array.isArray(appUpdate.changelog) ? appUpdate.changelog.join("\n") : "";
 
     body.innerHTML = `
-      <div class="portal-card">
-        <h4>إدارة التحديثات السحابية للتطبيق 🚀</h4>
-        <p class="portal-card-sub">انشر تحديثاً جديداً ليصل إشعاره فوراً لجميع أجهزة المستخدمين من السحابة.</p>
-
-        <div class="portal-form-grid">
-          <div class="portal-field full">
-            <label for="admUpdTitle">عنوان التحديث</label>
-            <input id="admUpdTitle" class="portal-input" value="${esc(appUpdate.title || "")}" maxlength="160" />
-          </div>
-          <div class="portal-field">
-            <label for="admUpdVerName">اسم الإصدار (مثال: v2.1.0)</label>
-            <input id="admUpdVerName" class="portal-input" value="${esc(appUpdate.versionName || "v2.0.0")}" maxlength="40" />
-          </div>
-          <div class="portal-field">
-            <label for="admUpdVerCode">رقم الكود (مثال: 210)</label>
-            <input id="admUpdVerCode" type="number" min="1" class="portal-input" value="${esc(appUpdate.versionCode || 200)}" />
-          </div>
-          <div class="portal-field">
-            <label for="admUpdDate">تاريخ الإصدار</label>
-            <input id="admUpdDate" type="date" class="portal-input" value="${esc(appUpdate.releaseDate || new Date().toISOString().slice(0, 10))}" />
-          </div>
-          <div class="portal-field">
-            <label for="admUpdSize">حجم الملف (MB)</label>
-            <input id="admUpdSize" type="number" step="0.1" min="0" class="portal-input" value="${esc(sizeMb)}" />
-          </div>
-          <div class="portal-field full">
-            <label for="admUpdApkUrl">رابط تحميل APK المباشر</label>
-            <input id="admUpdApkUrl" type="url" class="portal-input" value="${esc(appUpdate.apkUrl || "")}" maxlength="1000" />
-          </div>
-          <div class="portal-field full">
-            <label for="admUpdLog">مميزات التحديث (سطر لكل ميزة)</label>
-            <textarea id="admUpdLog" class="portal-textarea">${esc(changelogStr)}</textarea>
+      <div class="adm-stack">
+        <div class="adm-card" style="padding:16px 20px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <strong style="color:#fff; font-size:0.96rem;">الإصدار المسجّل سحابياً: ${esc(appUpdate.versionName || "v2.0.0")} (كود ${esc(appUpdate.versionCode || 200)})</strong>
+              <div style="color:#8ea99f; font-size:0.8rem; margin-top:2px;">تاريخ الإصدار: ${esc(appUpdate.releaseDate || "—")} • الحجم: ${esc(sizeMb)} MB</div>
+            </div>
+            <span class="adm-pill ${appUpdate.isUpdateActive ? "ok" : "muted"}">
+              ${appUpdate.isUpdateActive ? "نشط ومفعّل للجميع" : "متوقف حالياً"}
+            </span>
           </div>
         </div>
 
-        <div class="portal-switch-row" style="margin-top:0.85rem;">
-          <div>
-            <strong>تحديث إجباري</strong>
-            <span>يطلب من المستخدم التحديث قبل متابعة استخدام التطبيق</span>
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h3>إدارة نشر التحديثات السحابية</h3>
+              <p>انشر تحديثاً جديداً ليصل إشعاره تلقائياً إلى أجهزة المستخدمين</p>
+            </div>
           </div>
-          <label class="portal-toggle">
-            <input type="checkbox" id="admUpdMandatory" ${appUpdate.isMandatory ? "checked" : ""} />
-            <span class="portal-toggle-slider"></span>
-          </label>
-        </div>
 
-        <div class="portal-actions-row">
-          <button type="button" class="portal-btn gold" id="admUpdPublishBtn">نشر وتفعيل التحديث للجميع 🚀</button>
-          <button type="button" class="portal-btn danger" id="admUpdWithdrawBtn">سحب وإيقاف التحديث الحالي</button>
+          <div class="adm-form-grid">
+            <div class="adm-field full">
+              <label for="admUpdTitle">عنوان التحديث</label>
+              <input id="admUpdTitle" class="adm-input" value="${esc(appUpdate.title || "")}" maxlength="160" />
+            </div>
+            <div class="adm-field">
+              <label for="admUpdVerName">اسم الإصدار (مثال: v2.1.0)</label>
+              <input id="admUpdVerName" class="adm-input" dir="ltr" value="${esc(appUpdate.versionName || "v2.0.0")}" maxlength="40" />
+            </div>
+            <div class="adm-field">
+              <label for="admUpdVerCode">رقم الكود (مثال: 210)</label>
+              <input id="admUpdVerCode" type="number" min="1" class="adm-input" value="${esc(appUpdate.versionCode || 200)}" />
+            </div>
+            <div class="adm-field">
+              <label for="admUpdDate">تاريخ الإصدار</label>
+              <input id="admUpdDate" type="date" class="adm-input" value="${esc(appUpdate.releaseDate || new Date().toISOString().slice(0, 10))}" />
+            </div>
+            <div class="adm-field">
+              <label for="admUpdSize">حجم الملف (MB)</label>
+              <input id="admUpdSize" type="number" step="0.1" min="0" class="adm-input" value="${esc(sizeMb)}" />
+            </div>
+            <div class="adm-field full">
+              <label for="admUpdApkUrl">رابط تحميل APK المباشر</label>
+              <input id="admUpdApkUrl" type="url" dir="ltr" class="adm-input" value="${esc(appUpdate.apkUrl || "")}" maxlength="1000" />
+            </div>
+            <div class="adm-field full">
+              <label for="admUpdLog">مميزات التحديث (سطر لكل ميزة)</label>
+              <textarea id="admUpdLog" class="adm-textarea" style="min-height:130px;">${esc(changelogStr)}</textarea>
+            </div>
+          </div>
+
+          <div class="adm-switch-row" style="margin-top:16px;">
+            <div>
+              <strong>تحديث إجباري</strong>
+              <span>يلزم المستخدم بالتحديث قبل متابعة استخدام التطبيق</span>
+            </div>
+            <label class="adm-toggle" aria-label="تحديث إجباري">
+              <input type="checkbox" id="admUpdMandatory" ${appUpdate.isMandatory ? "checked" : ""} />
+              <span class="adm-toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="adm-card-actions">
+            <button type="button" class="p-btn gold" id="admUpdPublishBtn">نشر وتفعيل التحديث للجميع</button>
+            <button type="button" class="p-btn danger" id="admUpdWithdrawBtn">سحب وإيقاف التحديث الحالي</button>
+          </div>
         </div>
       </div>
     `;
@@ -727,88 +983,110 @@ export function createAdminPortalController(container, user, setStatus) {
     };
 
     body.querySelector("#admUpdPublishBtn").addEventListener("click", () => {
-      writeUpdate(true, "تم نشر التحديث سحابياً لجميع المستخدمين بنجاح 🚀✅");
+      writeUpdate(true, "تم نشر التحديث سحابياً لجميع المستخدمين");
     });
     body.querySelector("#admUpdWithdrawBtn").addEventListener("click", () => {
-      writeUpdate(false, "تم سحب وإيقاف التحديث الحالي سحابياً ✅");
+      writeUpdate(false, "تم سحب وإيقاف التحديث الحالي");
     });
   }
 
   function renderBroadcasts(body) {
     body.innerHTML = `
-      <div class="portal-card">
-        <h4>إرسال إشعار سحابي لجميع المستخدمين 📢</h4>
-        <p class="portal-card-sub">يصل فوراً كإشعار داخل هواتف كل مستخدمي تطبيق دار الأرقم.</p>
-        <div class="portal-chips">
-          <button type="button" class="portal-chip" data-tpl="kahf">🕌 تذكير سورة الكهف</button>
-          <button type="button" class="portal-chip" data-tpl="azkar">🌿 أذكار المساء</button>
-          <button type="button" class="portal-chip" data-tpl="ramadan">🌙 تهنئة رمضان</button>
-        </div>
-        <div class="portal-form-grid">
-          <div class="portal-field full">
-            <label for="admBrTitle">عنوان الإشعار</label>
-            <input id="admBrTitle" class="portal-input" value="تنبيه من دار الأرقم" maxlength="120" />
-          </div>
-          <div class="portal-field full">
-            <label for="admBrMsg">نص الرسالة</label>
-            <textarea id="admBrMsg" class="portal-textarea" maxlength="600" placeholder="اكتب رسالتك هنا..."></textarea>
-          </div>
-        </div>
-        <div class="portal-actions-row">
-          <button type="button" class="portal-btn gold" id="admBrSendBtn">إرسال الإشعار لجميع الأجهزة 📢</button>
-        </div>
-      </div>
-
-      <div class="portal-card">
-        <h4>حملة طلب تقييم التطبيق من جميع المستخدمين ⭐</h4>
-        <p class="portal-card-sub">تُظهر نافذة تقييم أنيقة داخل التطبيق وتنعكس التقييمات فوراً في قسم التقييمات بالموقع.</p>
-        <div class="portal-form-grid">
-          <div class="portal-field full">
-            <label for="admRateTitle">عنوان رسالة التقييم</label>
-            <input id="admRateTitle" class="portal-input" value="${esc(ratingPrompt.title)}" maxlength="120" />
-          </div>
-          <div class="portal-field full">
-            <label for="admRateMsg">نص الدعوة للتقييم</label>
-            <textarea id="admRateMsg" class="portal-textarea" maxlength="500">${esc(ratingPrompt.message)}</textarea>
-          </div>
-        </div>
-        <div class="portal-switch-row" style="margin-top:0.85rem;">
-          <div>
-            <strong>تخطي من قيّم التطبيق مسبقاً</strong>
-            <span>يُظهر الرسالة فقط لمن لم يرسل تقييمه بعد</span>
-          </div>
-          <label class="portal-toggle">
-            <input type="checkbox" id="admRateSkip" ${ratingPrompt.skipAlreadyRated !== false ? "checked" : ""} />
-            <span class="portal-toggle-slider"></span>
-          </label>
-        </div>
-        <div class="portal-actions-row">
-          <button type="button" class="portal-btn gold" id="admRateLaunchBtn">إرسال حملة التقييم للجميع ⭐</button>
-          <button type="button" class="portal-btn danger" id="admRateStopBtn">إيقاف الحملة الحالية</button>
-        </div>
-      </div>
-
-      <div class="portal-card">
-        <h4>آخر الإشعارات المرسلة (${broadcasts.length})</h4>
-        <div style="margin-top:0.65rem;">
-          ${broadcasts.length ? broadcasts.map((b) => `
-            <div class="portal-list-item">
-              <div style="flex:1; min-width:200px;">
-                <strong style="color:#fffbf0; display:block;">${esc(b.title)}</strong>
-                <div style="color:#b8d7ce; font-size:0.86rem; margin-top:0.2rem;">${esc(b.message)}</div>
-                <small style="color:#8db3a8;">${esc(fmtDateAr(b.timestamp))}</small>
+      <div class="adm-stack">
+        <div class="adm-two-col">
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <div>
+                <h3>إرسال إشعار سحابي عام</h3>
+                <p>يصل فوراً لجميع مستخدمي تطبيق دار الأرقم</p>
               </div>
-              <button type="button" class="portal-btn danger" style="min-height:36px; padding:0.3rem 0.7rem;" data-del-br="${esc(b.id)}">حذف</button>
             </div>
-          `).join("") : `<div class="portal-empty" style="padding:1rem;">لا توجد إشعارات مرسلة مؤخراً.</div>`}
+            <div class="adm-chips">
+              <button type="button" class="adm-chip" data-tpl="kahf">سورة الكهف</button>
+              <button type="button" class="adm-chip" data-tpl="azkar">أذكار المساء</button>
+              <button type="button" class="adm-chip" data-tpl="ramadan">تهنئة رمضان</button>
+            </div>
+            <div class="adm-form-grid">
+              <div class="adm-field full">
+                <label for="admBrTitle">عنوان الإشعار</label>
+                <input id="admBrTitle" class="adm-input" value="تنبيه من دار الأرقم" maxlength="120" />
+              </div>
+              <div class="adm-field full">
+                <label for="admBrMsg">نص الرسالة</label>
+                <textarea id="admBrMsg" class="adm-textarea" maxlength="600" placeholder="اكتب رسالتك هنا..."></textarea>
+              </div>
+            </div>
+            <div class="adm-card-actions">
+              <button type="button" class="p-btn gold" id="admBrSendBtn">إرسال لجميع الأجهزة</button>
+            </div>
+          </div>
+
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <div>
+                <h3>حملة طلب تقييم التطبيق</h3>
+                <p>تظهر التقييمات المرسلة فوراً في الموقع الرسمي</p>
+              </div>
+              <span class="adm-pill ${ratingPrompt.enabled ? "ok" : "muted"}">
+                ${ratingPrompt.enabled ? "مُفعّلة" : "متوقفة"}
+              </span>
+            </div>
+            <div class="adm-form-grid">
+              <div class="adm-field full">
+                <label for="admRateTitle">عنوان نافذة التقييم</label>
+                <input id="admRateTitle" class="adm-input" value="${esc(ratingPrompt.title)}" maxlength="120" />
+              </div>
+              <div class="adm-field full">
+                <label for="admRateMsg">نص الدعوة للتقييم</label>
+                <textarea id="admRateMsg" class="adm-textarea" maxlength="500">${esc(ratingPrompt.message)}</textarea>
+              </div>
+            </div>
+            <div class="adm-switch-row" style="margin-top:14px;">
+              <div>
+                <strong>تخطي من قيّم مسبقاً</strong>
+                <span>إظهار الرسالة فقط لمن لم يرسل تقييمه بعد</span>
+              </div>
+              <label class="adm-toggle" aria-label="تخطي من قيّم مسبقاً">
+                <input type="checkbox" id="admRateSkip" ${ratingPrompt.skipAlreadyRated !== false ? "checked" : ""} />
+                <span class="adm-toggle-slider"></span>
+              </label>
+            </div>
+            <div class="adm-card-actions">
+              <button type="button" class="p-btn gold" id="admRateLaunchBtn">إطلاق الحملة</button>
+              <button type="button" class="p-btn danger" id="admRateStopBtn">إيقاف الحملة</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h3>سجل الإشعارات الأخيرة (${broadcasts.length})</h3>
+              <p>يمكنك حذف أي إشعار من السجل السحابي في أي وقت</p>
+            </div>
+          </div>
+          ${broadcasts.length ? `
+            <div class="adm-list">
+              ${broadcasts.map((b) => `
+                <div class="adm-list-row">
+                  <div class="adm-list-row-main">
+                    <strong>${esc(b.title)}</strong>
+                    <p>${esc(b.message)}</p>
+                    <small>${esc(fmtDateAr(b.timestamp))}</small>
+                  </div>
+                  <button type="button" class="p-btn danger sm" data-del-br="${esc(b.id)}">حذف</button>
+                </div>
+              `).join("")}
+            </div>
+          ` : `<div class="adm-empty">لا توجد إشعارات مرسلة مؤخراً.</div>`}
         </div>
       </div>
     `;
 
     const TPL = {
-      kahf: ["تذكير يوم الجمعة 🕌", "لا تنسوا قراءة سورة الكهف والإكثار من الصلاة على النبي ﷺ."],
-      azkar: ["حان وقت أذكار المساء 🌿", "حصّن نفسك بذكر الله اليوم، افتح قسم الأذكار الآن."],
-      ramadan: ["رمضان مبارك 🌙", "تقبّل الله منا ومنكم صالح الأعمال — تصفح إمساكية رمضان 2027 داخل التطبيق."]
+      kahf: ["تذكير يوم الجمعة", "لا تنسوا قراءة سورة الكهف والإكثار من الصلاة على النبي ﷺ."],
+      azkar: ["حان وقت أذكار المساء", "حصّن نفسك بذكر الله اليوم، افتح قسم الأذكار الآن."],
+      ramadan: ["رمضان مبارك", "تقبّل الله منا ومنكم صالح الأعمال — تصفح إمساكية رمضان 2027 داخل التطبيق."]
     };
     body.querySelectorAll("[data-tpl]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -838,7 +1116,7 @@ export function createAdminPortalController(container, user, setStatus) {
           updatedAt: serverTimestamp()
         });
         body.querySelector("#admBrMsg").value = "";
-        setStatus("تم إرسال الإشعار السحابي لجميع مستخدمي التطبيق 📢✅", "ok");
+        setStatus("تم إرسال الإشعار السحابي لجميع الأجهزة", "ok");
       } catch (err) {
         console.error(err);
         setStatus("تعذّر إرسال الإشعار السحابي.", "err");
@@ -849,7 +1127,7 @@ export function createAdminPortalController(container, user, setStatus) {
       btn.addEventListener("click", async () => {
         try {
           await deleteDoc(doc(db, "cloud_broadcasts", btn.dataset.delBr));
-          setStatus("تم حذف الإشعار ✅", "ok");
+          setStatus("تم حذف الإشعار", "ok");
         } catch (err) {
           console.error(err);
           setStatus("تعذّر حذف الإشعار.", "err");
@@ -876,10 +1154,10 @@ export function createAdminPortalController(container, user, setStatus) {
       }
     };
     body.querySelector("#admRateLaunchBtn").addEventListener("click", () => {
-      saveRate(true, "تم إطلاق حملة التقييم لجميع المستخدمين بنجاح ⭐✅");
+      saveRate(true, "تم إطلاق حملة التقييم لجميع المستخدمين");
     });
     body.querySelector("#admRateStopBtn").addEventListener("click", () => {
-      saveRate(false, "تم إيقاف حملة التقييم ✅");
+      saveRate(false, "تم إيقاف حملة التقييم");
     });
   }
 
@@ -899,45 +1177,100 @@ export function createAdminPortalController(container, user, setStatus) {
       })
       .sort((a, b) => b.count - a.count);
     const maxCountry = countryList.length ? countryList[0].count : 1;
+    const versionList = [...byVersion.entries()].sort((a, b) => b[1] - a[1]);
+    const avgRating = reviews.length
+      ? (reviews.reduce((acc, r) => acc + Number(r.rating || 0), 0) / reviews.length).toFixed(1)
+      : "—";
 
     body.innerHTML = `
-      <div class="portal-card">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; margin-bottom:0.9rem;">
-          <div>
-            <h4 style="margin:0;">توزيع المستخدمين حسب الدولة (${installs.length} جهاز)</h4>
-            <p class="portal-card-sub" style="margin:0.2rem 0 0;">بيانات إحصائية غير شخصية مرئية للأدمن فقط.</p>
+      <div class="adm-stack">
+        <div class="adm-kpi-grid cols-4">
+          <div class="adm-kpi">
+            <div class="adm-kpi-content">
+              <div class="adm-kpi-label">الأجهزة النشطة</div>
+              <div class="adm-kpi-val">${installs.length}</div>
+            </div>
+            <div class="adm-kpi-icon emerald">${ICONS.audience}</div>
           </div>
-          <button type="button" class="portal-btn" id="admAudRefreshBtn">↻ تحديث الإحصائيات</button>
+          <div class="adm-kpi">
+            <div class="adm-kpi-content">
+              <div class="adm-kpi-label">عدد الدول</div>
+              <div class="adm-kpi-val">${countryList.length}</div>
+            </div>
+            <div class="adm-kpi-icon">${ICONS.globe}</div>
+          </div>
+          <div class="adm-kpi">
+            <div class="adm-kpi-content">
+              <div class="adm-kpi-label">عدد التقييمات</div>
+              <div class="adm-kpi-val">${reviews.length}</div>
+            </div>
+            <div class="adm-kpi-icon">${ICONS.star}</div>
+          </div>
+          <div class="adm-kpi">
+            <div class="adm-kpi-content">
+              <div class="adm-kpi-label">متوسط التقييم</div>
+              <div class="adm-kpi-val">${avgRating}</div>
+            </div>
+            <div class="adm-kpi-icon emerald">${ICONS.star}</div>
+          </div>
         </div>
-        ${countryList.length ? countryList.map((c) => `
-          <div class="portal-country-row">
-            <div>${esc(flagFromCode(c.code))} ${esc(c.name)}</div>
-            <div class="portal-bar-track"><div class="portal-bar-fill" style="width:${Math.round((c.count / maxCountry) * 100)}%;"></div></div>
-            <strong style="text-align:left; color:#f3d98b;">${c.count}</strong>
-          </div>
-        `).join("") : `<div class="portal-empty" style="padding:1rem;">لا توجد بيانات أجهزة مسجّلة حتى الآن.</div>`}
-      </div>
 
-      <div class="portal-card">
-        <h4>تقييمات المستخدمين المباشرة (${reviews.length})</h4>
-        <div style="margin-top:0.65rem;">
-          ${reviews.length ? reviews.map((r) => `
-            <div class="portal-list-item">
-              <div style="flex:1; min-width:200px;">
-                <strong style="color:#fffbf0;">${esc(r.reviewerName || "مستخدم")}</strong>
-                <span style="color:#f5df98; margin-right:0.5rem;">${"★".repeat(Math.max(1, Math.min(5, Number(r.rating || 5))))}</span>
-                <div style="color:#b8d7ce; font-size:0.86rem; margin-top:0.25rem;">${esc(r.comment || "بدون تعليق نصي")}</div>
-                <small style="color:#8db3a8;">الإصدار ${esc(r.appVersion || "—")} • ${esc(fmtDateAr(r.updatedAt))}</small>
+        <div class="adm-two-col">
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <div>
+                <h3>توزيع الأجهزة حسب الدولة</h3>
+                <p>بيانات إحصائية غير شخصية مرئية للمشرف فقط</p>
+              </div>
+              <button type="button" class="p-btn sm" id="admAudRefreshBtn">${ICONS.refresh}<span>تحديث</span></button>
+            </div>
+            ${countryList.length ? `
+              <div class="adm-country-list">
+                ${countryList.map((c) => `
+                  <div class="adm-country-row">
+                    <div class="adm-country-name">${esc(flagFromCode(c.code))} ${esc(c.name)}</div>
+                    <div class="adm-bar-track"><div class="adm-bar-fill" style="width:${Math.round((c.count / maxCountry) * 100)}%;"></div></div>
+                    <div class="adm-country-count">${c.count}</div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `<div class="adm-empty">لا توجد بيانات أجهزة مسجّلة بعد.</div>`}
+            ${versionList.length ? `
+              <div class="adm-version-badges">
+                ${versionList.map(([ver, cnt]) => `<span class="adm-pill gold">${esc(ver)}: ${cnt}</span>`).join("")}
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <div>
+                <h3>أحدث تقييمات المستخدمين (${reviews.length})</h3>
+                <p>تظهر تلقائياً في الموقع الرسمي</p>
               </div>
             </div>
-          `).join("") : `<div class="portal-empty" style="padding:1rem;">لا توجد تقييمات بعد.</div>`}
+            ${reviews.length ? `
+              <div class="adm-list">
+                ${reviews.map((r) => `
+                  <div class="adm-list-row">
+                    <div class="adm-list-row-main">
+                      <strong>${esc(r.reviewerName || "مستخدم")}</strong>
+                      <span style="color:#f3d982; margin-right:8px; font-size:0.86rem;">${"★".repeat(Math.max(1, Math.min(5, Number(r.rating || 5))))}</span>
+                      <p>${esc(r.comment || "بدون تعليق نصي")}</p>
+                      <small>الإصدار ${esc(r.appVersion || "—")} • ${esc(fmtDateAr(r.updatedAt))}</small>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `<div class="adm-empty">لا توجد تقييمات حتى الآن.</div>`}
+          </div>
         </div>
       </div>
     `;
 
     body.querySelector("#admAudRefreshBtn").addEventListener("click", async () => {
       await refreshAudience();
-      setStatus("تم تحديث إحصائيات الجمهور والتقييمات ✅", "ok");
+      setStatus("تم تحديث إحصائيات الجمهور والتقييمات", "ok");
     });
   }
 
