@@ -27,7 +27,7 @@ export const ADMIN_EMAIL = "virusahlawy@gmail.com";
 export const DATABASE_ID = "ai-studio-android-5cde37dc-0900-476a-a70a-c31b1d80c823";
 
 const firebaseConfig = {
-  apiKey: "__FIREBASE_WEB_API_KEY__",
+  apiKey: "AIzaSyDI02cyRV8gK8wU-nZQqmd1TCEuzipWIGw",
   authDomain: "mahmouditech-fef52.firebaseapp.com",
   projectId: "mahmouditech-fef52",
   storageBucket: "mahmouditech-fef52.firebasestorage.app",
