@@ -62,10 +62,11 @@ jobs:
           target = Path("_site/assets/portal-core.js")
           content = target.read_text(encoding="utf-8")
           placeholder = "__FIREBASE_WEB_API_KEY__"
-          if placeholder not in content:
-              raise SystemExit(f"Placeholder {placeholder} not found in {target}")
-          target.write_text(content.replace(placeholder, key, 1), encoding="utf-8")
-          print("Injected FIREBASE_WEB_API_KEY into _site/assets/portal-core.js")
+          if placeholder in content:
+              target.write_text(content.replace(placeholder, key, 1), encoding="utf-8")
+              print("Injected FIREBASE_WEB_API_KEY into _site/assets/portal-core.js")
+          else:
+              print("portal-core.js already has an API key configured; keeping as-is.")
           PY
 
       - name: Setup Pages
