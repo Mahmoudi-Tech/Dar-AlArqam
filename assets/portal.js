@@ -127,7 +127,7 @@ function friendlyAuthError(err) {
     return `النطاق (${window.location.hostname}) محظور في قيود مفتاح API بـ Google Cloud — أضِف https://${window.location.hostname}/* في Websites (HTTP referrers).`;
   }
   if (code === "auth/invalid-api-key" || lower.includes("api-key-not-valid") || lower.includes("api_key_invalid")) {
-    return "مفتاح Firebase API غير صالح أو لم يُحقن بعد — تأكد من إضافة FIREBASE_WEB_API_KEY في GitHub Secrets وتشغيل النشر عبر GitHub Actions.";
+    return "مفتاح Firebase API غير صالح أو موقوف — تحقق من المفتاح في assets/portal-core.js وقيود الدومين في Google Cloud Console.";
   }
   if (code === "auth/operation-not-allowed") {
     return "تسجيل الدخول بحساب Google غير مفعّل في Firebase Authentication.";
