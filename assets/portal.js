@@ -111,7 +111,9 @@ function closePortal() {
 }
 
 function friendlyAuthError(err) {
-  const code = err && err.code ? err.code : "";
+  const code = err && err.code ? String(err.code) : "";
+  const msg = err && err.message ? String(err.message) : "";
+  const lower = (code + " " + msg).toLowerCase();
   if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
     return "تم إلغاء نافذة تسجيل الدخول.";
   }
@@ -121,10 +123,24 @@ function friendlyAuthError(err) {
   if (code === "auth/unauthorized-domain") {
     return `النطاق (${window.location.hostname}) غير مضاف في Authorized domains بإعدادات Firebase Authentication.`;
   }
+  if (lower.includes("referer") || lower.includes("requests-from-referer") || lower.includes("api_key_http_referrer_blocked")) {
+    return `النطاق (${window.location.hostname}) محظور في قيود مفتاح API بـ Google Cloud — أضِف https://${window.location.hostname}/* في Websites (HTTP referrers).`;
+  }
+  if (code === "auth/invalid-api-key" || lower.includes("api-key-not-valid") || lower.includes("api_key_invalid")) {
+    return "مفتاح Firebase API غير صالح أو لم يُحقن بعد — تأكد من إضافة FIREBASE_WEB_API_KEY في GitHub Secrets وتشغيل النشر عبر GitHub Actions.";
+  }
+  if (code === "auth/operation-not-allowed") {
+    return "تسجيل الدخول بحساب Google غير مفعّل في Firebase Authentication.";
+  }
+  if (code === "auth/web-storage-unsupported") {
+    return "المتصفح يمنع التخزين المحلي المطلوب لتسجيل الدخول.";
+  }
   if (code === "auth/network-request-failed") {
     return "تعذّر الاتصال بخدمة Google — تحقق من الإنترنت وحاول مرة أخرى.";
   }
-  return "تعذّر تسجيل الدخول بحساب Google حالياً.";
+  return code
+    ? `تعذّر تسجيل الدخول بحساب Google حالياً (${code}).`
+    : "تعذّر تسجيل الدخول بحساب Google حالياً.";
 }
 
 async function handleSignIn() {
