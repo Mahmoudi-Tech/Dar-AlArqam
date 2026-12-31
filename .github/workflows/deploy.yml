@@ -1,0 +1,81 @@
+name: Deploy Website to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build static site with Firebase Web API Key from GitHub Secrets
+        env:
+          FIREBASE_WEB_API_KEY: ${{ secrets.FIREBASE_WEB_API_KEY }}
+        run: |
+          if [ -z "$FIREBASE_WEB_API_KEY" ]; then
+            echo "::error::Missing repository secret FIREBASE_WEB_API_KEY. Add it in Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+          rm -rf _site
+          mkdir -p _site
+
+          if [ -f "index.html" ] && [ -d "assets" ]; then
+            SRC="."
+          elif [ -f "website/index.html" ] && [ -d "website/assets" ]; then
+            SRC="website"
+          else
+            echo "::error::Could not find index.html and assets/ directory."
+            exit 1
+          fi
+
+          cp "$SRC/index.html" _site/
+          cp -r "$SRC/assets" _site/
+
+          for f in CNAME robots.txt sitemap.xml favicon.ico; do
+            if [ -e "$SRC/$f" ]; then
+              cp -r "$SRC/$f" _site/
+            fi
+          done
+
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          key = os.environ["FIREBASE_WEB_API_KEY"].strip()
+          target = Path("_site/assets/portal-core.js")
+          content = target.read_text(encoding="utf-8")
+          placeholder = "__FIREBASE_WEB_API_KEY__"
+          if placeholder not in content:
+              raise SystemExit(f"Placeholder {placeholder} not found in {target}")
+          target.write_text(content.replace(placeholder, key, 1), encoding="utf-8")
+          print("Injected FIREBASE_WEB_API_KEY into _site/assets/portal-core.js")
+          PY
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
