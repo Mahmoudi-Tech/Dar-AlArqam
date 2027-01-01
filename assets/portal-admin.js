@@ -1396,6 +1396,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
               </div>
             </div>
             <div class="adm-chips">
+              <button type="button" class="adm-chip" data-tpl="congrats">تهنئة مباركة</button>
               <button type="button" class="adm-chip" data-tpl="kahf">سورة الكهف</button>
               <button type="button" class="adm-chip" data-tpl="azkar">أذكار المساء</button>
               <button type="button" class="adm-chip" data-tpl="ramadan">تهنئة رمضان</button>
@@ -1407,7 +1408,24 @@ export function createAdminPortalController(container, user, setStatus, actions 
               </div>
               <div class="adm-field full">
                 <label for="admBrMsg">نص الرسالة</label>
-                <textarea id="admBrMsg" class="adm-textarea" maxlength="600" placeholder="اكتب رسالتك الإسلامية هنا..."></textarea>
+                <textarea id="admBrMsg" class="adm-textarea" maxlength="600" placeholder="اكتب رسالتك أو تهنئتك الإسلامية هنا..."></textarea>
+              </div>
+            </div>
+            <div class="adm-br-img-box">
+              <div class="adm-br-img-top">
+                <div>
+                  <strong>صورة تهنئة أو إشعار (اختياري)</strong>
+                  <small>اختر صورة من جهازك (تُضغط تلقائياً) أو الصق رابط HTTPS مباشر</small>
+                </div>
+                <label class="p-btn ghost sm" style="cursor:pointer;">
+                  اختيار صورة
+                  <input id="admBrImgFile" type="file" accept="image/*" hidden />
+                </label>
+              </div>
+              <input id="admBrImgUrl" type="url" class="adm-input" placeholder="https://example.com/greeting.jpg" maxlength="1000" />
+              <div id="admBrImgPreviewWrap" class="adm-br-img-preview-wrap" hidden>
+                <img id="admBrImgPreview" alt="معاينة الصورة" />
+                <button type="button" id="admBrImgRemove" class="adm-br-img-remove" aria-label="حذف الصورة">×</button>
               </div>
             </div>
             <div class="adm-duration-box">
@@ -1477,21 +1495,124 @@ export function createAdminPortalController(container, user, setStatus, actions 
           </div>
           ${broadcasts.length ? `
             <div class="adm-list">
-              ${broadcasts.map((b) => `
+              ${broadcasts.map((b) => {
+                const rawImg = (b.imageBase64 || b.imageUrl || "").trim();
+                const safeImg = (rawImg.startsWith("https://") || /^data:image\/(jpeg|png|webp);base64,/i.test(rawImg)) ? rawImg : "";
+                return `
                 <div class="adm-list-row">
                   <div class="adm-list-row-main">
                     <strong>${esc(b.title)}<span class="adm-br-dur-badge">${Number(b.displayDurationSeconds) >= 3 ? Number(b.displayDurationSeconds) : 10} ث</span></strong>
+                    ${safeImg ? `<img class="adm-br-hist-thumb" src="${esc(safeImg)}" alt="صورة الإشعار" loading="lazy" />` : ""}
                     <p>${esc(b.message)}</p>
                     <small>${esc(fmtDateAr(b.timestamp))}</small>
                   </div>
                   <button type="button" class="p-btn danger sm" data-del-br="${esc(b.id)}">حذف</button>
-                </div>
-              `).join("")}
+                </div>`;
+              }).join("")}
             </div>
           ` : `<div class="adm-empty">لا توجد إشعارات مرسلة مؤخراً.</div>`}
         </div>
       </div>
     `;
+
+    let selectedBrImageBase64 = "";
+    const brImgFile = body.querySelector("#admBrImgFile");
+    const brImgUrl = body.querySelector("#admBrImgUrl");
+    const brImgWrap = body.querySelector("#admBrImgPreviewWrap");
+    const brImgPreview = body.querySelector("#admBrImgPreview");
+    const brImgRemove = body.querySelector("#admBrImgRemove");
+
+    const getSafeBrImage = (raw) => {
+      const s = String(raw || "").trim();
+      if (s.startsWith("https://")) return s;
+      if (/^data:image\/(jpeg|png|webp);base64,/i.test(s)) return s;
+      return "";
+    };
+
+    const syncBrImagePreview = () => {
+      const src = getSafeBrImage(selectedBrImageBase64 || brImgUrl?.value || "");
+      if (src) {
+        brImgPreview.src = src;
+        brImgWrap.hidden = false;
+      } else {
+        brImgPreview.removeAttribute("src");
+        brImgWrap.hidden = true;
+      }
+    };
+
+    const compressFileToJpegBase64 = (file) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("تعذّرت قراءة ملف الصورة"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("ملف الصورة غير صالح"));
+        img.onload = () => {
+          const maxDim = 720;
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.max(1, Math.round(w * ratio));
+            h = Math.max(1, Math.round(h * ratio));
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          let quality = 0.82;
+          let out = canvas.toDataURL("image/jpeg", quality);
+          while (out.length > 240000 && quality > 0.3) {
+            quality -= 0.1;
+            out = canvas.toDataURL("image/jpeg", quality);
+          }
+          if (out.length > 240000) {
+            const smW = Math.max(1, Math.round(w * 0.65));
+            const smH = Math.max(1, Math.round(h * 0.65));
+            canvas.width = smW;
+            canvas.height = smH;
+            canvas.getContext("2d").drawImage(img, 0, 0, smW, smH);
+            out = canvas.toDataURL("image/jpeg", 0.58);
+          }
+          if (out.length > 240000) {
+            reject(new Error("حجم الصورة كبير جداً بعد الضغط، اختر صورة أصغر."));
+          } else {
+            resolve(out);
+          }
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    if (brImgFile) {
+      brImgFile.addEventListener("change", async () => {
+        const file = brImgFile.files?.[0];
+        if (!file) return;
+        try {
+          selectedBrImageBase64 = await compressFileToJpegBase64(file);
+          if (brImgUrl) brImgUrl.value = "";
+          syncBrImagePreview();
+          setStatus("تم تجهيز الصورة للإرسال بنجاح", "ok");
+        } catch (err) {
+          setStatus(err.message || "تعذّر تجهيز الصورة", "err");
+        } finally {
+          brImgFile.value = "";
+        }
+      });
+    }
+    if (brImgUrl) {
+      brImgUrl.addEventListener("input", () => {
+        if (brImgUrl.value.trim()) selectedBrImageBase64 = "";
+        syncBrImagePreview();
+      });
+    }
+    if (brImgRemove) {
+      brImgRemove.addEventListener("click", () => {
+        selectedBrImageBase64 = "";
+        if (brImgUrl) brImgUrl.value = "";
+        syncBrImagePreview();
+      });
+    }
 
     const readBrDuration = () => {
       const raw = Number(body.querySelector("#admBrDuration")?.value);
@@ -1506,8 +1627,9 @@ export function createAdminPortalController(container, user, setStatus, actions 
       try { localStorage.setItem("da_br_duration_sec", String(sec)); } catch (_) {}
     };
 
-    const showIslamicPreviewToast = (title, message, sec) => {
+    const showIslamicPreviewToast = (title, message, sec, imgSrc = "") => {
       document.querySelectorAll(".islamic-side-toast").forEach((el) => el.remove());
+      const safeImg = getSafeBrImage(imgSrc);
       const toast = document.createElement("div");
       toast.className = "islamic-side-toast";
       toast.setAttribute("role", "status");
@@ -1524,6 +1646,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
             </div>
             <button type="button" class="islamic-side-toast-close" aria-label="إغلاق">×</button>
           </div>
+          ${safeImg ? `<img class="islamic-side-toast-img" src="${esc(safeImg)}" alt="صورة الإشعار" />` : ""}
           <p class="islamic-side-toast-body">${esc(message)}</p>
           <div class="islamic-side-toast-foot">
             <span>معاينة حية من اليمين</span>
@@ -1579,6 +1702,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
     });
 
     const TPL = {
+      congrats: ["تهنئة مباركة من دار الأرقم", "كل عام وأنتم بخير، تقبّل الله منا ومنكم صالح الأعمال وجعل أيامكم عامرة بالخير والبركة."],
       kahf: ["تذكير يوم الجمعة", "لا تنسوا قراءة سورة الكهف والإكثار من الصلاة على النبي ﷺ."],
       azkar: ["حان وقت أذكار المساء", "حصّن نفسك بذكر الله اليوم، افتح قسم الأذكار الآن."],
       ramadan: ["رمضان مبارك", "تقبّل الله منا ومنكم صالح الأعمال — تصفح إمساكية رمضان 2027 داخل التطبيق."]
@@ -1597,34 +1721,49 @@ export function createAdminPortalController(container, user, setStatus, actions 
       syncDurChips(sec);
       const title = (body.querySelector("#admBrTitle").value || "تنبيه من دار الأرقم").trim().slice(0, 120);
       const message = (body.querySelector("#admBrMsg").value || `لا تنسَ ذكر الله والصلاة على النبي ﷺ — معاينة الإشعار الجانبي لمدة ${sec} ثانية.`).trim().slice(0, 600);
-      showIslamicPreviewToast(title, message, sec);
+      const imgSrc = selectedBrImageBase64 || (brImgUrl?.value || "").trim();
+      showIslamicPreviewToast(title, message, sec, imgSrc);
     });
 
     body.querySelector("#admBrSendBtn").addEventListener("click", async () => {
       const title = (body.querySelector("#admBrTitle").value || "تنبيه من دار الأرقم").trim().slice(0, 120);
       const message = (body.querySelector("#admBrMsg").value || "").trim().slice(0, 600);
       const displayDurationSeconds = readBrDuration();
+      const rawUrl = (brImgUrl?.value || "").trim().slice(0, 1000);
+      const cleanUrl = rawUrl.startsWith("https://") ? rawUrl : "";
+      const cleanBase64 = selectedBrImageBase64.trim();
       syncDurChips(displayDurationSeconds);
       if (!message) {
         setStatus("يرجى كتابة نص الإشعار أولاً.", "warn");
         return;
       }
+      if (cleanBase64.length > 250000) {
+        setStatus("حجم الصورة كبير جداً، اختر صورة أصغر.", "err");
+        return;
+      }
       const id = "broadcast_" + Date.now();
+      const payload = {
+        id,
+        title,
+        message,
+        timestamp: Date.now(),
+        sender: "Admin",
+        targetTopic: "all_users",
+        displayDurationSeconds,
+        style: "islamic",
+        updatedAt: serverTimestamp()
+      };
+      if (cleanUrl) payload.imageUrl = cleanUrl;
+      if (cleanBase64) payload.imageBase64 = cleanBase64;
       try {
-        await setDoc(doc(db, "cloud_broadcasts", id), {
-          id,
-          title,
-          message,
-          timestamp: Date.now(),
-          sender: "Admin",
-          targetTopic: "all_users",
-          displayDurationSeconds,
-          style: "islamic",
-          updatedAt: serverTimestamp()
-        });
-        showIslamicPreviewToast(title, message, displayDurationSeconds);
+        await setDoc(doc(db, "cloud_broadcasts", id), payload);
+        showIslamicPreviewToast(title, message, displayDurationSeconds, cleanBase64 || cleanUrl);
         body.querySelector("#admBrMsg").value = "";
-        setStatus(`تم إرسال الإشعار لجميع الأجهزة (مدة الظهور: ${displayDurationSeconds} ث)`, "ok");
+        selectedBrImageBase64 = "";
+        if (brImgUrl) brImgUrl.value = "";
+        syncBrImagePreview();
+        const withImg = (cleanBase64 || cleanUrl) ? " مع الصورة" : "";
+        setStatus(`تم إرسال الإشعار${withImg} لجميع الأجهزة (مدة الظهور: ${displayDurationSeconds} ث)`, "ok");
       } catch (err) {
         console.error(err);
         setStatus("تعذّر إرسال الإشعار.", "err");
