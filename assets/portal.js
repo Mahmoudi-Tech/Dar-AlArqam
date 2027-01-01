@@ -251,7 +251,10 @@ function renderCurrentView() {
   const admin = isVerifiedAdmin(currentUser);
   if (admin && !adminViewingOwnData) {
     cleanupAdmin();
+    const initialTab = window.__pendingPortalAdminTab || "overview";
+    window.__pendingPortalAdminTab = null;
     adminCtrl = createAdminPortalController(portalRoot, currentUser, showStatus, {
+      initialTab,
       onClose: closePortal,
       onSignOut: handleSignOut,
       onSwitchToPersonal: () => {
@@ -285,9 +288,26 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+window.__openPortalAdminTab = (tabId) => {
+  if (!currentUser || !isVerifiedAdmin(currentUser)) {
+    openPortal();
+    return;
+  }
+  adminViewingOwnData = false;
+  if (isOpen && adminCtrl && typeof adminCtrl.switchTab === "function") {
+    adminCtrl.switchTab(tabId);
+    return;
+  }
+  window.__pendingPortalAdminTab = tabId || "overview";
+  openPortal();
+};
+
 onAuthStateChanged(auth, (user) => {
   currentUser = user || null;
   updateNavButton(currentUser);
+  if (typeof window.__setQuranAdminState === "function") {
+    window.__setQuranAdminState(isVerifiedAdmin(currentUser));
+  }
   if (isOpen) {
     renderCurrentView();
   } else if (!currentUser) {
