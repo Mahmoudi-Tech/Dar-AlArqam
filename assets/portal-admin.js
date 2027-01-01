@@ -106,8 +106,8 @@ export function createAdminPortalController(container, user, setStatus, actions 
   let sheikhs = [];
   let ramadanCfg = { ...DEFAULT_RAMADAN };
   let appUpdate = {
-    versionName: "v2.0.1",
-    versionCode: 201,
+    versionName: "v2.0.2",
+    versionCode: 202,
     releaseDate: new Date().toISOString().slice(0, 10),
     apkUrl: "https://github.com/Mahmoudi-Tech/Dar-AlArqam/releases/latest",
     fileSizeBytes: 26214400,
@@ -562,7 +562,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
           <div class="adm-kpi">
             <div class="adm-kpi-content">
               <div class="adm-kpi-label">التحديث الحالي</div>
-              <div class="adm-kpi-val sm">${esc(appUpdate.versionName || "v2.0.1")}</div>
+              <div class="adm-kpi-val sm">${esc(appUpdate.versionName || "v2.0.2")}</div>
               <div class="adm-kpi-sub">${appUpdate.isUpdateActive ? "نشط ومفعّل للمستخدمين" : "متوقف حالياً"}</div>
             </div>
             <div class="adm-kpi-icon">${ICONS.updates}</div>
@@ -1111,7 +1111,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
         <div class="adm-card" style="padding:16px 20px;">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
             <div>
-              <strong style="color:#fff; font-size:0.96rem;">الإصدار المسجّل حالياً: ${esc(appUpdate.versionName || "v2.0.1")} (كود ${esc(appUpdate.versionCode || 201)})</strong>
+              <strong style="color:#fff; font-size:0.96rem;">الإصدار المسجّل حالياً: ${esc(appUpdate.versionName || "v2.0.2")} (كود ${esc(appUpdate.versionCode || 202)})</strong>
               <div style="color:#8ea99f; font-size:0.8rem; margin-top:2px;">تاريخ الإصدار: ${esc(appUpdate.releaseDate || "—")} • الحجم: ${esc(sizeMb)} MB</div>
             </div>
             <span class="adm-pill ${appUpdate.isUpdateActive ? "ok" : "muted"}">
@@ -1135,11 +1135,11 @@ export function createAdminPortalController(container, user, setStatus, actions 
             </div>
             <div class="adm-field">
               <label for="admUpdVerName">اسم الإصدار (مثال: v2.1.0)</label>
-              <input id="admUpdVerName" class="adm-input" dir="ltr" value="${esc(appUpdate.versionName || "v2.0.1")}" maxlength="40" />
+              <input id="admUpdVerName" class="adm-input" dir="ltr" value="${esc(appUpdate.versionName || "v2.0.2")}" maxlength="40" />
             </div>
             <div class="adm-field">
               <label for="admUpdVerCode">رقم الكود (مثال: 210)</label>
-              <input id="admUpdVerCode" type="number" min="1" class="adm-input" value="${esc(appUpdate.versionCode || 201)}" />
+              <input id="admUpdVerCode" type="number" min="1" class="adm-input" value="${esc(appUpdate.versionCode || 202)}" />
             </div>
             <div class="adm-field">
               <label for="admUpdDate">تاريخ الإصدار</label>
@@ -1182,8 +1182,8 @@ export function createAdminPortalController(container, user, setStatus, actions 
       const mb = parseFloat(body.querySelector("#admUpdSize").value) || 25;
       const lines = body.querySelector("#admUpdLog").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 50);
       const payload = {
-        versionName: (body.querySelector("#admUpdVerName").value || "v2.0.1").trim().slice(0, 40),
-        versionCode: Math.max(1, parseInt(body.querySelector("#admUpdVerCode").value, 10) || 201),
+        versionName: (body.querySelector("#admUpdVerName").value || "v2.0.2").trim().slice(0, 40),
+        versionCode: Math.max(1, parseInt(body.querySelector("#admUpdVerCode").value, 10) || 202),
         releaseDate: body.querySelector("#admUpdDate").value || new Date().toISOString().slice(0, 10),
         apkUrl: (body.querySelector("#admUpdApkUrl").value || "").trim().slice(0, 1000),
         fileSizeBytes: Math.round(mb * 1024 * 1024),
@@ -1832,7 +1832,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
                           <strong>${esc(r.reviewerName || "مستخدم دار الأرقم")}</strong>
                           <span style="color:#f3d982;font-size:0.9rem;">${stars}</span>
                           <span class="adm-pill ${r.isHidden ? "muted" : "ok"}">${r.isHidden ? "مخفي عن الجميع" : "ظاهر للجميع"}</span>
-                          <span class="adm-pill gold">v${esc(r.appVersion || "2.0.1")}</span>
+                          <span class="adm-pill gold">v${esc(r.appVersion || "2.0.2")}</span>
                         </div>
                         <p style="white-space:pre-wrap;">${esc(r.comment || "تقييم بالنجوم بدون تعليق نصي.")}</p>
                         <small>${esc(fmtDateAr(r.updatedAt))}</small>
