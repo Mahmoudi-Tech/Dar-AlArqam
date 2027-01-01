@@ -9,7 +9,7 @@ import {
   esc
 } from "./portal-core.js";
 import { renderUserDataView } from "./portal-user.js";
-import { createAdminPortalController } from "./portal-admin.js?v=2";
+import { createAdminPortalController } from "./portal-admin.js?v=3";
 
 const overlay = document.getElementById("portalOverlay");
 const portalRoot = document.getElementById("portalRoot");
