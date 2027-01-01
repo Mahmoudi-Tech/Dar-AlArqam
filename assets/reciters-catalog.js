@@ -1,4 +1,4 @@
-// Auto-synced built-in catalog of all 55 Dar Al-Arqam reciters
+// Auto-synced built-in catalog of all 65 Dar Al-Arqam reciters
 // Exact entryId and sheikhKey match SheikhDirectoryRepository.kt & QuranScreen.kt
 export const BUILT_IN_RECITERS = [
   {
@@ -605,5 +605,115 @@ export const BUILT_IN_RECITERS = [
     "serverUrl": "https://server11.mp3quran.net/y_abkr/",
     "photoUrl": "",
     "isNew": false
+  },
+  {
+    "entryId": "56_fallback_balila_1",
+    "docId": "56_fallback_balila_1",
+    "sheikhKey": "bandar_baleela",
+    "displayIndex": 56,
+    "name": "بندر بليلة",
+    "subtitle": "مرتل",
+    "serverUrl": "https://server6.mp3quran.net/balila/",
+    "photoUrl": "",
+    "isNew": true
+  },
+  {
+    "entryId": "57_fallback_lhdan_1",
+    "docId": "57_fallback_lhdan_1",
+    "sheikhKey": "muhammad_luhaidan",
+    "displayIndex": 57,
+    "name": "محمد اللحيدان",
+    "subtitle": "مرتل",
+    "serverUrl": "https://server8.mp3quran.net/lhdan/",
+    "photoUrl": "",
+    "isNew": true
+  },
+  {
+    "entryId": "58_fallback_jhn_1",
+    "docId": "58_fallback_jhn_1",
+    "sheikhKey": "abdullah_juhany",
+    "displayIndex": 58,
+    "name": "عبدالله عواد الجهني",
+    "subtitle": "مرتل",
+    "serverUrl": "https://server13.mp3quran.net/jhn/",
+    "photoUrl": "",
+    "isNew": true
+  },
+  {
+    "entryId": "59_fallback_aloosi_1",
+    "docId": "59_fallback_aloosi_1",
+    "sheikhKey": "abdulrahman_aloosi",
+    "displayIndex": 59,
+    "name": "عبد الرحمن العوسي",
+    "subtitle": "مرتل",
+    "serverUrl": "https://server6.mp3quran.net/aloosi/",
+    "photoUrl": "",
+    "isNew": true
+  },
+  {
+    "entryId": "60_fallback_qazabri_11",
+    "docId": "60_fallback_qazabri_11",
+    "sheikhKey": "omar_qazabri",
+    "displayIndex": 60,
+    "name": "عمر القزابري",
+    "subtitle": "ورش عن نافع",
+    "serverUrl": "https://server10.mp3quran.net/qazabri_warsh/",
+    "photoUrl": "",
+    "isNew": true
+  },
+  {
+    "entryId": "61_fallback_hazza_1",
+    "docId": "61_fallback_hazza_1",
+    "sheikhKey": "hazza_balushi",
+    "displayIndex": 61,
+    "name": "هزاع البلوشي",
+    "subtitle": "مرتل",
+    "serverUrl": "https://server11.mp3quran.net/hazza/",
+    "photoUrl": "",
+    "isNew": true
+  },
+  {
+    "entryId": "62_fallback_kurdi_1",
+    "docId": "62_fallback_kurdi_1",
+    "sheikhKey": "raad_kurdi",
+    "displayIndex": 62,
+    "name": "رعد محمد الكردي",
+    "subtitle": "مرتل",
+    "serverUrl": "https://server11.mp3quran.net/kurdi/",
+    "photoUrl": "",
+    "isNew": true
+  },
+  {
+    "entryId": "63_fallback_bader_1",
+    "docId": "63_fallback_bader_1",
+    "sheikhKey": "bader_turki",
+    "displayIndex": 63,
+    "name": "بدر التركي",
+    "subtitle": "مرتل",
+    "serverUrl": "https://server11.mp3quran.net/bdr/",
+    "photoUrl": "",
+    "isNew": true
+  },
+  {
+    "entryId": "64_fallback_h_saleh_1",
+    "docId": "64_fallback_h_saleh_1",
+    "sheikhKey": "hassan_saleh",
+    "displayIndex": 64,
+    "name": "حسن صالح",
+    "subtitle": "مرتل",
+    "serverUrl": "https://server11.mp3quran.net/h_saleh/",
+    "photoUrl": "",
+    "isNew": true
+  },
+  {
+    "entryId": "65_fallback_s_bud_1",
+    "docId": "65_fallback_s_bud_1",
+    "sheikhKey": "salah_budair",
+    "displayIndex": 65,
+    "name": "صلاح البدير",
+    "subtitle": "مرتل",
+    "serverUrl": "https://server11.mp3quran.net/s_bud/",
+    "photoUrl": "",
+    "isNew": true
   }
 ];
