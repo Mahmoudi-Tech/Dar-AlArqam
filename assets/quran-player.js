@@ -623,9 +623,20 @@ function initQuranModule() {
     }
   }
 
+  const DIAC_RX = "[\\u0610-\\u061A\\u0640\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]*";
+  const BISMILLAH_LEADING_RX = new RegExp(
+    `^[\\uFEFF\\u200B-\\u200F\\u061C\\u2060\\s]*` +
+      `ب${DIAC_RX}س${DIAC_RX}م${DIAC_RX}\\s+` +
+      `[اٱأإ]${DIAC_RX}ل${DIAC_RX}ل${DIAC_RX}ه${DIAC_RX}\\s+` +
+      `[اٱأإ]${DIAC_RX}ل${DIAC_RX}ر${DIAC_RX}ح${DIAC_RX}م${DIAC_RX}ن${DIAC_RX}\\s+` +
+      `[اٱأإ]${DIAC_RX}ل${DIAC_RX}ر${DIAC_RX}ح${DIAC_RX}ي${DIAC_RX}م${DIAC_RX}[\\uFEFF\\u200B-\\u200F\\u061C\\u2060\\s]*`
+  );
+
   function stripLeadingBismillah(surahIdx, ayahNum, text) {
-    if (surahIdx === 1 || surahIdx === 9 || ayahNum !== 1) return text;
-    return text.replace(/^بِسْمِ\s+اللَّهِ\s+الرَّحْمَٰنِ\s+الرَّحِيمِ\s*/, "").trim() || text;
+    const cleaned = String(text || "").replace(/^\uFEFF+/, "").trimStart();
+    if (surahIdx === 1 || surahIdx === 9 || ayahNum !== 1) return cleaned;
+    const stripped = cleaned.replace(BISMILLAH_LEADING_RX, "").trim();
+    return stripped || cleaned;
   }
 
   async function loadAndRenderMushaf(surahIdx) {
@@ -670,7 +681,8 @@ function initQuranModule() {
         : `<div class="mushaf-text" style="font-size:${mushafFontSize}px;">${ayahs
             .map((a) => {
               const cleanText = stripLeadingBismillah(mushafSurahIndex, a.num, a.text);
-              return `<span class="mushaf-ayah ${a.num === bmAyah ? "bookmarked" : ""}" data-ayah="${a.num}" title="اضغط لحفظ علامة القراءة">${esc(cleanText)} <span class="mushaf-ayah-num">﴿${toArabicDigits(a.num)}﴾</span></span> `;
+              const isFatihahBismillah = mushafSurahIndex === 1 && a.num === 1;
+              return `<span class="mushaf-ayah ${a.num === bmAyah ? "bookmarked" : ""} ${isFatihahBismillah ? "mushaf-bismillah-ayah" : ""}" data-ayah="${a.num}" title="اضغط لحفظ علامة القراءة">${esc(cleanText)} <span class="mushaf-ayah-num">﴿${toArabicDigits(a.num)}﴾</span></span>${isFatihahBismillah ? "" : " "}`;
             })
             .join("")}</div>`;
 
@@ -679,7 +691,7 @@ function initQuranModule() {
           <h3>سورة ${esc(meta.name)}</h3>
           <p>${meta.revelation} • ${toArabicDigits(meta.ayahs)} آية • اضغط على أي آية لحفظ علامة القراءة</p>
         </div>
-        ${showBismillah ? '<div class="mushaf-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>' : ""}
+        ${showBismillah ? '<div class="mushaf-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' : ""}
         ${bodyHtml}
       `;
 
