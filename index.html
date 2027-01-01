@@ -6296,6 +6296,10 @@
         };
       }
 
+      function getDisplayFileName(name) {
+        return String(name || "").replace(/\.apk$/i, "").trim();
+      }
+
       function triggerDirectDownload(url, fileName) {
         if (!url) {
           showToast("ملف التحميل المباشر غير متاح حالياً — اضغط فحص التحديثات");
@@ -6309,7 +6313,7 @@
         document.body.appendChild(link);
         link.click();
         setTimeout(() => link.remove(), 300);
-        showToast("بدأ تحميل التطبيق مباشرة: " + (fileName || "APK"));
+        showToast("بدأ تحميل التطبيق مباشرة: " + (getDisplayFileName(fileName) || "دار الأرقم"));
       }
 
       async function handleLatestDownloadClick() {
@@ -6349,12 +6353,12 @@
           heroReleaseDate.textContent = "✓ آخر تحديث: " + ts.dayName + " " + ts.dateStr + " الساعة " + ts.timeStr;
           if (hubFileMeta) {
             hubFileMeta.textContent = asset
-              ? ("الملف: " + asset.name + "  •  الحجم: " + (sizeLabel || "—") + "  •  " + ts.dayName + " " + ts.dateStr + " (" + ts.timeStr + ")")
+              ? ("الملف: " + getDisplayFileName(asset.name) + "  •  الحجم: " + (sizeLabel || "—") + "  •  " + ts.dayName + " " + ts.dateStr + " (" + ts.timeStr + ")")
               : ("الإصدار: " + tag + "  •  " + ts.dayName + " " + ts.dateStr + " (" + ts.timeStr + ")");
           }
         } else if (hubFileMeta) {
           hubFileMeta.textContent = asset
-            ? ("الملف: " + asset.name + "  •  الحجم: " + (sizeLabel || "—"))
+            ? ("الملف: " + getDisplayFileName(asset.name) + "  •  الحجم: " + (sizeLabel || "—"))
             : "سيظهر اسم الملف وحجمه تلقائياً فور توفر التحديث";
         }
       }
@@ -6398,7 +6402,7 @@
         const ts = formatReleaseTimestamp(rel.published_at);
         const asset = getApkAsset(rel);
         const sizeText = (asset && asset.sizeText) ? asset.sizeText : "—";
-        const fileNameText = asset ? asset.name : "سيُرفق قريباً";
+        const fileNameText = asset ? getDisplayFileName(asset.name) : "سيُرفق قريباً";
 
         spotlightEl.innerHTML =
           '<article class="latest-spotlight reveal">' +
