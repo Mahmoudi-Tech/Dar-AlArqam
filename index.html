@@ -4085,6 +4085,7 @@
     }
   </style>
   <link rel="stylesheet" href="assets/portal.css?v=2" />
+  <link rel="stylesheet" href="assets/quran-player.css?v=1" />
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -4104,6 +4105,7 @@
 
       <ul class="nav-links" id="navLinks">
         <li><a href="#home" class="active">الرئيسية</a></li>
+        <li><a href="#quran" class="nav-quran-link">۞ القرآن الكريم</a></li>
         <li><a href="#ramadan2027" class="nav-ramadan-link">☾ إمساكية رمضان</a></li>
         <li><a href="#radio">الإذاعة</a></li>
         <li><a href="#features">المميزات</a></li>
@@ -4279,8 +4281,8 @@
   <div class="container stats-strip">
     <div class="stats-grid">
       <div class="stat-item">
-        <div class="stat-value">+28</div>
-        <div class="stat-label">قارئ وشيخ بصورهم الشخصية</div>
+        <div class="stat-value" id="statReciterCount">+55</div>
+        <div class="stat-label">قارئ وشيخ بصورهم وتحديث مباشر</div>
       </div>
       <div class="stat-item">
         <div class="stat-value">5</div>
@@ -4296,6 +4298,18 @@
       </div>
     </div>
   </div>
+
+  <!-- Full Holy Quran Audio Player & Written Mushaf Section -->
+  <section class="block" id="quran">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">۞ تلاوة مباشرة • مصحف كتابي كامل 114 سورة</span>
+        <h2 class="section-title">القرآن الكريم والمصحف الشريف</h2>
+        <p class="section-subtitle">استمع إلى القرآن الكريم كاملاً بصوت أكثر من 55 قارئاً وشيخاً متزامنين مباشرة مع التطبيق ولوحة التحكم، واقرأ المصحف الكتابي بالرسم العثماني مع التفسير الميسر وحفظ علامة القراءة.</p>
+      </div>
+      <div class="quran-hub" id="quranHubRoot"></div>
+    </div>
+  </section>
 
   <!-- Ramadan 2027 Interactive Imsakiya & Islamic Occasions Countdown Section -->
   <section class="block" id="ramadan2027">
@@ -7874,6 +7888,7 @@
   <div id="portalOverlay" class="portal-overlay" role="dialog" aria-modal="true" aria-label="نافذة الحساب ولوحة التحكم" aria-hidden="true">
     <div id="portalRoot" class="portal-root"></div>
   </div>
-  <script type="module" src="assets/portal.js?v=3"></script>
+  <script type="module" src="assets/portal.js?v=4"></script>
+  <script type="module" src="assets/quran-player.js?v=1"></script>
 </body>
 </html>
