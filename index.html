@@ -4959,6 +4959,18 @@
               <button type="button" class="radio-tab-btn" role="tab" aria-selected="false" data-station="classic">
                 روائع الإذاعة المصرية القديمة
               </button>
+              <button type="button" class="radio-tab-btn" role="tab" aria-selected="false" data-station="saudi">
+                إذاعة القرآن • السعودية
+              </button>
+              <button type="button" class="radio-tab-btn" role="tab" aria-selected="false" data-station="tarateel">
+                تراتيل خاشعة
+              </button>
+              <button type="button" class="radio-tab-btn" role="tab" aria-selected="false" data-station="sakeenah">
+                سكينة وخشوع
+              </button>
+              <button type="button" class="radio-tab-btn" role="tab" aria-selected="false" data-station="tafsir">
+                المختصر في التفسير
+              </button>
             </div>
 
             <h3 class="radio-title" id="radioStationTitle">إذاعة القرآن الكريم من القاهرة (98.2 FM)</h3>
@@ -6716,6 +6728,46 @@
           streams: [
             { label: "بث التراث المصري (HTTPS مباشر)", url: "https://awwabradio.com/cairo-z" },
             { label: "الانتقال إلى بث القاهرة المباشر", url: "https://awwabradio.com/cairo" }
+          ]
+        },
+        saudi: {
+          title: "إذاعة القرآن الكريم • السعودية",
+          shortTitle: "إذاعة القرآن • السعودية",
+          freq: "بث مباشر",
+          city: "المملكة العربية السعودية",
+          desc: "تلاوات مباركة على مدار الساعة وبرامج دعوية وتفسير من إذاعة القرآن الكريم السعودية الرسمية.",
+          streams: [
+            { label: "السيرفر الرسمي المباشر", url: "https://stream.radiojar.com/0tpy1h0kxtzuv" }
+          ]
+        },
+        tarateel: {
+          title: "تراتيل خاشعة مختارة",
+          shortTitle: "تراتيل خاشعة",
+          freq: "بث متواصل",
+          city: "مقاطع قصيرة",
+          desc: "تلاوات قصيرة ومؤثرة منتقاة بأعذب الأصوات على مدار الساعة.",
+          streams: [
+            { label: "بث تراتيل (HTTPS مباشر)", url: "https://qurango.net/radio/tarateel" }
+          ]
+        },
+        sakeenah: {
+          title: "سكينة وخشوع",
+          shortTitle: "سكينة وخشوع",
+          freq: "بث متواصل",
+          city: "تلاوات هادئة",
+          desc: "تلاوات هادئة مريحة للقلب والنفس تبث بلا انقطاع.",
+          streams: [
+            { label: "بث السكينة (HTTPS مباشر)", url: "https://qurango.net/radio/sakeenah" }
+          ]
+        },
+        tafsir: {
+          title: "المختصر في التفسير",
+          shortTitle: "المختصر في التفسير",
+          freq: "بث متواصل",
+          city: "تفسير القرآن",
+          desc: "استمع إلى التفسير الميسر المختصر لآيات القرآن الكريم على مدار الساعة.",
+          streams: [
+            { label: "بث التفسير (HTTPS مباشر)", url: "https://qurango.net/radio/mukhtasartafsir" }
           ]
         }
       };
