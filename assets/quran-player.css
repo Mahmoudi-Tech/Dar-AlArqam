@@ -353,7 +353,55 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-inline-end: 4px;
+  padding-inline-end: 8px;
+  scrollbar-gutter: stable;
+}
+
+.quran-reciters-list::-webkit-scrollbar,
+.quran-surahs-grid::-webkit-scrollbar,
+.mushaf-paper::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.quran-reciters-list::-webkit-scrollbar-button,
+.quran-surahs-grid::-webkit-scrollbar-button,
+.mushaf-paper::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.quran-reciters-list::-webkit-scrollbar-track,
+.quran-surahs-grid::-webkit-scrollbar-track {
+  background: rgba(4, 18, 13, 0.72);
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.14);
+  margin-block: 4px;
+}
+
+.quran-reciters-list::-webkit-scrollbar-thumb,
+.quran-surahs-grid::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #f3d982 0%, #d4af37 52%, #18a56d 100%);
+  border-radius: 999px;
+  border: 1.5px solid rgba(4, 18, 13, 0.88);
+  min-height: 40px;
+}
+
+.quran-reciters-list::-webkit-scrollbar-thumb:hover,
+.quran-surahs-grid::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #fae59c 0%, #e4c14a 52%, #22c082 100%);
+}
+
+.mushaf-paper.theme-sepia::-webkit-scrollbar-track {
+  background: rgba(120, 90, 40, 0.12);
+  border-radius: 999px;
+}
+
+.mushaf-paper.theme-sepia::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #c69a45, #9a7026);
+  border-radius: 999px;
+  border: 1.5px solid #f6eedc;
 }
 
 .quran-reciter-row {
@@ -421,7 +469,8 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 10px;
-  padding-inline-end: 4px;
+  padding-inline-end: 8px;
+  scrollbar-gutter: stable;
 }
 
 .quran-surah-card {
