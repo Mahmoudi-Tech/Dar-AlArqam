@@ -145,6 +145,73 @@ export function createAdminPortalController(container, user, setStatus, actions 
   let reviews = [];
   let notificationsCfg = { ...DEFAULT_NOTIFICATIONS_CFG };
 
+  // Live GitHub latest release state
+  const GITHUB_LATEST_API = "https://api.github.com/repos/Mahmoudi-Tech/Dar-AlArqam/releases/latest";
+  let githubRelease = null;
+  let githubStatus = "idle"; // idle | loading | ok | error
+  let githubError = "";
+
+  function parseGitHubRelease(gh) {
+    const rawTag = String(gh.tag_name || "").trim();
+    const cleanTag = rawTag.replace(/^[vV]+/, "").trim();
+    if (!cleanTag) return null;
+    const versionName = "v" + cleanTag;
+    const parsedCode = parseInt(cleanTag.replace(/\./g, ""), 10);
+    const versionCode = Number.isFinite(parsedCode) && parsedCode > 0 ? parsedCode : 202;
+    const releaseDate = String(gh.published_at || new Date().toISOString()).split("T")[0];
+    const assets = Array.isArray(gh.assets) ? gh.assets : [];
+    const apkAsset = assets.find((a) => String(a.name || "").toLowerCase().endsWith(".apk")) || assets[0] || null;
+    const rawUrl = apkAsset && apkAsset.browser_download_url
+      ? String(apkAsset.browser_download_url)
+      : `https://github.com/Mahmoudi-Tech/Dar-AlArqam/releases/download/${encodeURIComponent(versionName)}/Dar-AlArqam-${encodeURIComponent(versionName)}.apk`;
+    const apkUrl = /^https:\/\//i.test(rawUrl) ? rawUrl : "";
+    const fileSizeBytes = apkAsset && Number(apkAsset.size) > 0 ? Number(apkAsset.size) : 26214400;
+    const title = String(gh.name || "").trim().slice(0, 160) || `تحديث دار الأرقم ${versionName}`;
+    const bodyLines = String(gh.body || "")
+      .split(/\r?\n/)
+      .map((l) => l.trim().replace(/^(?:[-*+]|#{1,6})\s*/, "").trim())
+      .filter(Boolean)
+      .slice(0, 50);
+    return {
+      versionName,
+      versionCode,
+      releaseDate,
+      apkUrl,
+      fileSizeBytes,
+      title,
+      changelog: bodyLines.length ? bodyLines : LATEST_RELEASE.changelog,
+      htmlUrl: /^https:\/\//i.test(String(gh.html_url || "")) ? String(gh.html_url) : "https://github.com/Mahmoudi-Tech/Dar-AlArqam/releases/latest"
+    };
+  }
+
+  async function fetchLatestFromGitHub(notify = false) {
+    githubStatus = "loading";
+    githubError = "";
+    if (activeTab === "updates") renderTabBody();
+    try {
+      const resp = await fetch(GITHUB_LATEST_API, {
+        headers: { Accept: "application/vnd.github+json" },
+        cache: "no-store"
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const json = await resp.json();
+      const parsed = parseGitHubRelease(json);
+      if (!parsed) throw new Error("لم يتم العثور على رقم إصدار في GitHub");
+      githubRelease = parsed;
+      githubStatus = "ok";
+      if (notify) {
+        setStatus(`تم سحب أحدث إصدار من GitHub تلقائياً: ${parsed.versionName}`, "ok");
+      }
+    } catch (err) {
+      githubStatus = "error";
+      githubError = err && err.message ? err.message : "تعذّر الاتصال بـ GitHub";
+      if (notify) {
+        setStatus("تعذّر سحب التحديث من GitHub حالياً.", "err");
+      }
+    }
+    if (activeTab === "overview" || activeTab === "updates") renderTabBody();
+  }
+
   // Sheikh editor state
   let sheikhDraft = {
     editingDocId: null,
@@ -369,6 +436,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
     );
 
     refreshAudience();
+    fetchLatestFromGitHub(false);
   }
 
   async function refreshAudience() {
@@ -581,9 +649,11 @@ export function createAdminPortalController(container, user, setStatus, actions 
               <div class="adm-kpi-label">التحديث الحالي</div>
               <div class="adm-kpi-val sm">${esc(appUpdate.versionName || LATEST_RELEASE.versionName)}</div>
               <div class="adm-kpi-sub">${
-                Number(appUpdate.versionCode || 0) < LATEST_RELEASE.versionCode
-                  ? `المتاح الآن ${LATEST_RELEASE.versionName} — اضغط لتحديثه`
-                  : (appUpdate.isUpdateActive ? "نشط ومفعّل للمستخدمين" : "متوقف حالياً")
+                githubRelease && githubRelease.versionCode > Number(appUpdate.versionCode || 0)
+                  ? `متاح على GitHub: ${esc(githubRelease.versionName)} — اضغط للنشر`
+                  : Number(appUpdate.versionCode || 0) < LATEST_RELEASE.versionCode
+                    ? `المتاح الآن ${LATEST_RELEASE.versionName} — اضغط لتحديثه`
+                    : (appUpdate.isUpdateActive ? "نشط ومفعّل للمستخدمين" : "متوقف حالياً")
               }</div>
             </div>
             <div class="adm-kpi-icon">${ICONS.updates}</div>
@@ -1124,16 +1194,55 @@ export function createAdminPortalController(container, user, setStatus, actions 
   }
 
   function renderUpdates(body) {
-    const sizeMb = ((Number(appUpdate.fileSizeBytes) || 26214400) / (1024 * 1024)).toFixed(1);
-    const changelogStr = Array.isArray(appUpdate.changelog) ? appUpdate.changelog.join("\n") : "";
+    const ghIsNewer = Boolean(githubRelease && githubRelease.versionCode > Number(appUpdate.versionCode || 0));
+    const formSource = ghIsNewer ? githubRelease : appUpdate;
+    const sizeMb = ((Number(formSource.fileSizeBytes) || 26214400) / (1024 * 1024)).toFixed(1);
+    const changelogStr = Array.isArray(formSource.changelog) ? formSource.changelog.join("\n") : "";
+    const ghSizeMb = githubRelease
+      ? ((Number(githubRelease.fileSizeBytes) || 26214400) / (1024 * 1024)).toFixed(1)
+      : "—";
+
+    const ghStatusBadge = githubStatus === "loading"
+      ? `<span class="adm-pill muted">جارٍ السحب من GitHub...</span>`
+      : githubStatus === "error"
+        ? `<span class="adm-pill danger">تعذّر السحب</span>`
+        : ghIsNewer
+          ? `<span class="adm-pill gold">إصدار أحدث جاهز للنشر (${esc(githubRelease.versionName)})</span>`
+          : githubRelease
+            ? `<span class="adm-pill ok">متطابق مع المنشور (${esc(githubRelease.versionName)})</span>`
+            : `<span class="adm-pill muted">بانتظار السحب</span>`;
 
     body.innerHTML = `
       <div class="adm-stack">
+        <div class="adm-card" style="padding:16px 20px; border-color: rgba(212, 175, 55, 0.35);">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <strong style="color:#f3d982; font-size:0.96rem;">سحب تلقائي من GitHub Releases (Mahmoudi-Tech/Dar-AlArqam)</strong>
+              <div style="color:#c8cfc8; font-size:0.82rem; margin-top:4px;">
+                ${
+                  githubRelease
+                    ? `آخر إصدار على GitHub: <strong dir="ltr">${esc(githubRelease.versionName)}</strong> (كود ${esc(githubRelease.versionCode)}) • ${esc(githubRelease.releaseDate)} • ${esc(ghSizeMb)} MB`
+                    : githubStatus === "loading"
+                      ? "جارٍ الاتصال بمستودع GitHub لجلب أحدث إصدار..."
+                      : githubStatus === "error"
+                        ? `خطأ في جلب الإصدار: ${esc(githubError)}`
+                        : "اضغط زر السحب لجلب أحدث إصدار من GitHub فوراً."
+                }
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              ${ghStatusBadge}
+              <button type="button" class="p-btn ghost sm" id="admUpdPullGhBtn" ${githubStatus === "loading" ? "disabled" : ""}>سحب من GitHub الآن</button>
+              ${ghIsNewer ? `<button type="button" class="p-btn gold sm" id="admUpdPublishGhNowBtn">اعتماد ونشر ${esc(githubRelease.versionName)} فوراً</button>` : ""}
+            </div>
+          </div>
+        </div>
+
         <div class="adm-card" style="padding:16px 20px;">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
             <div>
-              <strong style="color:#fff; font-size:0.96rem;">الإصدار المسجّل حالياً: ${esc(appUpdate.versionName || "v2.0.2")} (كود ${esc(appUpdate.versionCode || 202)})</strong>
-              <div style="color:#8ea99f; font-size:0.8rem; margin-top:2px;">تاريخ الإصدار: ${esc(appUpdate.releaseDate || "—")} • الحجم: ${esc(sizeMb)} MB</div>
+              <strong style="color:#fff; font-size:0.96rem;">الإصدار المنشور حالياً للمستخدمين: ${esc(appUpdate.versionName || "v2.0.2")} (كود ${esc(appUpdate.versionCode || 202)})</strong>
+              <div style="color:#8ea99f; font-size:0.8rem; margin-top:2px;">تاريخ الإصدار: ${esc(appUpdate.releaseDate || "—")} • الحجم: ${esc(((Number(appUpdate.fileSizeBytes) || 26214400) / (1024 * 1024)).toFixed(1))} MB</div>
             </div>
             <span class="adm-pill ${appUpdate.isUpdateActive ? "ok" : "muted"}">
               ${appUpdate.isUpdateActive ? "نشط ومفعّل للجميع" : "متوقف حالياً"}
@@ -1145,26 +1254,26 @@ export function createAdminPortalController(container, user, setStatus, actions 
           <div class="adm-card-head">
             <div>
               <h3>إدارة نشر التحديثات المباشرة</h3>
-              <p>انشر تحديثاً جديداً ليصل إشعاره تلقائياً إلى أجهزة المستخدمين</p>
+              <p>${ghIsNewer ? `تمت تعبئة بيانات ${esc(githubRelease.versionName)} تلقائياً من GitHub — اضغط «نشر وتفعيل التحديث للجميع» لتطبيقه فوراً.` : "انشر تحديثاً جديداً ليصل إشعاره تلقائياً إلى أجهزة المستخدمين"}</p>
             </div>
           </div>
 
           <div class="adm-form-grid">
             <div class="adm-field full">
               <label for="admUpdTitle">عنوان التحديث</label>
-              <input id="admUpdTitle" class="adm-input" value="${esc(appUpdate.title || "")}" maxlength="160" />
+              <input id="admUpdTitle" class="adm-input" value="${esc(formSource.title || "")}" maxlength="160" />
             </div>
             <div class="adm-field">
               <label for="admUpdVerName">اسم الإصدار (مثال: v2.1.0)</label>
-              <input id="admUpdVerName" class="adm-input" dir="ltr" value="${esc(appUpdate.versionName || "v2.0.2")}" maxlength="40" />
+              <input id="admUpdVerName" class="adm-input" dir="ltr" value="${esc(formSource.versionName || "v2.0.2")}" maxlength="40" />
             </div>
             <div class="adm-field">
               <label for="admUpdVerCode">رقم الكود (مثال: 210)</label>
-              <input id="admUpdVerCode" type="number" min="1" class="adm-input" value="${esc(appUpdate.versionCode || 202)}" />
+              <input id="admUpdVerCode" type="number" min="1" class="adm-input" value="${esc(formSource.versionCode || 202)}" />
             </div>
             <div class="adm-field">
               <label for="admUpdDate">تاريخ الإصدار</label>
-              <input id="admUpdDate" type="date" class="adm-input" value="${esc(appUpdate.releaseDate || new Date().toISOString().slice(0, 10))}" />
+              <input id="admUpdDate" type="date" class="adm-input" value="${esc(formSource.releaseDate || new Date().toISOString().slice(0, 10))}" />
             </div>
             <div class="adm-field">
               <label for="admUpdSize">حجم الملف (MB)</label>
@@ -1172,7 +1281,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
             </div>
             <div class="adm-field full">
               <label for="admUpdApkUrl">رابط تحميل APK المباشر</label>
-              <input id="admUpdApkUrl" type="url" dir="ltr" class="adm-input" value="${esc(appUpdate.apkUrl || "")}" maxlength="1000" />
+              <input id="admUpdApkUrl" type="url" dir="ltr" class="adm-input" value="${esc(formSource.apkUrl || "")}" maxlength="1000" />
             </div>
             <div class="adm-field full">
               <label for="admUpdLog">مميزات التحديث (سطر لكل ميزة)</label>
@@ -1200,30 +1309,61 @@ export function createAdminPortalController(container, user, setStatus, actions 
       </div>
     `;
 
-    const writeUpdate = async (active, msg) => {
-      const mb = parseFloat(body.querySelector("#admUpdSize").value) || 25;
-      const lines = body.querySelector("#admUpdLog").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 50);
-      const payload = {
-        versionName: (body.querySelector("#admUpdVerName").value || "v2.0.2").trim().slice(0, 40),
-        versionCode: Math.max(1, parseInt(body.querySelector("#admUpdVerCode").value, 10) || 202),
-        releaseDate: body.querySelector("#admUpdDate").value || new Date().toISOString().slice(0, 10),
-        apkUrl: (body.querySelector("#admUpdApkUrl").value || "").trim().slice(0, 1000),
-        fileSizeBytes: Math.round(mb * 1024 * 1024),
-        changelog: lines,
-        isMandatory: Boolean(body.querySelector("#admUpdMandatory").checked),
-        title: (body.querySelector("#admUpdTitle").value || "تحديث جديد").trim().slice(0, 160),
-        isUpdateActive: active,
-        updatedAt: serverTimestamp()
-      };
+    const writeUpdate = async (active, msg, overridePayload = null) => {
+      let payload = overridePayload;
+      if (!payload) {
+        const mb = parseFloat(body.querySelector("#admUpdSize").value) || 25;
+        const lines = body.querySelector("#admUpdLog").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 50);
+        payload = {
+          versionName: (body.querySelector("#admUpdVerName").value || "v2.0.2").trim().slice(0, 40),
+          versionCode: Math.max(1, parseInt(body.querySelector("#admUpdVerCode").value, 10) || 202),
+          releaseDate: body.querySelector("#admUpdDate").value || new Date().toISOString().slice(0, 10),
+          apkUrl: (body.querySelector("#admUpdApkUrl").value || "").trim().slice(0, 1000),
+          fileSizeBytes: Math.round(mb * 1024 * 1024),
+          changelog: lines,
+          isMandatory: Boolean(body.querySelector("#admUpdMandatory").checked),
+          title: (body.querySelector("#admUpdTitle").value || "تحديث جديد").trim().slice(0, 160),
+          isUpdateActive: active,
+          updatedAt: serverTimestamp()
+        };
+      } else {
+        payload = { ...payload, isUpdateActive: active, updatedAt: serverTimestamp() };
+      }
       try {
         await setDoc(doc(db, "app_config", "app_update"), payload);
         appUpdate = { ...appUpdate, ...payload };
         setStatus(msg, "ok");
+        renderTabBody();
       } catch (err) {
         console.error(err);
         setStatus("تعذّر حفظ بيانات التحديث.", "err");
       }
     };
+
+    const pullBtn = body.querySelector("#admUpdPullGhBtn");
+    if (pullBtn) {
+      pullBtn.addEventListener("click", () => fetchLatestFromGitHub(true));
+    }
+
+    const publishGhBtn = body.querySelector("#admUpdPublishGhNowBtn");
+    if (publishGhBtn && githubRelease) {
+      publishGhBtn.addEventListener("click", () => {
+        writeUpdate(
+          true,
+          `تم اعتماد ونشر ${githubRelease.versionName} من GitHub لجميع المستخدمين`,
+          {
+            versionName: githubRelease.versionName,
+            versionCode: githubRelease.versionCode,
+            releaseDate: githubRelease.releaseDate,
+            apkUrl: githubRelease.apkUrl,
+            fileSizeBytes: githubRelease.fileSizeBytes,
+            changelog: githubRelease.changelog,
+            isMandatory: Boolean(body.querySelector("#admUpdMandatory").checked),
+            title: githubRelease.title
+          }
+        );
+      });
+    }
 
     body.querySelector("#admUpdFillLatestBtn").addEventListener("click", () => {
       body.querySelector("#admUpdTitle").value = LATEST_RELEASE.title;
