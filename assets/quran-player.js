@@ -678,13 +678,26 @@ function initQuranModule() {
               `;
             })
             .join("")}</div>`
-        : `<div class="mushaf-text" style="font-size:${mushafFontSize}px;">${ayahs
-            .map((a) => {
-              const cleanText = stripLeadingBismillah(mushafSurahIndex, a.num, a.text);
-              const isFatihahBismillah = mushafSurahIndex === 1 && a.num === 1;
-              return `<span class="mushaf-ayah ${a.num === bmAyah ? "bookmarked" : ""} ${isFatihahBismillah ? "mushaf-bismillah-ayah" : ""}" data-ayah="${a.num}" title="اضغط لحفظ علامة القراءة">${esc(cleanText)} <span class="mushaf-ayah-num">﴿${toArabicDigits(a.num)}﴾</span></span>${isFatihahBismillah ? "" : " "}`;
-            })
-            .join("")}</div>`;
+        : (() => {
+            if (mushafSurahIndex === 1 && ayahs.length > 0) {
+              const firstAyah = ayahs[0];
+              const restAyahs = ayahs.slice(1);
+              const firstText = stripLeadingBismillah(mushafSurahIndex, firstAyah.num, firstAyah.text);
+              const restHtml = restAyahs
+                .map((a) => {
+                  const cleanText = stripLeadingBismillah(mushafSurahIndex, a.num, a.text);
+                  return `<span class="mushaf-ayah ${a.num === bmAyah ? "bookmarked" : ""}" data-ayah="${a.num}" title="اضغط لحفظ علامة القراءة">${esc(cleanText)} <span class="mushaf-ayah-num">﴿${toArabicDigits(a.num)}﴾</span></span> `;
+                })
+                .join("");
+              return `<div class="mushaf-bismillah mushaf-bismillah-ayah ${firstAyah.num === bmAyah ? "bookmarked" : ""}" data-ayah="${firstAyah.num}" title="اضغط لحفظ علامة القراءة" style="font-size:${Math.max(mushafFontSize, 26)}px;">${esc(firstText)} <span class="mushaf-ayah-num">﴿${toArabicDigits(firstAyah.num)}﴾</span></div><div class="mushaf-text" style="font-size:${mushafFontSize}px;">${restHtml}</div>`;
+            }
+            return `<div class="mushaf-text" style="font-size:${mushafFontSize}px;">${ayahs
+              .map((a) => {
+                const cleanText = stripLeadingBismillah(mushafSurahIndex, a.num, a.text);
+                return `<span class="mushaf-ayah ${a.num === bmAyah ? "bookmarked" : ""}" data-ayah="${a.num}" title="اضغط لحفظ علامة القراءة">${esc(cleanText)} <span class="mushaf-ayah-num">﴿${toArabicDigits(a.num)}﴾</span></span> `;
+              })
+              .join("")}</div>`;
+          })();
 
       mPaper.innerHTML = `
         <div class="mushaf-surah-banner">
