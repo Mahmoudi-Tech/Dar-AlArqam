@@ -1950,3 +1950,79 @@ body.portal-lock-scroll {
   background: linear-gradient(90deg, #9f7a2f, #e6c46d, #fae6a6);
   transform-origin: right center;
 }
+.islamic-side-toast-img {
+  width: 100%;
+  height: 152px;
+  margin-top: 9px;
+  border-radius: 13px;
+  object-fit: cover;
+  display: block;
+  border: 1px solid rgba(231, 199, 118, 0.58);
+  background: #061511;
+}
+.adm-br-img-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(11, 36, 30, 0.72);
+  border: 1px solid rgba(217, 181, 102, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.adm-br-img-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.adm-br-img-top strong {
+  display: block;
+  font-size: 0.9rem;
+  color: #f4d98e;
+}
+.adm-br-img-top small {
+  display: block;
+  font-size: 0.76rem;
+  color: #b7ccc4;
+  margin-top: 2px;
+}
+.adm-br-img-preview-wrap {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(231, 199, 118, 0.52);
+  background: #061511;
+  max-height: 170px;
+}
+.adm-br-img-preview-wrap img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  display: block;
+}
+.adm-br-img-remove {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #e7c776;
+  background: rgba(6, 21, 17, 0.85);
+  color: #fff;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.adm-br-hist-thumb {
+  width: 100%;
+  max-width: 240px;
+  height: 106px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(217, 181, 102, 0.42);
+  margin: 6px 0 4px;
+  display: block;
+}
