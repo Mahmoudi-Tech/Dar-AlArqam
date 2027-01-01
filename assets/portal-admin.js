@@ -1391,8 +1391,8 @@ export function createAdminPortalController(container, user, setStatus, actions 
           <div class="adm-card">
             <div class="adm-card-head">
               <div>
-                <h3>إرسال إشعار عام</h3>
-                <p>يصل فوراً لجميع مستخدمي تطبيق دار الأرقم</p>
+                <h3>إرسال إشعار إسلامي عام</h3>
+                <p>يصل لجميع الهواتف حتى عند إغلاق التطبيق — ينزلق من اليمين بلوجو واسم التطبيق</p>
               </div>
             </div>
             <div class="adm-chips">
@@ -1407,10 +1407,26 @@ export function createAdminPortalController(container, user, setStatus, actions 
               </div>
               <div class="adm-field full">
                 <label for="admBrMsg">نص الرسالة</label>
-                <textarea id="admBrMsg" class="adm-textarea" maxlength="600" placeholder="اكتب رسالتك هنا..."></textarea>
+                <textarea id="admBrMsg" class="adm-textarea" maxlength="600" placeholder="اكتب رسالتك الإسلامية هنا..."></textarea>
+              </div>
+            </div>
+            <div class="adm-duration-box">
+              <div class="adm-duration-top">
+                <div>
+                  <strong>مدة ظهور الإشعار الجانبي على الهاتف</strong>
+                  <small>ينزلق من اليمين ثم يختفي تلقائياً بعد انتهاء الوقت المحدد (3 إلى 60 ثانية)</small>
+                </div>
+                <div class="adm-duration-input-wrap">
+                  <input id="admBrDuration" type="number" class="adm-input" min="3" max="60" value="${Number(localStorage.getItem("da_br_duration_sec")) || 10}" />
+                  <span>ثانية</span>
+                </div>
+              </div>
+              <div class="adm-duration-chips">
+                ${[5, 10, 15, 20, 30].map((s) => `<button type="button" class="adm-chip${(Number(localStorage.getItem("da_br_duration_sec")) || 10) === s ? " active" : ""}" data-dur-preset="${s}">${s} ثوانٍ</button>`).join("")}
               </div>
             </div>
             <div class="adm-card-actions">
+              <button type="button" class="p-btn ghost" id="admBrPreviewBtn">معاينة الإشعار الجانبي</button>
               <button type="button" class="p-btn gold" id="admBrSendBtn">إرسال لجميع الأجهزة</button>
             </div>
           </div>
@@ -1464,7 +1480,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
               ${broadcasts.map((b) => `
                 <div class="adm-list-row">
                   <div class="adm-list-row-main">
-                    <strong>${esc(b.title)}</strong>
+                    <strong>${esc(b.title)}<span class="adm-br-dur-badge">${Number(b.displayDurationSeconds) >= 3 ? Number(b.displayDurationSeconds) : 10} ث</span></strong>
                     <p>${esc(b.message)}</p>
                     <small>${esc(fmtDateAr(b.timestamp))}</small>
                   </div>
@@ -1476,6 +1492,91 @@ export function createAdminPortalController(container, user, setStatus, actions 
         </div>
       </div>
     `;
+
+    const readBrDuration = () => {
+      const raw = Number(body.querySelector("#admBrDuration")?.value);
+      if (!Number.isFinite(raw)) return 10;
+      return Math.min(60, Math.max(3, Math.round(raw)));
+    };
+
+    const syncDurChips = (sec) => {
+      body.querySelectorAll("[data-dur-preset]").forEach((chip) => {
+        chip.classList.toggle("active", Number(chip.dataset.durPreset) === sec);
+      });
+      try { localStorage.setItem("da_br_duration_sec", String(sec)); } catch (_) {}
+    };
+
+    const showIslamicPreviewToast = (title, message, sec) => {
+      document.querySelectorAll(".islamic-side-toast").forEach((el) => el.remove());
+      const toast = document.createElement("div");
+      toast.className = "islamic-side-toast";
+      toast.setAttribute("role", "status");
+      toast.innerHTML = `
+        <div class="islamic-side-toast-inner">
+          <div class="islamic-side-toast-head">
+            <img class="islamic-side-toast-logo" src="assets/logo.png" alt="دار الأرقم" onerror="this.style.visibility='hidden'" />
+            <div class="islamic-side-toast-meta">
+              <div class="islamic-side-toast-brand">
+                <strong>دار الأرقم</strong>
+                <span class="islamic-side-toast-pill">إشعار إسلامي</span>
+              </div>
+              <div class="islamic-side-toast-title">${esc(title)}</div>
+            </div>
+            <button type="button" class="islamic-side-toast-close" aria-label="إغلاق">×</button>
+          </div>
+          <p class="islamic-side-toast-body">${esc(message)}</p>
+          <div class="islamic-side-toast-foot">
+            <span>معاينة حية من اليمين</span>
+            <span class="islamic-side-toast-timer">${sec} ث</span>
+          </div>
+          <div class="islamic-side-toast-bar"><span></span></div>
+        </div>
+      `;
+      document.body.appendChild(toast);
+
+      let closed = false;
+      let countdownId = null;
+      let dismissId = null;
+      const closeToast = () => {
+        if (closed) return;
+        closed = true;
+        clearInterval(countdownId);
+        clearTimeout(dismissId);
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 420);
+      };
+      toast.querySelector(".islamic-side-toast-close").addEventListener("click", closeToast);
+
+      requestAnimationFrame(() => {
+        toast.classList.add("show");
+        const bar = toast.querySelector(".islamic-side-toast-bar > span");
+        if (bar) {
+          bar.style.transition = `transform ${sec}s linear`;
+          requestAnimationFrame(() => { bar.style.transform = "scaleX(0)"; });
+        }
+      });
+
+      const timerEl = toast.querySelector(".islamic-side-toast-timer");
+      const endAt = Date.now() + sec * 1000;
+      countdownId = setInterval(() => {
+        const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+        if (timerEl) timerEl.textContent = `${left} ث`;
+        if (left <= 0) clearInterval(countdownId);
+      }, 250);
+      dismissId = setTimeout(closeToast, sec * 1000);
+    };
+
+    const durInput = body.querySelector("#admBrDuration");
+    if (durInput) {
+      durInput.addEventListener("input", () => syncDurChips(readBrDuration()));
+    }
+    body.querySelectorAll("[data-dur-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sec = Number(btn.dataset.durPreset) || 10;
+        if (durInput) durInput.value = String(sec);
+        syncDurChips(sec);
+      });
+    });
 
     const TPL = {
       kahf: ["تذكير يوم الجمعة", "لا تنسوا قراءة سورة الكهف والإكثار من الصلاة على النبي ﷺ."],
@@ -1491,9 +1592,19 @@ export function createAdminPortalController(container, user, setStatus, actions 
       });
     });
 
+    body.querySelector("#admBrPreviewBtn").addEventListener("click", () => {
+      const sec = readBrDuration();
+      syncDurChips(sec);
+      const title = (body.querySelector("#admBrTitle").value || "تنبيه من دار الأرقم").trim().slice(0, 120);
+      const message = (body.querySelector("#admBrMsg").value || `لا تنسَ ذكر الله والصلاة على النبي ﷺ — معاينة الإشعار الجانبي لمدة ${sec} ثانية.`).trim().slice(0, 600);
+      showIslamicPreviewToast(title, message, sec);
+    });
+
     body.querySelector("#admBrSendBtn").addEventListener("click", async () => {
       const title = (body.querySelector("#admBrTitle").value || "تنبيه من دار الأرقم").trim().slice(0, 120);
       const message = (body.querySelector("#admBrMsg").value || "").trim().slice(0, 600);
+      const displayDurationSeconds = readBrDuration();
+      syncDurChips(displayDurationSeconds);
       if (!message) {
         setStatus("يرجى كتابة نص الإشعار أولاً.", "warn");
         return;
@@ -1507,10 +1618,13 @@ export function createAdminPortalController(container, user, setStatus, actions 
           timestamp: Date.now(),
           sender: "Admin",
           targetTopic: "all_users",
+          displayDurationSeconds,
+          style: "islamic",
           updatedAt: serverTimestamp()
         });
+        showIslamicPreviewToast(title, message, displayDurationSeconds);
         body.querySelector("#admBrMsg").value = "";
-        setStatus("تم إرسال الإشعار لجميع الأجهزة", "ok");
+        setStatus(`تم إرسال الإشعار لجميع الأجهزة (مدة الظهور: ${displayDurationSeconds} ث)`, "ok");
       } catch (err) {
         console.error(err);
         setStatus("تعذّر إرسال الإشعار.", "err");
