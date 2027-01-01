@@ -35,6 +35,22 @@ const DEFAULT_RAMADAN = {
   announcementText: "كل عام وأنتم بخير • تقبل الله منا ومنكم صالح الأعمال"
 };
 
+const DEFAULT_NOTIFICATIONS_CFG = {
+  fajrBeforeSunriseEnabled: true,
+  fajrBeforeSunriseMinutes: 30,
+  fajrCheckTitle: "هل صليت الفجر؟ 🌅",
+  fajrCheckBody: "تبقّى {mins} دقيقة على الشروق — بادر بأداء صلاة الفجر في وقتها، تقبل الله طاعتكم.",
+  preAdhanPrevCheckEnabled: true,
+  preAdhanReminderMinutes: 16,
+  iqamaAlertEnabled: true,
+  nightlyIshaEnabled: true,
+  nightlyIshaHour: 22,
+  fridayKahfEnabled: true,
+  salawatEnabled: true,
+  qiyamEnabled: true,
+  fajrPostPrayerEnabled: true
+};
+
 const ICONS = {
   overview: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`,
   sheikhs: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
@@ -110,6 +126,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
   let broadcasts = [];
   let installs = [];
   let reviews = [];
+  let notificationsCfg = { ...DEFAULT_NOTIFICATIONS_CFG };
 
   // Sheikh editor state
   let sheikhDraft = {
@@ -294,6 +311,15 @@ export function createAdminPortalController(container, user, setStatus, actions 
         if (snap.exists()) ratingPrompt = { ...ratingPrompt, ...snap.data() };
         if (activeTab === "overview" || activeTab === "broadcasts") renderTabBody();
       }, (err) => console.warn("rating_prompt snapshot error:", err))
+    );
+
+    unsubs.push(
+      onSnapshot(doc(db, "app_config", "notifications_config"), (snap) => {
+        if (snap.exists()) {
+          notificationsCfg = { ...DEFAULT_NOTIFICATIONS_CFG, ...snap.data() };
+        }
+        if (activeTab === "broadcasts") renderTabBody();
+      }, (err) => console.warn("notifications_config snapshot error:", err))
     );
 
     unsubs.push(
@@ -1186,8 +1212,149 @@ export function createAdminPortalController(container, user, setStatus, actions 
   }
 
   function renderBroadcasts(body) {
+    const nCfg = { ...DEFAULT_NOTIFICATIONS_CFG, ...notificationsCfg };
+    const hourLabel = (h) => `${h > 12 ? h - 12 : h}:00 م`;
     body.innerHTML = `
       <div class="adm-stack">
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <div>
+              <h3>التحكم في نظام الإشعارات والتنبيهات التلقائية</h3>
+              <p>تُطبَّق التعديلات فوراً لجميع مستخدمي التطبيق</p>
+            </div>
+            <span class="adm-pill ${nCfg.fajrBeforeSunriseEnabled ? "ok" : "muted"}">
+              ${nCfg.fajrBeforeSunriseEnabled ? `الفجر قبل الشروق بـ ${nCfg.fajrBeforeSunriseMinutes} د` : "تنبيه الفجر متوقف"}
+            </span>
+          </div>
+
+          <div class="adm-switch-row" style="margin-bottom:14px;">
+            <div>
+              <strong>إشعار «هل صليت الفجر؟» قبل الشروق</strong>
+              <span>يعمل قبل الشروق بـ ${Number(nCfg.fajrBeforeSunriseMinutes) || 30} دقيقة بدلاً من قبل الظهر</span>
+            </div>
+            <label class="adm-toggle" aria-label="إشعار هل صليت الفجر قبل الشروق">
+              <input type="checkbox" id="admNotifFajrEnabled" ${nCfg.fajrBeforeSunriseEnabled ? "checked" : ""} />
+              <span class="adm-toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="adm-form-grid">
+            <div class="adm-field">
+              <label for="admNotifFajrMins">قبل الشروق بـ (دقائق 5–90)</label>
+              <input id="admNotifFajrMins" type="number" min="5" max="90" class="adm-input" value="${Number(nCfg.fajrBeforeSunriseMinutes) || 30}" />
+            </div>
+            <div class="adm-field">
+              <label for="admNotifPreAdhanMins">تنبيه اقتراب الأذان (0 لإيقافه)</label>
+              <input id="admNotifPreAdhanMins" type="number" min="0" max="60" class="adm-input" value="${Number(nCfg.preAdhanReminderMinutes ?? 16)}" />
+            </div>
+            <div class="adm-field full">
+              <label for="admNotifFajrTitle">عنوان إشعار الفجر</label>
+              <input id="admNotifFajrTitle" class="adm-input" value="${esc(nCfg.fajrCheckTitle)}" maxlength="120" />
+            </div>
+            <div class="adm-field full">
+              <label for="admNotifFajrBody">نص الرسالة (استخدم {mins} لإظهار عدد الدقائق تلقائياً)</label>
+              <textarea id="admNotifFajrBody" class="adm-textarea" maxlength="300">${esc(nCfg.fajrCheckBody)}</textarea>
+            </div>
+          </div>
+
+          <div class="adm-chips" style="margin-top:10px;">
+            ${[15, 20, 30, 45, 60].map((m) => `
+              <button type="button" class="adm-chip" data-fajr-preset="${m}">${m === 30 ? "30 د (نصف ساعة)" : `${m} د`}</button>
+            `).join("")}
+          </div>
+
+          <div class="adm-two-col" style="margin-top:14px;">
+            <div>
+              <div class="adm-switch-row">
+                <div>
+                  <strong>سؤال «هل صليت الصلاة السابقة؟»</strong>
+                  <span>للظهر والعصر والمغرب والعشاء (بدون الفجر قبل الظهر)</span>
+                </div>
+                <label class="adm-toggle">
+                  <input type="checkbox" id="admNotifPrevCheck" ${nCfg.preAdhanPrevCheckEnabled ? "checked" : ""} />
+                  <span class="adm-toggle-slider"></span>
+                </label>
+              </div>
+              <div class="adm-switch-row">
+                <div>
+                  <strong>تنبيه الإقامة بعد الأذان</strong>
+                  <span>بعد 15 دقيقة من كل أذان</span>
+                </div>
+                <label class="adm-toggle">
+                  <input type="checkbox" id="admNotifIqama" ${nCfg.iqamaAlertEnabled ? "checked" : ""} />
+                  <span class="adm-toggle-slider"></span>
+                </label>
+              </div>
+              <div class="adm-switch-row">
+                <div>
+                  <strong>تذكير صلاة العشاء الليلي</strong>
+                  <span>تذكير يومي الساعة ${hourLabel(Number(nCfg.nightlyIshaHour) || 22)}</span>
+                </div>
+                <label class="adm-toggle">
+                  <input type="checkbox" id="admNotifIsha" ${nCfg.nightlyIshaEnabled ? "checked" : ""} />
+                  <span class="adm-toggle-slider"></span>
+                </label>
+              </div>
+              <div class="adm-field" style="margin-top:8px;">
+                <label for="admNotifIshaHour">ساعة تذكير العشاء</label>
+                <select id="admNotifIshaHour" class="adm-input">
+                  ${[19, 20, 21, 22, 23].map((h) => `
+                    <option value="${h}" ${Number(nCfg.nightlyIshaHour) === h ? "selected" : ""}>${hourLabel(h)}</option>
+                  `).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <div class="adm-switch-row">
+                <div>
+                  <strong>تذكير سورة الكهف (الجمعة)</strong>
+                  <span>تنبيه أسبوعي يوم الجمعة</span>
+                </div>
+                <label class="adm-toggle">
+                  <input type="checkbox" id="admNotifKahf" ${nCfg.fridayKahfEnabled ? "checked" : ""} />
+                  <span class="adm-toggle-slider"></span>
+                </label>
+              </div>
+              <div class="adm-switch-row">
+                <div>
+                  <strong>تذكير الصلاة على النبي ﷺ</strong>
+                  <span>إشعارات دورية يومية</span>
+                </div>
+                <label class="adm-toggle">
+                  <input type="checkbox" id="admNotifSalawat" ${nCfg.salawatEnabled ? "checked" : ""} />
+                  <span class="adm-toggle-slider"></span>
+                </label>
+              </div>
+              <div class="adm-switch-row">
+                <div>
+                  <strong>تذكير قيام الليل</strong>
+                  <span>قبل الفجر أو في الثلث الأخير من الليل</span>
+                </div>
+                <label class="adm-toggle">
+                  <input type="checkbox" id="admNotifQiyam" ${nCfg.qiyamEnabled ? "checked" : ""} />
+                  <span class="adm-toggle-slider"></span>
+                </label>
+              </div>
+              <div class="adm-switch-row">
+                <div>
+                  <strong>تنبيه «الصلاة خير من النوم»</strong>
+                  <span>بعد أذان الفجر بـ 10 دقائق</span>
+                </div>
+                <label class="adm-toggle">
+                  <input type="checkbox" id="admNotifFajrPost" ${nCfg.fajrPostPrayerEnabled ? "checked" : ""} />
+                  <span class="adm-toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="adm-card-actions">
+            <button type="button" class="p-btn gold" id="admNotifSaveBtn">حفظ ونشر لجميع المستخدمين</button>
+            <button type="button" class="p-btn ghost" id="admNotifResetBtn">استعادة الافتراضي</button>
+          </div>
+        </div>
+
         <div class="adm-two-col">
           <div class="adm-card">
             <div class="adm-card-head">
@@ -1353,6 +1520,57 @@ export function createAdminPortalController(container, user, setStatus, actions 
     });
     body.querySelector("#admRateStopBtn").addEventListener("click", () => {
       saveRate(false, "تم إيقاف حملة التقييم");
+    });
+
+    body.querySelectorAll("[data-fajr-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = body.querySelector("#admNotifFajrMins");
+        if (input) input.value = btn.dataset.fajrPreset;
+      });
+    });
+
+    const clampNum = (val, min, max, fallback) => {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.min(max, Math.max(min, Math.round(n)));
+    };
+
+    const saveNotifCfg = async (payload, okMsg) => {
+      try {
+        await setDoc(doc(db, "app_config", "notifications_config"), {
+          ...payload,
+          updatedAt: serverTimestamp()
+        });
+        notificationsCfg = { ...DEFAULT_NOTIFICATIONS_CFG, ...payload };
+        setStatus(okMsg, "ok");
+      } catch (err) {
+        console.error(err);
+        setStatus("تعذّر حفظ إعدادات الإشعارات.", "err");
+      }
+    };
+
+    body.querySelector("#admNotifSaveBtn").addEventListener("click", () => {
+      const fajrTitle = (body.querySelector("#admNotifFajrTitle").value || DEFAULT_NOTIFICATIONS_CFG.fajrCheckTitle).trim().slice(0, 120);
+      const fajrBody = (body.querySelector("#admNotifFajrBody").value || "").trim().slice(0, 300);
+      saveNotifCfg({
+        fajrBeforeSunriseEnabled: Boolean(body.querySelector("#admNotifFajrEnabled").checked),
+        fajrBeforeSunriseMinutes: clampNum(body.querySelector("#admNotifFajrMins").value, 5, 90, 30),
+        fajrCheckTitle: fajrTitle || DEFAULT_NOTIFICATIONS_CFG.fajrCheckTitle,
+        fajrCheckBody: fajrBody,
+        preAdhanPrevCheckEnabled: Boolean(body.querySelector("#admNotifPrevCheck").checked),
+        preAdhanReminderMinutes: clampNum(body.querySelector("#admNotifPreAdhanMins").value, 0, 60, 16),
+        iqamaAlertEnabled: Boolean(body.querySelector("#admNotifIqama").checked),
+        nightlyIshaEnabled: Boolean(body.querySelector("#admNotifIsha").checked),
+        nightlyIshaHour: clampNum(body.querySelector("#admNotifIshaHour").value, 19, 23, 22),
+        fridayKahfEnabled: Boolean(body.querySelector("#admNotifKahf").checked),
+        salawatEnabled: Boolean(body.querySelector("#admNotifSalawat").checked),
+        qiyamEnabled: Boolean(body.querySelector("#admNotifQiyam").checked),
+        fajrPostPrayerEnabled: Boolean(body.querySelector("#admNotifFajrPost").checked)
+      }, "تم حفظ إعدادات الإشعارات وتطبيقها لجميع المستخدمين");
+    });
+
+    body.querySelector("#admNotifResetBtn").addEventListener("click", () => {
+      saveNotifCfg({ ...DEFAULT_NOTIFICATIONS_CFG }, "تمت استعادة الإعدادات الافتراضية للإشعارات");
     });
   }
 
