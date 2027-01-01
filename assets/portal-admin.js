@@ -51,6 +51,23 @@ const DEFAULT_NOTIFICATIONS_CFG = {
   fajrPostPrayerEnabled: true
 };
 
+const LATEST_RELEASE = {
+  versionName: "v2.0.2",
+  versionCode: 202,
+  title: "تحديث دار الأرقم v2.0.2 — تطوير الإشعارات والمصحف الشريف والموقع الرسمي",
+  changelog: [
+    "نقل إشعار «هل صليت الفجر؟» ليصل تلقائياً قبل الشروق بنصف ساعة (30 دقيقة) بدلاً من قبل صلاة الظهر، مع إيقاف تكراره قبل الظهر.",
+    "إضافة تحكم كامل في نظام الإشعارات والتنبيهات التلقائية من لوحة التحكم في التطبيق والموقع مع مزامنة فورية لجميع المستخدمين.",
+    "تصحيح عرض البسملة في المصحف الشريف داخل التطبيق والموقع لتظهر دائماً في سطر مستقل في المنتصف أعلى الآيات بما في ذلك سورة الفاتحة.",
+    "إضافة المصحف الشريف الكامل ومشغل التلاوات الصوتية في الموقع (أكثر من 55 قارئاً × 114 سورة) مع التفسير الميسر وحفظ علامة القراءة.",
+    "تصميم شريط التمرير (Scroll Bar) بالكامل بالألوان الزمردية والذهبية الملكية وتحسين التجاوب على جميع الشاشات.",
+    "إضافة حركة دخول متتابعة وتأثيرات تحويم ذهبية ناعمة على بطاقات مواقيت الصلاة في الموقع.",
+    "إنشاء صفحة باركود (QR Code) جاهزة للطباعة بمقاس A4 لفتح الموقع مباشرة وضبط أيقونة ومعاينة المشاركة الرسمية.",
+    "تسريع التنقل داخل التطبيق بإزالة حركات الانتقال الثقيلة، وتحسين شاشة دخول لوحة التحكم وإخفاء عرض البريد الإداري.",
+    "ترقية الإصدار رسمياً في التطبيق والموقع ولوحة التحكم إلى v2.0.2 (كود 202)."
+  ]
+};
+
 const ICONS = {
   overview: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`,
   sheikhs: `<svg class="p-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
@@ -559,11 +576,15 @@ export function createAdminPortalController(container, user, setStatus, actions 
             </div>
             <div class="adm-kpi-icon emerald">${ICONS.ramadan}</div>
           </div>
-          <div class="adm-kpi">
+          <div class="adm-kpi" style="cursor:pointer;" data-jump="updates" title="فتح إدارة التحديثات">
             <div class="adm-kpi-content">
               <div class="adm-kpi-label">التحديث الحالي</div>
-              <div class="adm-kpi-val sm">${esc(appUpdate.versionName || "v2.0.2")}</div>
-              <div class="adm-kpi-sub">${appUpdate.isUpdateActive ? "نشط ومفعّل للمستخدمين" : "متوقف حالياً"}</div>
+              <div class="adm-kpi-val sm">${esc(appUpdate.versionName || LATEST_RELEASE.versionName)}</div>
+              <div class="adm-kpi-sub">${
+                Number(appUpdate.versionCode || 0) < LATEST_RELEASE.versionCode
+                  ? `المتاح الآن ${LATEST_RELEASE.versionName} — اضغط لتحديثه`
+                  : (appUpdate.isUpdateActive ? "نشط ومفعّل للمستخدمين" : "متوقف حالياً")
+              }</div>
             </div>
             <div class="adm-kpi-icon">${ICONS.updates}</div>
           </div>
@@ -1172,6 +1193,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
 
           <div class="adm-card-actions">
             <button type="button" class="p-btn gold" id="admUpdPublishBtn">نشر وتفعيل التحديث للجميع</button>
+            <button type="button" class="p-btn ghost" id="admUpdFillLatestBtn">تعبئة بيانات ${LATEST_RELEASE.versionName} تلقائياً</button>
             <button type="button" class="p-btn danger" id="admUpdWithdrawBtn">سحب وإيقاف التحديث الحالي</button>
           </div>
         </div>
@@ -1202,6 +1224,15 @@ export function createAdminPortalController(container, user, setStatus, actions 
         setStatus("تعذّر حفظ بيانات التحديث.", "err");
       }
     };
+
+    body.querySelector("#admUpdFillLatestBtn").addEventListener("click", () => {
+      body.querySelector("#admUpdTitle").value = LATEST_RELEASE.title;
+      body.querySelector("#admUpdVerName").value = LATEST_RELEASE.versionName;
+      body.querySelector("#admUpdVerCode").value = String(LATEST_RELEASE.versionCode);
+      body.querySelector("#admUpdDate").value = new Date().toISOString().slice(0, 10);
+      body.querySelector("#admUpdLog").value = LATEST_RELEASE.changelog.join("\n");
+      setStatus(`تمت تعبئة بيانات ${LATEST_RELEASE.versionName} — اضغط «نشر وتفعيل التحديث للجميع» لحفظه`, "ok");
+    });
 
     body.querySelector("#admUpdPublishBtn").addEventListener("click", () => {
       writeUpdate(true, "تم نشر التحديث لجميع المستخدمين");
