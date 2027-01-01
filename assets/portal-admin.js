@@ -1649,8 +1649,7 @@ export function createAdminPortalController(container, user, setStatus, actions 
           ${safeImg ? `<img class="islamic-side-toast-img" src="${esc(safeImg)}" alt="صورة الإشعار" />` : ""}
           <p class="islamic-side-toast-body">${esc(message)}</p>
           <div class="islamic-side-toast-foot">
-            <span>معاينة حية من اليمين</span>
-            <span class="islamic-side-toast-timer">${sec} ث</span>
+            <span>اسحب لليمين أو اضغط × للإغلاق</span>
           </div>
           <div class="islamic-side-toast-bar"><span></span></div>
         </div>
@@ -1658,12 +1657,10 @@ export function createAdminPortalController(container, user, setStatus, actions 
       document.body.appendChild(toast);
 
       let closed = false;
-      let countdownId = null;
       let dismissId = null;
       const closeToast = () => {
         if (closed) return;
         closed = true;
-        clearInterval(countdownId);
         clearTimeout(dismissId);
         toast.classList.remove("show");
         setTimeout(() => toast.remove(), 420);
@@ -1679,13 +1676,6 @@ export function createAdminPortalController(container, user, setStatus, actions 
         }
       });
 
-      const timerEl = toast.querySelector(".islamic-side-toast-timer");
-      const endAt = Date.now() + sec * 1000;
-      countdownId = setInterval(() => {
-        const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
-        if (timerEl) timerEl.textContent = `${left} ث`;
-        if (left <= 0) clearInterval(countdownId);
-      }, 250);
       dismissId = setTimeout(closeToast, sec * 1000);
     };
 
