@@ -1815,150 +1815,94 @@ body.portal-lock-scroll {
 
 .islamic-side-toast {
   position: fixed;
-  top: 20px;
-  right: 16px;
+  top: 46px;
+  right: 0;
   z-index: 99999;
-  width: min(356px, calc(100vw - 32px));
-  direction: rtl;
-  border-radius: 20px;
-  overflow: hidden;
-  background: linear-gradient(135deg, rgba(13, 53, 44, 0.98), rgba(9, 38, 32, 0.98), rgba(6, 26, 21, 0.99));
-  border: 1.4px solid rgba(231, 199, 118, 0.72);
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.58), 0 0 24px rgba(217, 181, 102, 0.22);
-  transform: translateX(calc(100% + 48px));
+  width: min(326px, calc(100vw - 28px));
+  padding-left: 18px;
+  padding-top: 16px;
+  direction: ltr;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  transform: translateX(calc(100% + 28px));
   opacity: 0;
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
   pointer-events: auto;
 }
 .islamic-side-toast.show {
   transform: translateX(0);
   opacity: 1;
 }
-.islamic-side-toast::before {
-  content: "";
+.islamic-side-toast-inner {
+  position: relative;
+  direction: rtl;
+  padding: 15px 18px;
+  border-radius: 18px 0 0 18px;
+  background-color: #fdfbf2;
+  background-image:
+    radial-gradient(circle at 18px 18px, transparent 10px, rgba(213, 193, 146, 0.26) 10.6px, rgba(213, 193, 146, 0.26) 11.4px, transparent 12px),
+    radial-gradient(circle at 40px 40px, transparent 10px, rgba(213, 193, 146, 0.2) 10.6px, rgba(213, 193, 146, 0.2) 11.4px, transparent 12px),
+    linear-gradient(180deg, #fffef8 0%, #faf4e4 100%);
+  background-size: 44px 44px, 44px 44px, 100% 100%;
+  border-top: 1.8px solid #c59b38;
+  border-left: 1.8px solid #c59b38;
+  border-bottom: 1.8px solid #c59b38;
+  border-right: none;
+  box-shadow: -4px 10px 26px rgba(0, 0, 0, 0.34);
+  text-align: center;
+}
+.islamic-side-toast-close {
   position: absolute;
   top: 0;
-  right: 0;
-  bottom: 0;
-  width: 4px;
-  background: linear-gradient(180deg, #fae5a4, #c9a24b, #7d5f22);
-}
-.islamic-side-toast-inner {
-  padding: 13px 16px 10px 12px;
-}
-.islamic-side-toast-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.islamic-side-toast-logo {
-  width: 42px;
-  height: 42px;
+  left: 0;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  object-fit: cover;
-  padding: 2px;
-  background: #061813;
-  border: 1.6px solid #e7c776;
-  box-shadow: 0 0 12px rgba(231, 199, 118, 0.35);
-  flex-shrink: 0;
-}
-.islamic-side-toast-meta {
-  flex: 1;
-  min-width: 0;
-}
-.islamic-side-toast-brand {
+  border: 2.2px solid #d8b24c;
+  background: #4b3f19;
+  color: #e7c55d;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+  transition: transform 0.16s ease, background 0.16s ease;
 }
-.islamic-side-toast-brand strong {
-  color: #f4d98e;
-  font-size: 0.88rem;
-  font-weight: 800;
-}
-.islamic-side-toast-pill {
-  padding: 1px 7px;
-  border-radius: 999px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #f9eab8;
-  background: rgba(217, 181, 102, 0.2);
-  border: 1px solid rgba(231, 199, 118, 0.48);
+.islamic-side-toast-close:hover {
+  transform: scale(1.06);
+  background: #5b4d20;
 }
 .islamic-side-toast-title {
-  margin-top: 2px;
-  font-size: 0.9rem;
+  margin: 0 0 4px;
+  font-size: 0.78rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #8c6b20;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.islamic-side-toast-close {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
-  color: #e4d2a6;
-  font-size: 1.25rem;
-  line-height: 1;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 0.18s ease, color 0.18s ease;
-}
-.islamic-side-toast-close:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-}
 .islamic-side-toast-body {
-  margin: 8px 0 9px;
-  color: #e5f2ec;
-  font-size: 0.84rem;
-  line-height: 1.55;
+  margin: 0;
+  color: #0c6b52;
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.6;
   word-break: break-word;
-}
-.islamic-side-toast-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.72rem;
-  color: #a9c1b9;
-  margin-bottom: 7px;
-}
-.islamic-side-toast-timer {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: #061511;
-  border: 1px solid rgba(217, 181, 102, 0.45);
-  color: #f4d98e;
-  font-weight: 700;
-}
-.islamic-side-toast-bar {
-  height: 3.5px;
-  width: 100%;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  overflow: hidden;
-}
-.islamic-side-toast-bar > span {
-  display: block;
-  height: 100%;
-  width: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #9f7a2f, #e6c46d, #fae6a6);
-  transform-origin: right center;
 }
 .islamic-side-toast-img {
   width: 100%;
-  height: 152px;
-  margin-top: 9px;
-  border-radius: 13px;
+  height: 136px;
+  margin: 0 0 9px;
+  border-radius: 12px;
   object-fit: cover;
   display: block;
-  border: 1px solid rgba(231, 199, 118, 0.58);
-  background: #061511;
+  border: 1px solid rgba(197, 155, 56, 0.75);
+  background: #f1e9d4;
 }
 .adm-br-img-box {
   margin-top: 12px;
