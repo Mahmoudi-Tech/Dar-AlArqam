@@ -1630,28 +1630,22 @@ export function createAdminPortalController(container, user, setStatus, actions 
     const showIslamicPreviewToast = (title, message, sec, imgSrc = "") => {
       document.querySelectorAll(".islamic-side-toast").forEach((el) => el.remove());
       const safeImg = getSafeBrImage(imgSrc);
+      const cleanTitle = String(title || "").trim();
+      const showTitle = cleanTitle &&
+        cleanTitle !== "دار الأرقم" &&
+        cleanTitle !== "تنبيه من دار الأرقم" &&
+        cleanTitle !== "إشعار إسلامي" &&
+        cleanTitle !== String(message || "").trim();
+
       const toast = document.createElement("div");
       toast.className = "islamic-side-toast";
       toast.setAttribute("role", "status");
       toast.innerHTML = `
+        <button type="button" class="islamic-side-toast-close" aria-label="إغلاق">×</button>
         <div class="islamic-side-toast-inner">
-          <div class="islamic-side-toast-head">
-            <img class="islamic-side-toast-logo" src="assets/logo.png" alt="دار الأرقم" onerror="this.style.visibility='hidden'" />
-            <div class="islamic-side-toast-meta">
-              <div class="islamic-side-toast-brand">
-                <strong>دار الأرقم</strong>
-                <span class="islamic-side-toast-pill">إشعار إسلامي</span>
-              </div>
-              <div class="islamic-side-toast-title">${esc(title)}</div>
-            </div>
-            <button type="button" class="islamic-side-toast-close" aria-label="إغلاق">×</button>
-          </div>
           ${safeImg ? `<img class="islamic-side-toast-img" src="${esc(safeImg)}" alt="صورة الإشعار" />` : ""}
+          ${showTitle ? `<div class="islamic-side-toast-title">${esc(cleanTitle)}</div>` : ""}
           <p class="islamic-side-toast-body">${esc(message)}</p>
-          <div class="islamic-side-toast-foot">
-            <span>اسحب لليمين أو اضغط × للإغلاق</span>
-          </div>
-          <div class="islamic-side-toast-bar"><span></span></div>
         </div>
       `;
       document.body.appendChild(toast);
@@ -1669,11 +1663,6 @@ export function createAdminPortalController(container, user, setStatus, actions 
 
       requestAnimationFrame(() => {
         toast.classList.add("show");
-        const bar = toast.querySelector(".islamic-side-toast-bar > span");
-        if (bar) {
-          bar.style.transition = `transform ${sec}s linear`;
-          requestAnimationFrame(() => { bar.style.transform = "scaleX(0)"; });
-        }
       });
 
       dismissId = setTimeout(closeToast, sec * 1000);
